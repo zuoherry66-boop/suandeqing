@@ -327,6 +327,7 @@
                     <div class="hero-profit-number tabular-nums" id="heroProfitValue">—</div>
                     <span class="hero-margin-tag tabular-nums" id="heroMarginValue"></span>
                   </div>
+                  <div class="hero-margin-warning hidden" id="heroMarginWarning" role="alert"></div>
                   <p class="hero-insufficient hidden" id="heroInsufficientMsg"></p>
 
                   <div class="hero-metrics-strip" id="heroSubmetrics">
@@ -428,10 +429,15 @@
                         </div>
                       </div>
                       <select id="countrySelect" class="glass-select" aria-label="目的国税制">
-                        <option value="DE">德国（默认｜VAT 19%）</option>
+                        <option value="" disabled>目的国未识别，请手动选择…</option>
+                        <option value="DE">德国（欧盟｜VAT 19%）</option>
                         <option value="NL">荷兰（欧盟｜VAT 21%）</option>
-                        <option value="SG">新加坡（降级备选｜GST 9%）</option>
-                        <option value="MY">马来西亚（降级备选｜SST 10%）</option>
+                        <option value="IT">意大利（欧盟｜VAT 22%）</option>
+                        <option value="FR">法国（欧盟｜VAT 20%）</option>
+                        <option value="ES">西班牙（欧盟｜VAT 21%）</option>
+                        <option value="GB">英国（独立清关｜VAT 20%）</option>
+                        <option value="SG">新加坡（东盟｜GST 9%）</option>
+                        <option value="MY">马来西亚（东盟｜SST 10%）</option>
                       </select>
                     </div>
                     <div id="hsCandidatesGrid" class="hs-strip"></div>
@@ -448,6 +454,7 @@
                     </div>
 
                     <div id="fxRateBanner" class="fx-inline-banner hidden"></div>
+                    <div id="assumedCostBanner" class="assumed-cost-banner hidden"></div>
                     <div id="profitInsufficientBox" class="inline-warn-card hidden"></div>
 
                     <div id="profitDashboard">
@@ -977,6 +984,26 @@
               <td>荷兰（NL）</td>
               <td>VAT 21%</td>
               <td>单列现金流（Article 23 递延）</td>
+            </tr>
+            <tr>
+              <td>意大利（IT）</td>
+              <td>VAT 22%</td>
+              <td>单列现金流（欧盟 VAT/EORI 抵扣）</td>
+            </tr>
+            <tr>
+              <td>法国（FR）</td>
+              <td>VAT 20%</td>
+              <td>单列现金流（欧盟 VAT/EORI 抵扣）</td>
+            </tr>
+            <tr>
+              <td>西班牙（ES）</td>
+              <td>VAT 21%</td>
+              <td>单列现金流（欧盟 VAT/EORI 抵扣）</td>
+            </tr>
+            <tr>
+              <td>英国（GB）</td>
+              <td>VAT 20%</td>
+              <td>单列现金流（PVA 递延 / 抵扣）</td>
             </tr>
             <tr>
               <td>新加坡（SG）</td>

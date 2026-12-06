@@ -550,6 +550,7 @@ function renderProfitHero(profitResult, animateFlash = false, { isSliderDrag = f
   const mainRow = el('heroProfitMain');
   const profitEl = el('heroProfitValue');
   const marginEl = el('heroMarginValue');
+  const marginWarnEl = el('heroMarginWarning');
   const insufficientEl = el('heroInsufficientMsg');
   const submetricsEl = el('heroSubmetrics');
   const rangeVizEl = el('heroRangeViz');
@@ -560,15 +561,28 @@ function renderProfitHero(profitResult, animateFlash = false, { isSliderDrag = f
   if (!profitResult || profitResult.status !== 'calculated') {
     card.classList.add('is-empty-state');
     card.classList.add('is-insufficient');
+    const isMissingCountry = profitResult?.missingFields?.includes('destinationCountry');
     badge.className = 'glow-pill gp-warn';
-    badge.textContent = '信息不足 · 需先追问数量';
+    badge.textContent = isMissingCountry ? '目的国未识别 · 请手动选择' : '信息不足 · 需先追问数量';
     mainRow.classList.add('hidden');
+    marginWarnEl?.classList.add('hidden');
     submetricsEl.classList.add('hidden');
     rangeVizEl.innerHTML = '';
     insufficientEl.classList.remove('hidden');
     insufficientEl.textContent =
       profitResult?.message || '缺少订单数量（MOQ），系统禁止自动编造数量，请先发送追问或在下方手动填入数量。';
     return;
+  }
+
+  if (marginWarnEl) {
+    const warnMsg = profitResult.warnings?.highMarginWarning || '';
+    if (warnMsg) {
+      marginWarnEl.textContent = `⚠ ${warnMsg}`;
+      marginWarnEl.classList.remove('hidden');
+    } else {
+      marginWarnEl.textContent = '';
+      marginWarnEl.classList.add('hidden');
+    }
   }
 
   const { summary, breakdown } = profitResult;
@@ -651,8 +665,9 @@ function renderProfitHero(profitResult, animateFlash = false, { isSliderDrag = f
 function renderDueDiligence(dd) {
   if (!dd) return;
   const riskMap = {
-    high: { cls: 'sp-danger', text: dd.riskLabel || '检索到需复核的公开异常 / 交易红旗' },
-    quota_exhausted: { cls: 'sp-warn', text: '今日实时搜索额度已用尽' },
+    high: { cls: 'sp-danger', text: dd.riskLabel || '交易条款存在需复核红旗' },
+    quota_exhausted: { cls: 'sp-warn', text: dd.riskLabel || '今日实时检索额度已用尽，未能完成核验' },
+    rate_limited: { cls: 'sp-warn', text: dd.riskLabel || '今日实时检索额度已用尽，未能完成核验' },
     unknown: { cls: 'sp-warn', text: '公开渠道无法确认' },
     partial: { cls: 'sp-warn', text: '已核验部分公开记录（其余无法确认）' },
     verified: { cls: 'sp-ok', text: '已核验到公开记录' },
@@ -936,9 +951,27 @@ function renderProfitResult(profitResult, animateFlash = false, { isSliderDrag =
   renderProfitHero(profitResult, animateFlash, { isSliderDrag });
 
   const insufficientBox = el('profitInsufficientBox');
+  const assumedBanner = el('assumedCostBanner');
   const kpiGrid = el('kpiGrid');
   const vatNote = el('vatCashflowNote');
   const tableWrap = el('scenariosTableWrap');
+
+  if (assumedBanner) {
+    const noticeParts = [];
+    if (profitResult?.warnings?.hasAssumedCosts) {
+      noticeParts.push(profitResult.warnings.assumedCostNotice || '成本为系统假设，请按实际填写');
+    }
+    if (profitResult?.warnings?.highMarginWarning) {
+      noticeParts.push(profitResult.warnings.highMarginWarning);
+    }
+    if (noticeParts.length > 0) {
+      assumedBanner.textContent = `⚠ ${noticeParts.join('；')}`;
+      assumedBanner.classList.remove('hidden');
+    } else {
+      assumedBanner.textContent = '';
+      assumedBanner.classList.add('hidden');
+    }
+  }
 
   if (!profitResult || profitResult.status !== 'calculated') {
     insufficientBox.classList.add('hidden');
@@ -1075,7 +1108,9 @@ function markParamModified(paramId) {
 function populateParameterInputs(params) {
   if (!params) return;
   state.modifiedParams.clear();
-  el('countrySelect').value = params.countryCode || 'DE';
+  const countrySel = el('countrySelect');
+  countrySel.value = params.countryCode || '';
+  countrySel.classList.toggle('needs-selection', !params.countryCode);
   el('paramQty').value = params.quantity ?? '';
   el('paramFactoryCost').value = params.unitFactoryCostRmb ?? 18;
   el('paramFreight').value = params.freightTotalRmb ?? 6500;
@@ -1141,8 +1176,15 @@ async function recalculateProfit(
 
   const qtyRaw = el('paramQty').value.trim();
   const foreignTargetPrice = state.result.extracted?.foreignTargetPrice || null;
+  const factoryAssumed =
+    state.result.defaultParams?.assumptionTags?.unitFactoryCostRmb !== 'user_input' &&
+    !state.modifiedParams.has('paramFactoryCost');
+  const freightAssumed =
+    state.result.defaultParams?.assumptionTags?.freightTotalRmb !== 'user_input' &&
+    !state.modifiedParams.has('paramFreight');
   const params = {
-    countryCode: el('countrySelect').value,
+    countryCode: el('countrySelect').value || null,
+    hasAssumedCosts: factoryAssumed || freightAssumed,
     quantity: qtyRaw === '' ? null : Number(qtyRaw),
     unitFactoryCostRmb: Number(el('paramFactoryCost').value),
     freightTotalRmb: Number(el('paramFreight').value),
@@ -1324,6 +1366,7 @@ function renderResult(data) {
   if (el('kpiGrid')) el('kpiGrid').dataset.rendered = '';
   if (el('scenariosTableWrap')) el('scenariosTableWrap').dataset.rendered = '';
 
+  if (data.demoMeta?.id) { state.selectedDemoId = data.demoMeta.id; renderDemos(); }
   // Update topbar context
   const meta = data.demoMeta?.id ? DEMO_META[data.demoMeta.id] : null;
   el('topbarTitle').textContent = meta ? meta.shortTitle : data.extracted?.productName || '买家需求分析';
@@ -1369,7 +1412,7 @@ function renderResult(data) {
     ['材质工艺', ext.material || '未提及（需追问）'],
     ['尺寸规格', ext.specs || '未提及（需追问）'],
     ['数量 MOQ', ext.quantity ? `${ext.quantity} 件` : '缺失（禁止编造）'],
-    ['目的国', ext.destinationCountry || 'DE（默认）'],
+    ['目的国', ext.destinationCountry || '未识别（请手动选择）'],
     ['贸易术语', ext.incoterms || '未提及（需追问）'],
     ['目标单价', ext.targetUnitPriceRmb ? `¥${ext.targetUnitPriceRmb}` : '未提及'],
     ['买家公司', ext.buyerClues?.companyName || '缺失'],
@@ -1789,13 +1832,17 @@ el('inquiryInput').addEventListener('input', () => {
     }
     if (id === 'countrySelect' && state.result) {
       const code = el('countrySelect').value;
+      el('countrySelect').classList.toggle('needs-selection', !code);
+      if (state.result.extracted && code) {
+        state.result.extracted.destinationCountry = code;
+      }
       const qtyRaw = el('paramQty').value.trim();
       const qty = qtyRaw === '' ? null : Number(qtyRaw);
       fetch('/api/recalculate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          params: { countryCode: code, quantity: qty, fxRates: state.fxRates },
+          params: { countryCode: code || null, quantity: qty, fxRates: state.fxRates },
           fxRates: state.fxRates,
           categoryKey: state.result.extracted?.categoryKey || 'general_creative',
           extracted: state.result.extracted || null,
