@@ -2,17 +2,84 @@ const state = {
   demos: [],
   selectedDemoId: null,
   result: null,
-  activeWbTab: 'profit',
+  stage: 'composer', // 'composer' | 'loading' | 'results'
+  activeView: 'profit', // 'profit' | 'dd' | 'extract' | 'quote'
   activeFollowUpTab: 'followup-cn',
   selectedHsCode: null,
   paramsModified: false,
   modifiedParams: new Set(),
   snapshotsMeta: null,
+  lastAnim: {
+    profit: 0,
+    margin: 0,
+    breakEven: 0,
+  },
 };
 
 const TAX_EDITION = '2026-12';
 const MAX_INQUIRY_CHARS = 6000;
 const GITHUB_ISSUES_URL = 'https://github.com/zuoherry66-boop/suandeqing/issues/new';
+const DONUT_CIRCUMFERENCE = 2 * Math.PI * 46; // r = 46 -> ~289.03
+const animFrames = new WeakMap();
+
+const el = (id) => document.getElementById(id);
+
+// Unified 18px linear SVG icon library (stroke-width="1.75", zero emojis)
+const ICONS = {
+  check:
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>',
+  alert:
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v4.5"/><circle cx="8" cy="11.5" r="0.8" fill="currentColor" stroke="none"/></svg>',
+  dash:
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 8h7"/></svg>',
+  building:
+    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v12"/><path d="M13 9h2a1.5 1.5 0 0 1 1.5 1.5V17"/><path d="M2.5 17h15M7 6.5h2M7 9.5h2M7 12.5h2"/></svg>',
+  pulse:
+    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 10.5h3.2l2-5 3.1 9 2.1-4h4.6"/></svg>',
+  globe:
+    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3a11 11 0 0 1 0 14M10 3a11 11 0 0 0 0 14"/></svg>',
+  shieldAlert:
+    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5l6 2.5v4.5c0 3.9-2.5 7-6 8.5-3.5-1.5-6-4.6-6-8.5V5l6-2.5z"/><path d="M10 7v3.5"/><circle cx="10" cy="13.2" r="0.7" fill="currentColor" stroke="none"/></svg>',
+  star:
+    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3l2.1 4.3 4.7.7-3.4 3.3.8 4.7L10 13.8 5.8 16l.8-4.7L3.2 8l4.7-.7L10 3z"/></svg>',
+  emptyDoc:
+    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3" width="13" height="14" rx="2.5"/><path d="M7 7.5h6M7 10.5h6M7 13.5h3.5"/></svg>',
+};
+
+const DD_DIM_META = {
+  entity_existence: { short: '主体', icon: ICONS.building },
+  operating_status: { short: '经营', icon: ICONS.pulse },
+  website_consistency: { short: '官网', icon: ICONS.globe },
+  negative_records: { short: '舆情', icon: ICONS.shieldAlert },
+  cooperation_reputation: { short: '口碑', icon: ICONS.star },
+};
+
+const DEMO_META = {
+  case1_nl_canvas_bag: {
+    shortTitle: '刺绣帆布袋 · 正常盈利',
+    sub: 'Moleskine 模拟询盘 · 荷兰鹿特丹 CIF · 2000 件',
+    dotCls: 'dot-green',
+    chipCls: 'demo-chip-ok',
+  },
+  case2_my_bookmark: {
+    shortTitle: '木质书签 · 缺项追问',
+    sub: '马来西亚英文询盘 · 缺数量/规格/买家主体',
+    dotCls: 'dot-amber',
+    chipCls: 'demo-chip-warn',
+  },
+  case3_red_flag_cod: {
+    shortTitle: '金属徽章 · 红旗预警',
+    sub: '德国虚构样本 · 个人账户 COD 不签合同',
+    dotCls: 'dot-red',
+    chipCls: 'demo-chip-danger',
+  },
+  case4_de_badge_trap: {
+    shortTitle: '锌合金徽章 · 隐性亏损',
+    sub: '欧洲文创成本陷阱模拟 · REACH/EPR 隐性损耗',
+    dotCls: 'dot-orange',
+    chipCls: 'demo-chip-danger',
+  },
+};
 
 const PARAM_TAG_MAP = {
   paramQty: { tagId: 'tagQty', defaultLabel: '假设', sourceHint: '从询盘提取或手动输入' },
@@ -25,48 +92,6 @@ const PARAM_TAG_MAP = {
   paramCustomsMisc: { tagId: 'tagCustomsMisc', defaultLabel: '行业经验区间', sourceHint: '外贸社区清关查验经验区间' },
   paramFxLossPct: { tagId: 'tagFxLossPct', defaultLabel: '行业经验区间', sourceHint: '跨境收款与结汇手续费经验区间' },
   paramReturnSlider: { tagId: 'tagReturn', defaultLabel: '行业经验区间', sourceHint: '外贸文创退货损耗经验区间（3%–6%）' },
-};
-
-const el = (id) => document.getElementById(id);
-
-const SVG_ICONS = {
-  check:
-    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>',
-  alert:
-    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5L14 13H2L8 2.5Z"/><path d="M8 6.5V9.2"/><circle cx="8" cy="11.2" r="0.6" fill="currentColor" stroke="none"/></svg>',
-  unknown:
-    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M6.4 6.2a1.7 1.7 0 0 1 3.2.6c0 1.2-1.6 1.4-1.6 2.4"/><circle cx="8" cy="11.5" r="0.6" fill="currentColor" stroke="none"/></svg>',
-};
-
-const DEMO_CARD_META = {
-  case1_nl_canvas_bag: {
-    shortTitle: '刺绣帆布袋 · 正常利润单',
-    sub: 'Moleskine 模拟询盘 · 荷兰鹿特丹 CIF · 2000 件',
-    badgeCls: 'demo-badge-ok',
-  },
-  case2_my_bookmark: {
-    shortTitle: '木质书签 · 缺项追问',
-    sub: '马来西亚英文询盘 · 缺数量/规格/主体',
-    badgeCls: 'demo-badge-warn',
-  },
-  case3_red_flag_cod: {
-    shortTitle: '金属徽章 · 红旗预警',
-    sub: '德国虚构样本 · 个人账户 COD 不签合同',
-    badgeCls: 'demo-badge-danger',
-  },
-  case4_de_badge_trap: {
-    shortTitle: '锌合金徽章 · 亏损陷阱',
-    sub: '欧洲文创成本陷阱模拟 · REACH/EPR 隐性损耗',
-    badgeCls: 'demo-badge-danger',
-  },
-};
-
-const DD_SHORT_LABELS = {
-  entity_existence: '① 主体',
-  operating_status: '② 经营',
-  website_consistency: '③ 官网',
-  negative_records: '④ 舆情',
-  cooperation_reputation: '⑤ 口碑',
 };
 
 function formatRmb(num) {
@@ -83,51 +108,132 @@ function escapeHtml(text) {
     .replaceAll('"', '&quot;');
 }
 
-async function copyText(text, btn) {
+function showToast(message) {
+  const stack = el('toastStack');
+  if (!stack) return;
+  const item = document.createElement('div');
+  item.className = 'toast-item';
+  item.textContent = message;
+  stack.appendChild(item);
+  setTimeout(() => {
+    item.classList.add('out');
+    setTimeout(() => item.remove(), 220);
+  }, 2000);
+}
+
+/**
+ * Smooth number transition via requestAnimationFrame (cancels prior frame on rapid drag).
+ */
+function animateNumber(node, from, to, formatter, duration = 280) {
+  if (!node) return;
+  const prevId = animFrames.get(node);
+  if (prevId) cancelAnimationFrame(prevId);
+
+  if (!Number.isFinite(from) || !Number.isFinite(to) || from === to) {
+    node.textContent = formatter(to);
+    return;
+  }
+  const start = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const current = from + (to - from) * eased;
+    node.textContent = formatter(current);
+    if (t < 1) {
+      animFrames.set(node, requestAnimationFrame(step));
+    } else {
+      node.textContent = formatter(to);
+      animFrames.delete(node);
+    }
+  };
+  animFrames.set(node, requestAnimationFrame(step));
+}
+
+async function copyText(text, btn, toastMsg = '已复制到剪贴板') {
   try {
     await navigator.clipboard.writeText(text || '');
     const orig = btn.textContent;
     btn.textContent = '✓ 已复制';
     btn.classList.add('btn-copied');
+    showToast(toastMsg);
     setTimeout(() => {
       btn.textContent = orig;
       btn.classList.remove('btn-copied');
     }, 1500);
   } catch {
-    alert('复制失败，请手动选中文本复制');
+    showToast('复制失败，请手动选中复制');
   }
 }
 
-function switchWorkbenchTab(tabKey) {
-  state.activeWbTab = tabKey;
-  document.querySelectorAll('.wb-tab').forEach((btn) => {
-    const isActive = btn.dataset.wbTab === tabKey;
-    btn.classList.toggle('active', isActive);
-    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
-  });
-  document.querySelectorAll('.wb-panel').forEach((panel) => {
-    panel.classList.toggle('active', panel.id === `panel-${tabKey}`);
-  });
+function updateSliderFill() {
+  const slider = el('paramReturnSlider');
+  if (!slider) return;
+  const min = Number(slider.min || 0);
+  const max = Number(slider.max || 20);
+  const val = Number(slider.value || 0);
+  const pct = Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100));
+  slider.style.setProperty('--slider-pct', `${pct}%`);
 }
 
-function setInputCollapsed(collapsed) {
-  const expandedEl = el('inputExpanded');
-  const collapsedEl = el('inputCollapsed');
-  const heroEl = el('pageHero');
-  const cardEl = el('inputSection');
-  if (collapsed) {
-    expandedEl.classList.add('hidden');
-    collapsedEl.classList.remove('hidden');
-    if (heroEl) heroEl.classList.add('hidden');
-    if (cardEl) cardEl.classList.add('is-collapsed');
-  } else {
-    expandedEl.classList.remove('hidden');
-    collapsedEl.classList.add('hidden');
-    if (heroEl) heroEl.classList.remove('hidden');
-    if (cardEl) cardEl.classList.remove('is-collapsed');
+function updateSegmentIndicator() {
+  const container = el('followUpSegment');
+  const indicator = el('followUpIndicator');
+  if (!container || !indicator) return;
+  const activeBtn = container.querySelector('.segment-btn.active');
+  if (!activeBtn) return;
+  indicator.style.width = `${activeBtn.offsetWidth}px`;
+  indicator.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+}
+
+/* ================= Drawer & Stage Switching ================= */
+function setDrawerOpen(open) {
+  el('appSidebar').classList.toggle('open', open);
+  el('drawerBackdrop').classList.toggle('hidden', !open);
+}
+
+function setStage(stageName) {
+  state.stage = stageName;
+  el('composerStage').classList.toggle('hidden', stageName !== 'composer');
+  el('loadingStage').classList.toggle('hidden', stageName !== 'loading');
+  el('resultsRoot').classList.toggle('hidden', stageName !== 'results');
+
+  const hasResult = Boolean(state.result);
+  const nav = el('sidebarNav');
+  nav.classList.toggle('is-locked', !hasResult);
+  nav.querySelectorAll('.nav-item').forEach((btn) => {
+    btn.disabled = !hasResult;
+  });
+
+  el('mobileBottomNav').classList.toggle('hidden', stageName !== 'results');
+  el('editInquiryTopBtn').classList.toggle('hidden', stageName !== 'results');
+
+  if (stageName === 'composer') {
+    el('topbarTitle').textContent = '新建外贸询盘分析';
+    el('topbarElapsedBadge').classList.add('hidden');
+    el('topbarSnapshotPill').classList.add('hidden');
+    el('forceLiveTopBtn').classList.add('hidden');
   }
 }
 
+function switchView(viewKey) {
+  if (!state.result) return;
+  state.activeView = viewKey;
+  if (state.stage !== 'results') setStage('results');
+
+  document.querySelectorAll('.nav-item, .mb-nav-item').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.view === viewKey);
+  });
+  document.querySelectorAll('.view-panel').forEach((panel) => {
+    panel.classList.toggle('active', panel.id === `view-${viewKey}`);
+  });
+
+  if (viewKey === 'extract') {
+    requestAnimationFrame(updateSegmentIndicator);
+  }
+  setDrawerOpen(false);
+}
+
+/* ================= Friendly Errors ================= */
 function clearFriendlyError() {
   const box = el('friendlyErrorBox');
   if (!box) return;
@@ -142,7 +248,7 @@ function showFriendlyError({ title, message, actions = [], techDetail = '' }) {
   const actionsHtml = actions
     .map(
       (act, idx) =>
-        `<button type="button" class="btn-secondary btn-sm" data-err-action="${idx}">${escapeHtml(act.label)}</button>`,
+        `<button type="button" class="btn-glass btn-sm" data-err-action="${idx}">${escapeHtml(act.label)}</button>`,
     )
     .join('');
   const techHtml = techDetail
@@ -156,59 +262,78 @@ function showFriendlyError({ title, message, actions = [], techDetail = '' }) {
   `;
   actions.forEach((act, idx) => {
     const btn = box.querySelector(`[data-err-action="${idx}"]`);
-    if (btn && typeof act.onClick === 'function') {
-      btn.addEventListener('click', act.onClick);
-    }
+    if (btn && typeof act.onClick === 'function') btn.addEventListener('click', act.onClick);
   });
 }
 
-function clearPreviousResults() {
-  state.result = null;
-  state.paramsModified = false;
-  state.modifiedParams.clear();
+/* ================= Demo Selectors (Sidebar + Composer 2x2) ================= */
+function selectDemo(demoId, { autoRun = false } = {}) {
+  const demo = state.demos.find((d) => d.id === demoId);
+  if (!demo) return;
+  state.selectedDemoId = demo.id;
+  el('inquiryInput').value = demo.inquiryText;
   clearFriendlyError();
-  el('resultsRoot').classList.add('hidden');
-  el('appContainer').classList.add('container-narrow');
-  el('progressStepper').classList.add('hidden');
-  el('progressMessage').classList.add('hidden');
-  el('forceLiveBtn').classList.add('hidden');
-  el('forceLiveCompactBtn').classList.add('hidden');
-  el('quoteStaleNotice').classList.add('hidden');
-  setInputCollapsed(false);
-}
+  renderDemos();
+  setDrawerOpen(false);
 
-function renderDemoCards() {
-  const bar = el('demoBar');
-  bar.innerHTML = '';
-  for (const demo of state.demos) {
-    const meta = DEMO_CARD_META[demo.id] || {
-      shortTitle: demo.label,
-      sub: demo.badge || '内置场景',
-      badgeCls: 'demo-badge-ok',
-    };
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `demo-card${state.selectedDemoId === demo.id ? ' active' : ''}`;
-    btn.dataset.demoId = demo.id;
-    btn.innerHTML = `
-      <div class="demo-card-top">
-        <span class="demo-card-title">${escapeHtml(meta.shortTitle)}</span>
-        <span class="demo-badge ${meta.badgeCls}">${escapeHtml(demo.badge || '案例')}</span>
-      </div>
-      <span class="demo-card-sub">${escapeHtml(meta.sub)}</span>
-    `;
-    btn.addEventListener('click', () => {
-      state.selectedDemoId = demo.id;
-      el('inquiryInput').value = demo.inquiryText;
-      renderDemoCards();
-      if (state.result) {
-        clearPreviousResults();
-      }
-    });
-    bar.appendChild(btn);
+  const meta = DEMO_META[demo.id];
+  showToast(`已切换：${meta ? meta.shortTitle : demo.label}`);
+
+  if (autoRun) {
+    runAnalysisStream({ forceLive: false });
+  } else if (state.stage !== 'composer') {
+    setStage('composer');
   }
 }
 
+function renderDemos() {
+  const grid = el('demoBar');
+  const sidebarList = el('sidebarDemoList');
+  grid.innerHTML = '';
+  sidebarList.innerHTML = '';
+
+  for (const demo of state.demos) {
+    const meta = DEMO_META[demo.id] || {
+      shortTitle: demo.label,
+      sub: demo.badge || '内置场景',
+      dotCls: 'dot-green',
+      chipCls: 'demo-chip-ok',
+    };
+    const isActive = state.selectedDemoId === demo.id;
+
+    // Composer 2x2 inspiration card
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = `demo-card${isActive ? ' active' : ''}`;
+    card.dataset.demoId = demo.id;
+    card.innerHTML = `
+      <div class="demo-card-top">
+        <span class="demo-card-title">
+          <span class="s-demo-dot ${meta.dotCls}"></span>
+          <span>${escapeHtml(meta.shortTitle)}</span>
+        </span>
+        <span class="demo-chip ${meta.chipCls}">${escapeHtml(demo.badge || '场景')}</span>
+      </div>
+      <span class="demo-card-sub">${escapeHtml(meta.sub)}</span>
+    `;
+    card.addEventListener('click', () => selectDemo(demo.id, { autoRun: false }));
+    grid.appendChild(card);
+
+    // Sidebar quick demo item
+    const sBtn = document.createElement('button');
+    sBtn.type = 'button';
+    sBtn.className = `s-demo-btn${isActive ? ' active' : ''}`;
+    sBtn.dataset.demoId = demo.id;
+    sBtn.innerHTML = `
+      <span class="s-demo-dot ${meta.dotCls}"></span>
+      <span class="s-demo-text">${escapeHtml(meta.shortTitle)}</span>
+    `;
+    sBtn.addEventListener('click', () => selectDemo(demo.id, { autoRun: state.stage === 'results' }));
+    sidebarList.appendChild(sBtn);
+  }
+}
+
+/* ================= Health & Initial Load ================= */
 async function loadHealthAndDemos() {
   try {
     const [healthRes, demosRes] = await Promise.all([
@@ -217,66 +342,108 @@ async function loadHealthAndDemos() {
     ]);
 
     state.snapshotsMeta = healthRes.snapshots || null;
-    const badges = [];
     const llmOk = Boolean(healthRes.llmConfigured);
     const zhihuOk = Boolean(healthRes.zhihuConfigured);
     const modelShort = (healthRes.llmPrimaryName || '模型').replace(/\s*\(.*?\)\s*/g, '').trim() || '模型';
 
+    const statusEl = el('sidebarHealthStatus');
     if (llmOk && zhihuOk) {
-      badges.push(
-        `<span class="pill pill-ok" title="大模型结构化提取与实时背调检索均正常在线"><span class="dot"></span><span class="status-text-desktop">${escapeHtml(modelShort)}在线 · 知乎检索就绪</span><span class="status-text-mobile">在线就绪</span></span>`,
-      );
+      statusEl.innerHTML = `<span class="status-dot dot-live"></span><span class="tray-status-text">${escapeHtml(modelShort)}在线 · 知乎就绪</span>`;
     } else if (llmOk || zhihuOk) {
-      const part1 = llmOk ? `${modelShort}在线` : '模型降级（规则照常）';
-      const part2 = zhihuOk ? '知乎检索就绪' : '检索降级（算账照常）';
-      badges.push(
-        `<span class="pill pill-warn" title="部分外部接口未配置或降级，确定性利润算账与本地规则提取照常可用"><span class="dot"></span><span class="status-text-desktop">${escapeHtml(`${part1} · ${part2}`)}</span><span class="status-text-mobile">部分降级</span></span>`,
-      );
+      const text = llmOk ? `${modelShort}在线 · 检索降级` : '规则解析 · 检索就绪';
+      statusEl.innerHTML = `<span class="status-dot dot-warn"></span><span class="tray-status-text">${escapeHtml(text)}</span>`;
     } else {
-      badges.push(
-        '<span class="pill pill-warn" title="实时背调暂不可用；确定性利润引擎与本地规则解析照常可用"><span class="dot"></span><span class="status-text-desktop">降级模式（利润引擎照常）</span><span class="status-text-mobile">降级运行</span></span>',
-      );
+      statusEl.innerHTML = '<span class="status-dot dot-warn"></span><span class="tray-status-text">降级运行（公式照常）</span>';
     }
 
+    const snapInfo = el('sidebarSnapshotInfo');
     if (healthRes.snapshots?.available) {
-      badges.push(
-        `<span class="pill pill-info pill-secondary-mobile" title="内置 Demo 真实接口快照抓取时间与税率底表版本">快照 ${escapeHtml(healthRes.snapshots.capturedAt || '已就绪')} · 税率 ${TAX_EDITION}</span>`,
-      );
+      snapInfo.classList.remove('hidden');
+      snapInfo.textContent = `内置快照：${healthRes.snapshots.capturedAt || '已就绪'}`;
     } else {
-      badges.push(
-        `<span class="pill pill-muted pill-secondary-mobile" title="内置德/荷/新/马官方税率与合规口径基准更新时间">税率口径 ${TAX_EDITION}</span>`,
-      );
+      snapInfo.classList.add('hidden');
     }
-    el('healthBadges').innerHTML = badges.join('');
 
     state.demos = demosRes.demos || [];
     if (state.demos[0] && !el('inquiryInput').value.trim()) {
       state.selectedDemoId = state.demos[0].id;
       el('inquiryInput').value = state.demos[0].inquiryText;
     }
-    renderDemoCards();
+    renderDemos();
   } catch {
-    el('healthBadges').innerHTML = '<span class="pill pill-danger"><span class="dot"></span>服务连接异常</span>';
+    el('sidebarHealthStatus').innerHTML =
+      '<span class="status-dot dot-warn"></span><span class="tray-status-text">服务连接异常</span>';
   }
 }
 
+/* ================= Progress Stage ================= */
 function setProgress(stepKey, message) {
-  const stepper = el('progressStepper');
-  const msgEl = el('progressMessage');
-  const msgText = el('progressMessageText');
-  stepper.classList.remove('hidden');
-  msgEl.classList.remove('hidden');
-  msgEl.classList.toggle('is-done', stepKey === 'done');
-  msgText.textContent = message || '';
-
+  el('progressMessageText').textContent = message || '';
   const order = ['extracting', 'searching', 'calculating', 'drafting', 'done'];
   const currentIdx = order.indexOf(stepKey);
-  stepper.querySelectorAll('.step').forEach((node) => {
+
+  document.querySelectorAll('#progressStepper .p-node').forEach((node) => {
     const idx = order.indexOf(node.dataset.step);
     node.classList.remove('active', 'done');
-    if (stepKey === 'done' || idx < currentIdx) node.classList.add('done');
-    else if (idx === currentIdx) node.classList.add('active');
+    const circle = node.querySelector('.p-circle');
+    if (stepKey === 'done' || idx < currentIdx) {
+      node.classList.add('done');
+      circle.innerHTML = ICONS.check;
+    } else if (idx === currentIdx) {
+      node.classList.add('active');
+      circle.innerHTML = `<span>${idx + 1}</span>`;
+    } else {
+      circle.innerHTML = `<span>${idx + 1}</span>`;
+    }
   });
+
+  document.querySelectorAll('#progressStepper .p-connector').forEach((conn) => {
+    const num = Number(conn.dataset.conn);
+    conn.classList.toggle('filled', stepKey === 'done' || currentIdx >= num);
+  });
+}
+
+/* ================= SVG Donut Chart & Carbon Profit Hero ================= */
+function updateDonutChart(profitResult) {
+  const col = el('heroDonutCol');
+  const expCircle = el('donutExplicit');
+  const hidCircle = el('donutHidden');
+  const proCircle = el('donutProfit');
+  const pctEl = el('donutCenterPct');
+  const legDot = el('donutProfitLegendDot');
+
+  if (!profitResult || profitResult.status !== 'calculated') {
+    col.classList.add('hidden');
+    return;
+  }
+  col.classList.remove('hidden');
+
+  const base = profitResult.scenarios.base;
+  const explicit = Math.max(0, Number(base.explicitCostRmb));
+  const hidden = Math.max(0, Number(base.hiddenCostRmb));
+  const profit = Number(base.profitRmb);
+  const absProfit = Math.abs(profit);
+  const total = Math.max(1, explicit + hidden + absProfit);
+
+  const expLen = (explicit / total) * DONUT_CIRCUMFERENCE;
+  const hidLen = (hidden / total) * DONUT_CIRCUMFERENCE;
+  const proLen = (absProfit / total) * DONUT_CIRCUMFERENCE;
+
+  expCircle.style.strokeDasharray = `${expLen.toFixed(2)} ${DONUT_CIRCUMFERENCE.toFixed(2)}`;
+  expCircle.style.strokeDashoffset = '0';
+
+  hidCircle.style.strokeDasharray = `${hidLen.toFixed(2)} ${DONUT_CIRCUMFERENCE.toFixed(2)}`;
+  hidCircle.style.strokeDashoffset = `${(-expLen).toFixed(2)}`;
+
+  proCircle.style.strokeDasharray = `${proLen.toFixed(2)} ${DONUT_CIRCUMFERENCE.toFixed(2)}`;
+  proCircle.style.strokeDashoffset = `${(-(expLen + hidLen)).toFixed(2)}`;
+
+  const isLoss = profit < 0;
+  proCircle.classList.toggle('seg-loss', isLoss);
+  proCircle.classList.toggle('seg-profit', !isLoss);
+  legDot.classList.toggle('is-loss', isLoss);
+
+  pctEl.textContent = `${profitResult.summary.marginPct}%`;
 }
 
 function renderProfitHero(profitResult, animateFlash = false) {
@@ -289,11 +456,12 @@ function renderProfitHero(profitResult, animateFlash = false) {
   const submetricsEl = el('heroSubmetrics');
   const rangeVizEl = el('heroRangeViz');
 
-  card.classList.remove('is-profit', 'is-loss', 'is-insufficient');
+  card.classList.remove('is-loss', 'is-insufficient');
+  updateDonutChart(profitResult);
 
   if (!profitResult || profitResult.status !== 'calculated') {
     card.classList.add('is-insufficient');
-    badge.className = 'pill pill-warn';
+    badge.className = 'glow-pill gp-warn';
     badge.textContent = '信息不足 · 需先追问数量';
     mainRow.classList.add('hidden');
     submetricsEl.classList.add('hidden');
@@ -306,32 +474,47 @@ function renderProfitHero(profitResult, animateFlash = false) {
 
   const { summary, breakdown } = profitResult;
   const isLoss = summary.isLossAtBase;
+  if (isLoss) card.classList.add('is-loss');
 
-  card.classList.add(isLoss ? 'is-loss' : 'is-profit');
-  badge.className = `pill ${isLoss ? 'pill-danger' : 'pill-ok'}`;
+  badge.className = `glow-pill ${isLoss ? 'gp-danger' : 'gp-ok'}`;
   badge.textContent = isLoss ? '亏损预警 · 建议提价或拒单' : '预计盈利 · 建议核价后接单';
 
   insufficientEl.classList.add('hidden');
   mainRow.classList.remove('hidden');
   submetricsEl.classList.remove('hidden');
 
-  profitEl.textContent = formatRmb(summary.profitRmb);
-  profitEl.classList.toggle('positive', !isLoss);
-  profitEl.classList.toggle('negative', isLoss);
+  profitEl.classList.toggle('is-loss', isLoss);
+  animateNumber(profitEl, state.lastAnim.profit, Number(summary.profitRmb), formatRmb, 280);
+  state.lastAnim.profit = Number(summary.profitRmb);
 
   if (animateFlash) {
-    profitEl.classList.remove('flash-update');
+    profitEl.classList.remove('flash-glow');
     void profitEl.offsetWidth;
-    profitEl.classList.add('flash-update');
+    profitEl.classList.add('flash-glow');
   }
 
-  marginEl.textContent = `净利率 ${summary.marginPct}%`;
-  marginEl.className = `hero-margin-pill tabular-nums ${isLoss ? 'negative' : 'positive'}`;
+  marginEl.className = `hero-margin-tag tabular-nums ${isLoss ? 'negative' : 'positive'}`;
+  animateNumber(
+    marginEl,
+    state.lastAnim.margin,
+    Number(summary.marginPct),
+    (v) => `净利率 ${v.toFixed(1)}%`,
+    280,
+  );
+  state.lastAnim.margin = Number(summary.marginPct);
 
   el('heroRevenue').textContent = formatRmb(summary.revenueRmb);
-  el('heroBreakEven').textContent = `¥${summary.breakEvenUnitPriceRmb}/件`;
+  animateNumber(
+    el('heroBreakEven'),
+    state.lastAnim.breakEven,
+    Number(summary.breakEvenUnitPriceRmb),
+    (v) => `¥${v.toFixed(2)}/件`,
+    280,
+  );
+  state.lastAnim.breakEven = Number(summary.breakEvenUnitPriceRmb);
+
   el('heroVatLabel').textContent = breakdown.vatIncludedInCost
-    ? `${breakdown.vatLabel}（计入成本）`
+    ? `${breakdown.vatLabel}（并入成本）`
     : `${breakdown.vatLabel}（单列现金流）`;
   el('heroVat').textContent = formatRmb(summary.importVatCashflowRmb);
 
@@ -342,135 +525,100 @@ function renderProfitHero(profitResult, animateFlash = false) {
   const pct = Math.max(6, Math.min(94, ((baseP - minP) / span) * 100));
 
   rangeVizEl.innerHTML = `
-    <div class="range-viz-labels tabular-nums">
+    <div class="range-ends tabular-nums">
       <span>保守 ${formatRmb(minP)}</span>
       <span>基准 ${formatRmb(baseP)}</span>
       <span>乐观 ${formatRmb(maxP)}</span>
     </div>
-    <div class="range-viz-track" role="img" aria-label="保守至乐观利润区间：${formatRmb(minP)} 到 ${formatRmb(maxP)}">
-      <div class="range-viz-dot ${isLoss ? 'is-loss' : ''}" style="left: ${pct.toFixed(1)}%"></div>
+    <div class="range-bar-rail" role="img" aria-label="保守至乐观利润区间 ${formatRmb(minP)} 到 ${formatRmb(maxP)}">
+      <div class="range-bar-knob" style="left:${pct.toFixed(1)}%"></div>
     </div>
   `;
 }
 
-function renderCostStackViz(profitResult) {
-  const wrap = el('costStackViz');
-  if (!profitResult || profitResult.status !== 'calculated') {
-    wrap.innerHTML = '';
-    wrap.classList.add('hidden');
-    return;
-  }
-  wrap.classList.remove('hidden');
-  const base = profitResult.scenarios.base;
-  const explicit = Math.max(0, Number(base.explicitCostRmb));
-  const hidden = Math.max(0, Number(base.hiddenCostRmb));
-  const profit = Number(base.profitRmb);
-  const absProfit = Math.abs(profit);
-  const totalBar = Math.max(1, explicit + hidden + absProfit);
-
-  const expPct = (explicit / totalBar) * 100;
-  const hidPct = (hidden / totalBar) * 100;
-  const profPct = (absProfit / totalBar) * 100;
-  const isLoss = profit < 0;
-
-  wrap.innerHTML = `
-    <div class="cost-stack-title">
-      <span>基准成本与利润结构占比</span>
-      <span class="tabular-nums">总成本 ${formatRmb(base.totalCostRmb)} / 收入 ${formatRmb(profitResult.summary.revenueRmb)}</span>
-    </div>
-    <div class="cost-stack-bar" role="img" aria-label="显性成本、隐性损耗与利润结构条">
-      <div class="stack-seg seg-explicit" style="width:${expPct.toFixed(1)}%"></div>
-      <div class="stack-seg seg-hidden" style="width:${hidPct.toFixed(1)}%"></div>
-      <div class="stack-seg ${isLoss ? 'seg-loss' : 'seg-profit'}" style="width:${profPct.toFixed(1)}%"></div>
-    </div>
-    <div class="cost-stack-legend tabular-nums">
-      <span class="legend-item"><span class="legend-swatch seg-explicit"></span>显性刚性成本 ${formatRmb(explicit)}</span>
-      <span class="legend-item"><span class="legend-swatch seg-hidden"></span>隐性风险损耗 ${formatRmb(hidden)}</span>
-      <span class="legend-item"><span class="legend-swatch ${isLoss ? 'seg-loss' : 'seg-profit'}"></span>${isLoss ? '预计亏损' : '基准净利润'} ${formatRmb(profit)}</span>
-    </div>
-  `;
-}
-
+/* ================= Due Diligence Rendering ================= */
 function renderDueDiligence(dd) {
   if (!dd) return;
   const riskMap = {
-    high: { cls: 'pill-danger', text: dd.riskLabel || '检索到需复核的公开异常 / 交易红旗' },
-    quota_exhausted: { cls: 'pill-warn', text: '今日实时搜索额度已用尽' },
-    unknown: { cls: 'pill-warn', text: '公开渠道无法确认' },
-    partial: { cls: 'pill-warn', text: '已核验部分公开记录（其余无法确认）' },
-    verified: { cls: 'pill-ok', text: '已核验到公开记录' },
+    high: { cls: 'sp-danger', text: dd.riskLabel || '检索到需复核的公开异常 / 交易红旗' },
+    quota_exhausted: { cls: 'sp-warn', text: '今日实时搜索额度已用尽' },
+    unknown: { cls: 'sp-warn', text: '公开渠道无法确认' },
+    partial: { cls: 'sp-warn', text: '已核验部分公开记录（其余无法确认）' },
+    verified: { cls: 'sp-ok', text: '已核验到公开记录' },
   };
   const riskInfo = riskMap[dd.riskLevel] || riskMap.unknown;
 
-  for (const pillId of ['riskLevelPill', 'ddTabRiskPill']) {
-    const pill = el(pillId);
+  for (const id of ['riskLevelPill', 'ddTabRiskPill']) {
+    const pill = el(id);
     if (pill) {
-      pill.className = `pill ${riskInfo.cls}`;
+      pill.className = `status-pill ${riskInfo.cls}`;
       pill.textContent = riskInfo.text;
     }
   }
 
-  // Hero right card: Red flag summary
-  const heroRedFlag = el('heroRedFlagBox');
+  const heroRed = el('heroRedFlagBox');
   if (dd.redFlags && dd.redFlags.length > 0) {
-    heroRedFlag.classList.remove('hidden');
-    heroRedFlag.textContent = `红旗预警（${dd.redFlags.length} 项）：${dd.redFlags[0]}${dd.redFlags.length > 1 ? ` 等 ${dd.redFlags.length} 项` : ''}`;
+    heroRed.classList.remove('hidden');
+    heroRed.textContent = `红旗预警（${dd.redFlags.length} 项）：${dd.redFlags[0]}${dd.redFlags.length > 1 ? ` 等 ${dd.redFlags.length} 项` : ''}`;
   } else {
-    heroRedFlag.classList.add('hidden');
-    heroRedFlag.textContent = '';
+    heroRed.classList.add('hidden');
   }
 
   el('heroDdSummary').textContent = dd.summary || '';
 
-  // Hero 5-item mini matrix (click jumps to Tab 2)
   const items = dd.items || [];
   el('heroDdMatrix').innerHTML = items
     .map((item) => {
-      const cls =
+      const meta = DD_DIM_META[item.key] || { short: item.label, icon: ICONS.building };
+      const stCls =
         item.status === 'verified'
           ? 'st-ok'
           : item.status === 'abnormal_found'
             ? 'st-danger'
             : 'st-warn';
-      const icon =
+      const stIcon =
         item.status === 'verified'
-          ? SVG_ICONS.check
+          ? ICONS.check
           : item.status === 'abnormal_found'
-            ? SVG_ICONS.alert
-            : SVG_ICONS.unknown;
-      const shortLabel = DD_SHORT_LABELS[item.key] || item.label;
+            ? ICONS.alert
+            : ICONS.dash;
       return `
-        <button type="button" class="dd-mini-chip ${cls}" data-dd-key="${escapeHtml(item.key)}" title="${escapeHtml(item.statusLabel || '')}">
-          ${icon}
-          <span>${escapeHtml(shortLabel)}</span>
+        <button type="button" class="dd-dim-card ${stCls}" data-dd-key="${escapeHtml(item.key)}" title="${escapeHtml(item.statusLabel || '')}">
+          <span class="dd-dim-status">${stIcon}</span>
+          <span class="dd-dim-icon">${meta.icon}</span>
+          <span class="dd-dim-label">${escapeHtml(meta.short)}</span>
         </button>
       `;
     })
     .join('');
 
-  el('heroDdMatrix').querySelectorAll('.dd-mini-chip').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      switchWorkbenchTab('dd');
-      const target = document.querySelector(`[data-dd-card="${chip.dataset.ddKey}"]`);
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el('heroDdMatrix').querySelectorAll('.dd-dim-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      switchView('dd');
+      const target = document.querySelector(`[data-dd-card="${card.dataset.ddKey}"]`);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.add('highlight-pulse');
+        setTimeout(() => target.classList.remove('highlight-pulse'), 1400);
+      }
     });
   });
 
-  // Tab badge for DD
-  const badgeDd = el('badgeTabDd');
+  // Sidebar nav badge
+  const navBadge = el('badgeNavDd');
   const verifiedCount = items.filter((i) => i.status === 'verified').length;
   if (dd.riskLevel === 'high') {
-    badgeDd.className = 'tab-badge badge-danger';
-    badgeDd.textContent = '高危红旗';
+    navBadge.className = 'nav-badge b-danger';
+    navBadge.textContent = '红旗';
   } else if (verifiedCount > 0) {
-    badgeDd.className = 'tab-badge badge-ok';
-    badgeDd.textContent = `${verifiedCount}/${items.length} 已核验`;
+    navBadge.className = 'nav-badge b-ok';
+    navBadge.textContent = `${verifiedCount}/${items.length}`;
   } else {
-    badgeDd.className = 'tab-badge badge-warn';
-    badgeDd.textContent = `0/${items.length} 未核验`;
+    navBadge.className = 'nav-badge b-warn';
+    navBadge.textContent = '待复查';
   }
 
-  // Tab 2 full Red Flags & Cards
+  // View 2 full details
   const redBox = el('redFlagsBox');
   if (dd.redFlags && dd.redFlags.length > 0) {
     redBox.classList.remove('hidden');
@@ -488,47 +636,59 @@ function renderDueDiligence(dd) {
 
   el('ddItemsGrid').innerHTML = items
     .map((item) => {
-      const badgeCls =
+      const meta = DD_DIM_META[item.key] || { short: item.label, icon: ICONS.building };
+      const pillCls =
         item.status === 'verified'
-          ? 'pill-ok'
+          ? 'sp-ok'
           : item.status === 'abnormal_found'
-            ? 'pill-danger'
-            : 'pill-muted';
+            ? 'sp-danger'
+            : 'sp-muted';
       const badgeText = item.statusLabel || (item.status === 'verified' ? '已核验到公开记录' : '公开渠道无法确认');
 
-      let conciseBody = item.value || '';
+      let bodyText = item.value || '';
       if (!item.source_url) {
-        const conciseByStatus = {
-          quota_exhausted: '今日实时检索额度已用尽，次日零点自动恢复。',
+        const concise = {
+          quota_exhausted: '今日实时搜索额度已用尽，次日零点自动恢复。',
           rate_limited: '触发接口频控保护，请稍候重试。',
           missing_key: '当前环境未配置检索密钥，未发起实时检索。',
           missing_entity: '询盘未提供买家公司名称或官网，暂无法检索。',
           no_public_record: '公开渠道未检索到与该主体匹配的记录。',
         };
-        conciseBody = conciseByStatus[item.status] || conciseBody;
+        bodyText = concise[item.status] || bodyText;
       }
 
-      const hasSource = Boolean(item.source_url);
-      const dateHtml = item.source_date ? ` · ${escapeHtml(item.source_date)}` : '';
-      const metaHtml = hasSource
-        ? `<div class="dd-card-meta">来源：<a href="${escapeHtml(item.source_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
-            item.source_title || '查看公开来源',
-          )}</a>${dateHtml}</div>`
-        : '';
+      let sourceChipHtml = '';
+      if (item.source_url) {
+        let host = item.source_title || '查看公开来源';
+        try {
+          host = new URL(item.source_url).hostname.replace(/^www\./, '');
+        } catch {
+          // keep fallback label
+        }
+        const datePart = item.source_date ? ` · ${escapeHtml(item.source_date)}` : '';
+        sourceChipHtml = `
+          <a class="dd-source-chip" href="${escapeHtml(item.source_url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(item.source_title || item.source_url)}">
+            <span>${escapeHtml(host)}${datePart}</span>
+            <span>↗</span>
+          </a>
+        `;
+      }
+
       return `
-        <div class="dd-card" data-dd-card="${escapeHtml(item.key)}">
-          <div class="dd-card-head">
-            <span>${escapeHtml(item.label)}</span>
-            <span class="pill ${badgeCls}">${escapeHtml(badgeText)}</span>
+        <div class="dd-ev-card" data-dd-card="${escapeHtml(item.key)}">
+          <div class="dd-ev-head">
+            <span class="dd-ev-title">${meta.icon}<span>${escapeHtml(item.label)}</span></span>
+            <span class="status-pill ${pillCls}">${escapeHtml(badgeText)}</span>
           </div>
-          <div class="dd-card-body">${escapeHtml(conciseBody)}</div>
-          ${metaHtml}
+          <div class="dd-ev-body">${escapeHtml(bodyText)}</div>
+          ${sourceChipHtml}
         </div>
       `;
     })
     .join('');
 }
 
+/* ================= Profit Workbench ================= */
 function renderHsCandidates(candidates, selectedCode) {
   el('hsCandidatesGrid').innerHTML = (candidates || [])
     .map((c) => {
@@ -536,8 +696,8 @@ function renderHsCandidates(candidates, selectedCode) {
       return `
         <div class="hs-card ${isSelected ? 'selected' : ''}" role="button" tabindex="0" data-hs="${escapeHtml(c.hsCode)}" data-duty="${(c.dutyRate * 100).toFixed(1)}">
           <div class="hs-card-head tabular-nums">
-            <span>HS ${escapeHtml(c.hsCode)} · 关税 ${(c.dutyRate * 100).toFixed(1)}%</span>
-            ${isSelected ? `<span class="hs-check">${SVG_ICONS.check}</span>` : ''}
+            <span>HS ${escapeHtml(c.hsCode)} · ${(c.dutyRate * 100).toFixed(1)}%</span>
+            ${isSelected ? `<span class="hs-check">${ICONS.check}</span>` : ''}
           </div>
           <div class="hs-card-title">${escapeHtml(c.title)}</div>
           <div class="hs-card-note">${escapeHtml(c.note)}</div>
@@ -566,7 +726,6 @@ function renderHsCandidates(candidates, selectedCode) {
 
 function renderProfitResult(profitResult, animateFlash = false) {
   renderProfitHero(profitResult, animateFlash);
-  renderCostStackViz(profitResult);
 
   const insufficientBox = el('profitInsufficientBox');
   const kpiGrid = el('kpiGrid');
@@ -577,7 +736,6 @@ function renderProfitResult(profitResult, animateFlash = false) {
     insufficientBox.classList.remove('hidden');
     insufficientBox.textContent = profitResult?.message || '缺少关键参数，请在下方输入数量后再算账。';
     kpiGrid.innerHTML = '';
-    vatNote.textContent = '';
     vatNote.classList.add('hidden');
     tableWrap.innerHTML = '';
     return;
@@ -587,27 +745,26 @@ function renderProfitResult(profitResult, animateFlash = false) {
   vatNote.classList.remove('hidden');
   const { breakdown, summary, scenarios } = profitResult;
 
-  // Compact 4-KPI grid (Hero already displays Profit, Margin, Revenue, Break-even, Range)
   kpiGrid.innerHTML = `
-    <div class="kpi-card">
-      <div class="kpi-label">CIF 完税基数</div>
-      <div class="kpi-value tabular-nums">${formatRmb(summary.cifRmb)}</div>
-      <div class="kpi-sub tabular-nums">货值 ${formatRmb(breakdown.goodsValueRmb)} + 运保</div>
+    <div class="mini-kpi">
+      <div class="mini-kpi-label">CIF 完税基数</div>
+      <div class="mini-kpi-val tabular-nums">${formatRmb(summary.cifRmb)}</div>
+      <div class="mini-kpi-sub tabular-nums">货值 ${formatRmb(breakdown.goodsValueRmb)} + 运保</div>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-label">进口关税</div>
-      <div class="kpi-value tabular-nums">${formatRmb(summary.dutyRmb)}</div>
-      <div class="kpi-sub tabular-nums">CIF × ${(profitResult.inputs.dutyRate * 100).toFixed(1)}%</div>
+    <div class="mini-kpi">
+      <div class="mini-kpi-label">进口关税</div>
+      <div class="mini-kpi-val tabular-nums">${formatRmb(summary.dutyRmb)}</div>
+      <div class="mini-kpi-sub tabular-nums">CIF × ${(profitResult.inputs.dutyRate * 100).toFixed(1)}%</div>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-label">基准总成本</div>
-      <div class="kpi-value tabular-nums">${formatRmb(summary.totalCostRmb)}</div>
-      <div class="kpi-sub">含合规认证与隐性损耗</div>
+    <div class="mini-kpi">
+      <div class="mini-kpi-label">基准总成本</div>
+      <div class="mini-kpi-val tabular-nums">${formatRmb(summary.totalCostRmb)}</div>
+      <div class="mini-kpi-sub">含合规认证与隐性损耗</div>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-label">${escapeHtml(breakdown.vatLabel)}</div>
-      <div class="kpi-value tabular-nums">${formatRmb(summary.importVatCashflowRmb)}</div>
-      <div class="kpi-sub">${breakdown.vatIncludedInCost ? '已计入成本' : '单列现金流 · 不计入成本'}</div>
+    <div class="mini-kpi">
+      <div class="mini-kpi-label">${escapeHtml(breakdown.vatLabel)}</div>
+      <div class="mini-kpi-val tabular-nums">${formatRmb(summary.importVatCashflowRmb)}</div>
+      <div class="mini-kpi-sub">${breakdown.vatIncludedInCost ? '已并入成本' : '单列现金流 · 不计入成本'}</div>
     </div>
   `;
 
@@ -615,7 +772,7 @@ function renderProfitResult(profitResult, animateFlash = false) {
 
   const rows = [scenarios.conservative, scenarios.base, scenarios.optimistic];
   tableWrap.innerHTML = `
-    <table class="scenarios tabular-nums">
+    <table class="finance-table tabular-nums">
       <thead>
         <tr>
           <th>档位</th>
@@ -631,21 +788,22 @@ function renderProfitResult(profitResult, animateFlash = false) {
       </thead>
       <tbody>
         ${rows
-          .map(
-            (r, i) => `
-          <tr class="${i === 1 ? 'row-base' : ''}">
-            <td><strong>${escapeHtml(r.label)}</strong></td>
-            <td>${(r.returnRate * 100).toFixed(1)}%<span class="cell-sub">${formatRmb(r.returnLossRmb)}</span></td>
-            <td>${(r.fxLossRate * 100).toFixed(1)}%<span class="cell-sub">${formatRmb(r.fxLossRmb)}</span></td>
-            <td>${formatRmb(r.customsMiscRmb)}</td>
-            <td>${formatRmb(r.explicitCostRmb)}</td>
-            <td>${formatRmb(r.hiddenCostRmb)}</td>
-            <td>${formatRmb(r.totalCostRmb)}</td>
-            <td><strong>${formatRmb(r.profitRmb)}</strong></td>
-            <td>${r.marginPct}%</td>
-          </tr>
-        `,
-          )
+          .map((r, i) => {
+            const pCls = r.profitRmb < 0 ? 'val-loss' : 'val-profit';
+            return `
+              <tr class="${i === 1 ? 'row-base' : ''}">
+                <td><strong>${escapeHtml(r.label)}</strong></td>
+                <td>${(r.returnRate * 100).toFixed(1)}%<span class="cell-sub">${formatRmb(r.returnLossRmb)}</span></td>
+                <td>${(r.fxLossRate * 100).toFixed(1)}%<span class="cell-sub">${formatRmb(r.fxLossRmb)}</span></td>
+                <td>${formatRmb(r.customsMiscRmb)}</td>
+                <td>${formatRmb(r.explicitCostRmb)}</td>
+                <td>${formatRmb(r.hiddenCostRmb)}</td>
+                <td>${formatRmb(r.totalCostRmb)}</td>
+                <td class="${pCls}">${formatRmb(r.profitRmb)}</td>
+                <td class="${pCls}">${r.marginPct}%</td>
+              </tr>
+            `;
+          })
           .join('')}
       </tbody>
     </table>
@@ -653,14 +811,10 @@ function renderProfitResult(profitResult, animateFlash = false) {
 }
 
 function updateModifiedCounter() {
-  const counterEl = el('modifiedCounter');
-  if (!counterEl) return;
-  const count = state.modifiedParams.size;
-  if (count > 0) {
-    counterEl.textContent = `已手动修改 ${count} 项参数（标蓝「已修改」；其余保持行业经验/官方基准）`;
-  } else {
-    counterEl.textContent = '标注「假设/经验」的参数可按实际修改，改动后自动标为「已修改」';
-  }
+  const elCounter = el('modifiedCounter');
+  if (!elCounter) return;
+  const n = state.modifiedParams.size;
+  elCounter.textContent = n > 0 ? `已手动修改 ${n} 项参数` : '调整任意参数即刻纯函数重算';
 }
 
 function markParamModified(paramId) {
@@ -670,9 +824,8 @@ function markParamModified(paramId) {
   const tagEl = el(cfg.tagId);
   if (tagEl) {
     tagEl.textContent = '已修改';
-    tagEl.classList.remove('tag-extracted');
-    tagEl.classList.add('tag-modified');
-    tagEl.title = `用户已手动修改（原始来源：${cfg.sourceHint}）`;
+    tagEl.classList.add('is-modified');
+    tagEl.title = `用户已手动修改（原来源：${cfg.sourceHint}）`;
   }
   updateModifiedCounter();
 }
@@ -693,6 +846,7 @@ function populateParameterInputs(params) {
   const retPct = ((params.returnRate ?? 0.03) * 100).toFixed(1);
   el('paramReturnSlider').value = retPct;
   el('returnRateVal').textContent = `${retPct}%`;
+  updateSliderFill();
   el('paramVatAsCost').checked = Boolean(params.vatAsCost);
 
   const tags = params.assumptionTags || {};
@@ -701,16 +855,8 @@ function populateParameterInputs(params) {
     if (!cfg) return;
     const tagEl = el(cfg.tagId);
     if (!tagEl) return;
-    tagEl.classList.remove('tag-modified', 'tag-extracted');
-    if (customLabel) {
-      tagEl.textContent = customLabel;
-      if (isUserInput) tagEl.classList.add('tag-extracted');
-    } else if (isUserInput) {
-      tagEl.textContent = '用户输入';
-      tagEl.classList.add('tag-extracted');
-    } else {
-      tagEl.textContent = cfg.defaultLabel;
-    }
+    tagEl.classList.remove('is-modified');
+    tagEl.textContent = customLabel || (isUserInput ? '用户输入' : cfg.defaultLabel);
     tagEl.title = `来源：${isUserInput ? '从询盘原文提取' : cfg.sourceHint}`;
   };
 
@@ -766,27 +912,93 @@ async function recalculateProfit(fromUserAdjustment = false) {
   }
 }
 
+/* ================= Context Collapsible Notice Bar ================= */
+function renderContextNotice(data) {
+  const wrap = el('contextNoticeWrap');
+  const chipsEl = el('noticeChips');
+  const detailsEl = el('contextNoticeDetails');
+  const toggleBtn = el('noticeToggleBtn');
+
+  const chips = [];
+  const detailLines = [];
+
+  if (data.demoMeta?.usedSnapshot) {
+    chips.push(`<span class="n-chip n-chip-info">真实快照 · ${escapeHtml(data.demoMeta.snapshotCapturedAt)}</span>`);
+    detailLines.push(
+      `<div><strong>快照保护：</strong>内置 Demo 默认加载真实抓取快照（抓取于 ${escapeHtml(
+        data.demoMeta.snapshotCapturedAt,
+      )}）以保护每日搜索额度；可点击右上角「强制实时重抓」刷新。</div>`,
+    );
+  }
+
+  if (data.demoMeta?.isFictionalDemo) {
+    chips.push('<span class="n-chip n-chip-warn">虚构红旗样本</span>');
+    detailLines.push(`<div><strong>演示声明：</strong>${escapeHtml(data.demoMeta.fictionalNote)}</div>`);
+  } else if (data.demoMeta?.isSimulatedInquiry && data.demoMeta?.simulatedNote) {
+    chips.push('<span class="n-chip n-chip-info">模拟询盘场景</span>');
+    detailLines.push(`<div><strong>模拟声明：</strong>${escapeHtml(data.demoMeta.simulatedNote)}</div>`);
+  }
+
+  const zMode = data.capabilities?.zhihuMode;
+  const llmDegraded = data.capabilities?.llmMode === 'degraded';
+  if (!['live', 'snapshot'].includes(zMode) || llmDegraded) {
+    const shortWarn =
+      zMode === 'quota_exhausted'
+        ? '今日实时额度已用尽 · 算账与快照照常可用'
+        : zMode === 'rate_limited'
+          ? '检索短时频控 · 算账照常可用'
+          : '部分外部接口降级 · 确定性利润引擎照常可用';
+    chips.push(`<span class="n-chip n-chip-warn">${escapeHtml(shortWarn)}</span>`);
+    detailLines.push(
+      `<div><strong>降级影响：</strong>${escapeHtml(data.capabilities.zhihuMessage)}（确定性财务公式与本地规则解析照常运行，绝不伪造来源或编造数量）。</div>`,
+    );
+    detailLines.push(
+      `<details class="friendly-error-tech"><summary>技术状态详情</summary><pre>${escapeHtml(
+        `${data.capabilities.llmLabel} | ${data.capabilities.zhihuMessage}`,
+      )}</pre></details>`,
+    );
+  }
+
+  if (chips.length === 0) {
+    wrap.classList.add('hidden');
+    return;
+  }
+
+  wrap.classList.remove('hidden');
+  chipsEl.innerHTML = chips.join('');
+  detailsEl.innerHTML = detailLines.join('');
+  detailsEl.classList.add('hidden');
+  toggleBtn.setAttribute('aria-expanded', 'false');
+}
+
+/* ================= Render Complete Result ================= */
+function renderFollowUpBox() {
+  if (!state.result?.followUp) return;
+  el('followUpPreview').textContent =
+    state.activeFollowUpTab === 'followup-en'
+      ? state.result.followUp.enText
+      : state.result.followUp.cnText;
+}
+
 function renderHiddenCostProvenance(items) {
   const wrap = el('hiddenCostProvenanceWrap');
-  if (!wrap) return;
   if (!items || items.length === 0) {
-    wrap.innerHTML = '<div class="muted-small">暂无隐性成本溯源记录。</div>';
+    wrap.innerHTML = `<div class="empty-state-box">${ICONS.emptyDoc}<span>暂无隐性成本溯源记录。</span></div>`;
     return;
   }
   wrap.innerHTML = `
-    <div class="provenance-list">
+    <div class="prov-list">
       ${items
         .map(
           (item) => `
-        <div class="provenance-card">
+        <div class="prov-item">
           <div><strong>${escapeHtml(item.label)}</strong></div>
-          <div class="muted-small" style="margin:3px 0 0;">${escapeHtml(item.basis)}</div>
+          <div class="subtle-meta" style="margin-top:2px;">${escapeHtml(item.basis)}</div>
           ${
             item.source_url
               ? `<div style="margin-top:4px;"><a href="${escapeHtml(item.source_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
                   item.source_title,
-                )}</a>（${escapeHtml(item.source_year || item.source_date)}）</div>
-                 <div class="muted-small" style="margin-top:2px;">${escapeHtml(item.excerpt)}</div>`
+                )}</a>（${escapeHtml(item.source_year || item.source_date)}）</div>`
               : ''
           }
         </div>
@@ -797,115 +1009,49 @@ function renderHiddenCostProvenance(items) {
   `;
 }
 
-function renderFollowUpBox() {
-  if (!state.result?.followUp) return;
-  el('followUpPreview').textContent =
-    state.activeFollowUpTab === 'followup-en'
-      ? state.result.followUp.enText
-      : state.result.followUp.cnText;
-}
-
 function renderResult(data) {
   state.result = data;
   state.selectedHsCode = data.selectedHsCode;
   state.paramsModified = false;
+  state.lastAnim = { profit: 0, margin: 0, breakEven: 0 };
 
-  el('appContainer').classList.remove('container-narrow');
-  el('resultsRoot').classList.remove('hidden');
-  el('quoteStaleNotice').classList.add('hidden');
-
-  // Hide completed 4-step progress bar & show compact green stat in summary bar
-  el('progressStepper').classList.add('hidden');
-  el('progressMessage').classList.add('hidden');
+  // Update topbar context
+  const meta = data.demoMeta?.id ? DEMO_META[data.demoMeta.id] : null;
+  el('topbarTitle').textContent = meta ? meta.shortTitle : data.extracted?.productName || '自定义询盘分析';
   const elapsedSec = (Math.max(100, Number(data.elapsedMs || 0)) / 1000).toFixed(1);
-  const doneStatEl = el('inputDoneStat');
-  if (doneStatEl) doneStatEl.textContent = `✓ 已完成 · ${elapsedSec}s`;
+  const elapsedBadge = el('topbarElapsedBadge');
+  elapsedBadge.textContent = `✓ ${elapsedSec}s`;
+  elapsedBadge.classList.remove('hidden');
 
-  // Collapse input card into compact summary bar
-  const rawText = el('inquiryInput').value.trim();
-  const matchedMeta = data.demoMeta?.id ? DEMO_CARD_META[data.demoMeta.id] : null;
-  el('inputSummaryBadge').textContent = matchedMeta ? matchedMeta.shortTitle : '自定义询盘';
-  el('inputSummaryText').textContent = rawText.length > 42 ? `${rawText.slice(0, 42)}…` : rawText;
-  setInputCollapsed(true);
-
-  // Snapshot / Simulated / Degraded compact banners
-  const snapshotBanner = el('snapshotBanner');
-  const forceLiveBtn = el('forceLiveBtn');
-  const forceLiveCompactBtn = el('forceLiveCompactBtn');
-
+  const snapPill = el('topbarSnapshotPill');
   if (data.demoMeta?.usedSnapshot) {
-    snapshotBanner.classList.remove('hidden');
-    snapshotBanner.innerHTML = `
-      <span>真实接口快照 · 抓取于 ${escapeHtml(data.demoMeta.snapshotCapturedAt)}（内置 Demo 默认读取真实抓取快照以保护日额度）</span>
-      <button type="button" class="banner-action-link" id="bannerForceLiveLink">强制实时重抓</button>
-    `;
-    el('bannerForceLiveLink').addEventListener('click', () => runAnalysisStream({ forceLive: true }));
-    forceLiveBtn.classList.remove('hidden');
-    forceLiveCompactBtn.classList.remove('hidden');
+    snapPill.textContent = `真实快照 · ${data.demoMeta.snapshotCapturedAt}`;
+    snapPill.classList.remove('hidden');
   } else {
-    snapshotBanner.classList.add('hidden');
-    snapshotBanner.innerHTML = '';
-    const showForce = Boolean(data.demoMeta);
-    forceLiveBtn.classList.toggle('hidden', !showForce);
-    forceLiveCompactBtn.classList.toggle('hidden', !showForce);
+    snapPill.classList.add('hidden');
   }
 
-  const fictionalBanner = el('fictionalDemoBanner');
-  if (data.demoMeta?.isFictionalDemo) {
-    fictionalBanner.classList.remove('hidden');
-    fictionalBanner.textContent = data.demoMeta.fictionalNote;
-  } else if (data.demoMeta?.isSimulatedInquiry && data.demoMeta?.simulatedNote) {
-    fictionalBanner.classList.remove('hidden');
-    fictionalBanner.textContent = data.demoMeta.simulatedNote;
+  const showForce = Boolean(data.demoMeta);
+  el('forceLiveTopBtn').classList.toggle('hidden', !showForce);
+  el('forceLiveBtn').classList.toggle('hidden', !showForce);
+
+  el('quoteStaleNotice').classList.add('hidden');
+  renderContextNotice(data);
+
+  // Freshness note on hero dark card
+  const zMode = data.capabilities?.zhihuMode;
+  const freshEl = el('heroDataFreshness');
+  if (data.demoMeta?.usedSnapshot && data.demoMeta?.snapshotCapturedAt) {
+    freshEl.textContent = `快照 ${data.demoMeta.snapshotCapturedAt} · 税率 ${TAX_EDITION}`;
+  } else if (zMode === 'live') {
+    freshEl.textContent = `实时检索 · 税率 ${TAX_EDITION}`;
   } else {
-    fictionalBanner.classList.add('hidden');
+    freshEl.textContent = `公式与规则运行 · 税率 ${TAX_EDITION}`;
   }
 
-  const banner = el('modeBanner');
-  const zModeRaw = data.capabilities?.zhihuMode;
-  const llmDegraded = data.capabilities?.llmMode === 'degraded';
-  const isZhihuNormal = ['live', 'snapshot'].includes(zModeRaw);
-  if (!isZhihuNormal || llmDegraded) {
-    banner.classList.remove('hidden');
-    const unavailableParts = [];
-    const workingParts = ['确定性利润公式与滑块调参照常可用'];
-    if (zModeRaw === 'quota_exhausted') {
-      unavailableParts.push('今日实时背调与社区检索额度已用尽（次日零点重置）');
-      workingParts.push('内置 Demo 真实快照照常可查');
-    } else if (zModeRaw === 'rate_limited') {
-      unavailableParts.push('外部检索短时频控，请稍候重试');
-    } else if (!isZhihuNormal) {
-      unavailableParts.push('实时背调与社区检索当前不可用');
-    }
-    if (llmDegraded) {
-      unavailableParts.push('在线大模型暂不可用');
-      workingParts.push('本地规则解析照常运行且不编造缺失项');
-    } else {
-      workingParts.push('大模型结构化提取照常');
-    }
-    banner.innerHTML = `
-      <span><strong>服务降级影响说明：</strong>${escapeHtml(unavailableParts.join('；'))}；<strong>照常可用：</strong>${escapeHtml(workingParts.join('、'))}。</span>
-      <details class="friendly-error-tech"><summary>技术状态</summary><pre>${escapeHtml(`${data.capabilities.llmLabel} | ${data.capabilities.zhihuMessage}`)}</pre></details>
-    `;
-  } else {
-    banner.classList.add('hidden');
-    banner.innerHTML = '';
-  }
-
-  const freshnessEl = el('heroDataFreshness');
-  if (freshnessEl) {
-    if (data.demoMeta?.usedSnapshot && data.demoMeta?.snapshotCapturedAt) {
-      freshnessEl.textContent = `快照抓取：${data.demoMeta.snapshotCapturedAt} · 税率口径 ${TAX_EDITION}`;
-    } else if (zModeRaw === 'live') {
-      freshnessEl.textContent = `实时检索完成 · 税率口径 ${TAX_EDITION}`;
-    } else {
-      freshnessEl.textContent = `降级运行（仅公式与本地规则） · 税率口径 ${TAX_EDITION}`;
-    }
-  }
-
-  // Tab 3: Extraction & Follow-up
+  // View 3: Extraction & Follow-up
   const llmPill = el('llmModePill');
-  llmPill.className = `pill ${data.capabilities?.llmMode === 'live' ? 'pill-ok' : 'pill-warn'}`;
+  llmPill.className = `status-pill ${data.capabilities?.llmMode === 'live' ? 'sp-ok' : 'sp-warn'}`;
   llmPill.textContent = data.capabilities?.llmMode === 'live' ? '模型在线解析' : '规则降级解析';
 
   const ext = data.extracted || {};
@@ -921,23 +1067,17 @@ function renderResult(data) {
     ['买家官网', ext.buyerClues?.website || '缺失'],
   ];
   el('extractedGrid').innerHTML = fields
-    .map(
-      ([k, v]) => `
-    <div class="kv-item">
-      <div class="k">${escapeHtml(k)}</div>
-      <div class="v">${escapeHtml(v)}</div>
-    </div>`,
-    )
+    .map(([k, v]) => `<div class="kv-card"><div class="kv-k">${escapeHtml(k)}</div><div class="kv-v">${escapeHtml(v)}</div></div>`)
     .join('');
 
   const missing = data.missingFields || [];
-  const badgeExt = el('badgeTabExtract');
+  const badgeExt = el('badgeNavExtract');
   if (missing.length > 0) {
     const hasBlocking = missing.some((m) => m.severity === 'blocking');
-    badgeExt.className = `tab-badge ${hasBlocking ? 'badge-danger' : 'badge-warn'}`;
+    badgeExt.className = `nav-badge ${hasBlocking ? 'b-danger' : 'b-warn'}`;
     badgeExt.textContent = `缺 ${missing.length} 项`;
   } else {
-    badgeExt.className = 'tab-badge badge-ok';
+    badgeExt.className = 'nav-badge b-ok';
     badgeExt.textContent = '完整';
   }
 
@@ -945,12 +1085,12 @@ function renderResult(data) {
     ? missing
         .map(
           (m) =>
-            `<div class="missing-item ${m.severity === 'blocking' ? 'blocking' : ''}"><strong>${escapeHtml(
+            `<div class="missing-row ${m.severity === 'blocking' ? 'blocking' : ''}"><strong>${escapeHtml(
               m.label,
             )}</strong>：${escapeHtml(m.reason)}</div>`,
         )
         .join('')
-    : '<div class="pill pill-ok">核心报价与背调字段基本完整</div>';
+    : '<span class="status-pill sp-ok">核心报价与背调字段基本完整</span>';
 
   renderFollowUpBox();
   renderDueDiligence(data.dueDiligence);
@@ -959,10 +1099,9 @@ function renderResult(data) {
   renderProfitResult(data.profitResult, false);
   renderHiddenCostProvenance(data.hiddenCostProvenance);
 
-  // Right evidence aside: Zhihu + Official + Zhida
+  // Zhihu evidence feed
   const zhihuPill = el('zhihuModePill');
-  const zMode = data.capabilities?.zhihuMode;
-  zhihuPill.className = `pill ${zMode === 'live' || zMode === 'snapshot' ? 'pill-ok' : 'pill-warn'}`;
+  zhihuPill.className = `status-pill ${zMode === 'live' || zMode === 'snapshot' ? 'sp-ok' : 'sp-warn'}`;
   zhihuPill.textContent =
     zMode === 'snapshot'
       ? `快照 · ${data.demoMeta?.snapshotCapturedAt || ''}`
@@ -977,31 +1116,27 @@ function renderResult(data) {
     ? data.zhihuEvidenceCards
         .map(
           (c) => `
-      <div class="evidence-card">
-        <a href="${escapeHtml(c.source_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.title)}</a>
-        <div class="evidence-meta">${escapeHtml(c.author)} · ${escapeHtml(
-            c.source_date,
-          )} · 赞同 ${c.voteUpCount}</div>
-        <div>${escapeHtml(c.excerpt)}</div>
-      </div>`,
+      <a class="zhihu-post-card" href="${escapeHtml(c.source_url)}" target="_blank" rel="noopener noreferrer">
+        <div class="zhihu-post-title">${escapeHtml(c.title)}</div>
+        <div class="zhihu-post-meta">${escapeHtml(c.author)} · ${escapeHtml(c.source_date)} · 赞同 ${c.voteUpCount}</div>
+        <div class="zhihu-post-quote">${escapeHtml(c.excerpt)}</div>
+      </a>`,
         )
         .join('')
-    : '<div class="muted-small">暂无可验证的知乎社区帖子链接（配置 ZHIHU_ACCESS_SECRET 后将自动拉取真实外贸实战避坑卡片）。</div>';
+    : `<div class="empty-state-box">${ICONS.emptyDoc}<span>当前暂无可验证的知乎社区原帖链接（额度重置或配置密钥后自动展示真实外贸避坑实录）。</span></div>`;
 
   el('officialCitationsList').innerHTML = (data.officialCitations || []).length
     ? data.officialCitations
         .map(
           (c) => `
-      <div class="evidence-card">
-        <a href="${escapeHtml(c.source_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
-            c.source_title,
-          )}</a>
-        <div class="evidence-meta">${escapeHtml(c.source_date)}</div>
-        <div>${escapeHtml(c.value)}</div>
-      </div>`,
+      <a class="zhihu-post-card" href="${escapeHtml(c.source_url)}" target="_blank" rel="noopener noreferrer">
+        <div class="zhihu-post-title">${escapeHtml(c.source_title)}</div>
+        <div class="zhihu-post-meta">${escapeHtml(c.source_date)}</div>
+        <div class="zhihu-post-quote">${escapeHtml(c.value)}</div>
+      </a>`,
         )
         .join('')
-    : '<div class="muted-small">暂无额外外部搜索源链接；当前采用内置德国/荷兰/新马官方税率口径基准表。</div>';
+    : `<div class="empty-state-box">${ICONS.emptyDoc}<span>当前采用内置德国 / 荷兰 / 新马官方税率口径基准表（${TAX_EDITION}）。</span></div>`;
 
   const zhidaBox = el('zhidaBox');
   if (data.zhidaSupplement?.content) {
@@ -1014,25 +1149,31 @@ function renderResult(data) {
     zhidaBox.innerHTML = '';
   }
 
-  // Tab 4: Quote & DFM
+  // View 4: Quote & DFM
   el('quoteReadOnlyNotice').textContent = data.quoteAndDfm?.readOnlyNotice || '';
   el('quoteCnPreview').textContent = data.quoteAndDfm?.cnSummary || '';
   el('quoteEnPreview').textContent = data.quoteAndDfm?.enEmailDraft || '';
   el('dfmTipsList').innerHTML = (data.quoteAndDfm?.dfmTips || [])
-    .map((tip) => `<li>${escapeHtml(tip)}</li>`)
+    .map(
+      (tip, i) => `
+      <div class="dfm-card">
+        <span class="dfm-num">${i + 1}</span>
+        <div>${escapeHtml(tip)}</div>
+      </div>`,
+    )
     .join('');
 
-  // Default to Tab 1 (or Tab 3 if blocking quantity missing so follow-up is immediate? Keep Tab 1 default per spec)
-  switchWorkbenchTab('profit');
-
-  // Smoothly scroll to results top
-  el('resultsRoot').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setStage('results');
+  switchView('profit');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+/* ================= SSE Stream Runner ================= */
 async function runAnalysisStream({ forceLive = false } = {}) {
   clearFriendlyError();
   const inquiryText = el('inquiryInput').value.trim();
   if (!inquiryText) {
+    setStage('composer');
     showFriendlyError({
       title: '请先输入买家询盘内容',
       message: '你可以直接粘贴英文/中文询盘，或点击下方按钮一键体验内置典型案例。',
@@ -1040,12 +1181,7 @@ async function runAnalysisStream({ forceLive = false } = {}) {
         ? [
             {
               label: '填入案例 1 试试',
-              onClick: () => {
-                state.selectedDemoId = state.demos[0].id;
-                el('inquiryInput').value = state.demos[0].inquiryText;
-                renderDemoCards();
-                clearFriendlyError();
-              },
+              onClick: () => selectDemo(state.demos[0].id, { autoRun: false }),
             },
           ]
         : [],
@@ -1054,9 +1190,10 @@ async function runAnalysisStream({ forceLive = false } = {}) {
   }
 
   if (inquiryText.length > MAX_INQUIRY_CHARS) {
+    setStage('composer');
     showFriendlyError({
       title: '询盘文本过长，建议精简后再测算',
-      message: `当前输入 ${inquiryText.length} 字，超过单次建议上限 ${MAX_INQUIRY_CHARS} 字，可能导致响应变慢或截断。建议只保留核心产品、数量、报价与买家公司信息。`,
+      message: `当前输入 ${inquiryText.length} 字，超过单次建议上限 ${MAX_INQUIRY_CHARS} 字。建议保留核心产品、数量、报价与买家公司信息。`,
       actions: [
         {
           label: `自动保留前 ${MAX_INQUIRY_CHARS} 字`,
@@ -1070,10 +1207,9 @@ async function runAnalysisStream({ forceLive = false } = {}) {
     return;
   }
 
-  setInputCollapsed(false);
   const btn = el('analyzeBtn');
   btn.disabled = true;
-  btn.textContent = forceLive ? '实时重抓中…' : '分析中…';
+  setStage('loading');
   setProgress('extracting', forceLive ? '正在强制实时重抓分析流…' : '正在连接分析流…');
 
   try {
@@ -1120,40 +1256,27 @@ async function runAnalysisStream({ forceLive = false } = {}) {
       }
     }
   } catch (err) {
+    setStage('composer');
     const rawMsg = String(err?.message || '未知网络错误');
     const isTimeout = /timeout|abort/i.test(rawMsg);
     const isNetwork = /failed to fetch|network/i.test(rawMsg);
     showFriendlyError({
       title: isTimeout ? '分析响应超时' : isNetwork ? '网络连接已断开' : '本次分析未能完成',
       message: isTimeout
-        ? '当前模型或外部检索响应较慢，建议点击「重试分析」，或勾选「极速背调模式」缩短等待时间。'
+        ? '当前模型或外部检索响应较慢，建议点击「重试分析」，或开启「极速背调模式」缩短等待。'
         : isNetwork
-          ? '请检查当前网络连接后点击「重试分析」；若你正在使用代理，可尝试直连后重试。'
-          : '服务暂时遇到波动，请点击「重试分析」，或先使用内置 Demo 查看完整测算演示。',
+          ? '请检查网络连接后点击「重试分析」。'
+          : '服务暂时遇到波动，请重试或切换内置 Demo 体验。',
       actions: [
-        {
-          label: '重试分析',
-          onClick: () => runAnalysisStream({ forceLive }),
-        },
+        { label: '重试分析', onClick: () => runAnalysisStream({ forceLive }) },
         ...(state.demos[0]
-          ? [
-              {
-                label: '切换内置案例 1',
-                onClick: () => {
-                  state.selectedDemoId = state.demos[0].id;
-                  el('inquiryInput').value = state.demos[0].inquiryText;
-                  renderDemoCards();
-                  clearFriendlyError();
-                },
-              },
-            ]
+          ? [{ label: '切换内置案例 1', onClick: () => selectDemo(state.demos[0].id, { autoRun: false }) }]
           : []),
       ],
       techDetail: rawMsg,
     });
   } finally {
     btn.disabled = false;
-    btn.textContent = '开始双源分析与测算';
   }
 }
 
@@ -1162,7 +1285,7 @@ async function recheckDueDiligence() {
   const website = el('ddWebsiteInput').value.trim();
   const btn = el('recheckDdBtn');
   btn.disabled = true;
-  const origText = btn.textContent;
+  const orig = btn.textContent;
   btn.textContent = '复查中…';
   try {
     const res = await fetch('/api/due-diligence', {
@@ -1180,64 +1303,83 @@ async function recheckDueDiligence() {
     if (res.ok && res.dueDiligence) {
       if (state.result) state.result.dueDiligence = res.dueDiligence;
       renderDueDiligence(res.dueDiligence);
+      showToast('买家背调已更新');
     }
   } finally {
     btn.disabled = false;
-    btn.textContent = origText;
+    btn.textContent = orig;
   }
 }
 
-// Event bindings
+/* ================= Event Bindings ================= */
 el('analyzeBtn').addEventListener('click', () => runAnalysisStream({ forceLive: false }));
 el('forceLiveBtn').addEventListener('click', () => runAnalysisStream({ forceLive: true }));
-el('forceLiveCompactBtn').addEventListener('click', () => runAnalysisStream({ forceLive: true }));
-el('expandInputBtn').addEventListener('click', () => setInputCollapsed(false));
+el('forceLiveTopBtn').addEventListener('click', () => runAnalysisStream({ forceLive: true }));
+el('newInquiryBtn').addEventListener('click', () => {
+  setStage('composer');
+  setDrawerOpen(false);
+  el('inquiryInput').focus();
+});
+el('editInquiryTopBtn').addEventListener('click', () => {
+  setStage('composer');
+  el('inquiryInput').focus();
+});
+
+el('openDrawerBtn').addEventListener('click', () => setDrawerOpen(true));
+el('closeDrawerBtn').addEventListener('click', () => setDrawerOpen(false));
+el('drawerBackdrop').addEventListener('click', () => setDrawerOpen(false));
+
 el('recheckDdBtn').addEventListener('click', recheckDueDiligence);
+el('jumpToDdBtn').addEventListener('click', () => switchView('dd'));
+el('jumpToProfitBtn').addEventListener('click', () => switchView('profit'));
 
-el('jumpToDdBtn').addEventListener('click', () => {
-  switchWorkbenchTab('dd');
-  el('panel-dd').scrollIntoView({ behavior: 'smooth', block: 'start' });
+el('noticeToggleBtn').addEventListener('click', () => {
+  const details = el('contextNoticeDetails');
+  const expanded = details.classList.toggle('hidden') === false;
+  el('noticeToggleBtn').setAttribute('aria-expanded', expanded ? 'true' : 'false');
 });
 
-el('jumpToProfitBtn').addEventListener('click', () => {
-  switchWorkbenchTab('profit');
-  el('panel-profit').scrollIntoView({ behavior: 'smooth', block: 'start' });
+document.querySelectorAll('.nav-item, .mb-nav-item').forEach((btn) => {
+  btn.addEventListener('click', () => switchView(btn.dataset.view));
 });
 
-document.querySelectorAll('.wb-tab').forEach((btn) => {
-  btn.addEventListener('click', () => switchWorkbenchTab(btn.dataset.wbTab));
-});
-
-document.querySelectorAll('.tab-btn').forEach((btn) => {
+document.querySelectorAll('#followUpSegment .segment-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active');
+    document.querySelectorAll('#followUpSegment .segment-btn').forEach((b) => {
+      const isAct = b === btn;
+      b.classList.toggle('active', isAct);
+      b.setAttribute('aria-selected', isAct ? 'true' : 'false');
+    });
     state.activeFollowUpTab = btn.dataset.tab;
     renderFollowUpBox();
+    updateSegmentIndicator();
   });
 });
 
+window.addEventListener('resize', () => {
+  if (state.activeView === 'extract') updateSegmentIndicator();
+});
+
 el('copyFollowUpCn').addEventListener('click', (e) =>
-  copyText(state.result?.followUp?.cnText, e.currentTarget),
+  copyText(state.result?.followUp?.cnText, e.currentTarget, '已复制中文追问清单'),
 );
 el('copyFollowUpEn').addEventListener('click', (e) =>
-  copyText(state.result?.followUp?.enText, e.currentTarget),
+  copyText(state.result?.followUp?.enText, e.currentTarget, '已复制英文追问邮件'),
 );
 el('copyQuoteCn').addEventListener('click', (e) =>
-  copyText(state.result?.quoteAndDfm?.cnSummary, e.currentTarget),
+  copyText(state.result?.quoteAndDfm?.cnSummary, e.currentTarget, '已复制中文报价说明'),
 );
 el('copyQuoteEn').addEventListener('click', (e) =>
-  copyText(state.result?.quoteAndDfm?.enEmailDraft, e.currentTarget),
+  copyText(state.result?.quoteAndDfm?.enEmailDraft, e.currentTarget, '已复制英文报价草稿'),
 );
 
-// Clear Demo highlight when user manually edits inquiry text
 el('inquiryInput').addEventListener('input', () => {
   const val = el('inquiryInput').value.trim();
   const matched = state.demos.find((d) => d.inquiryText.trim() === val);
   const nextId = matched ? matched.id : null;
   if (nextId !== state.selectedDemoId) {
     state.selectedDemoId = nextId;
-    renderDemoCards();
+    renderDemos();
   }
 });
 
@@ -1288,6 +1430,7 @@ el('inquiryInput').addEventListener('input', () => {
 
 el('paramReturnSlider').addEventListener('input', () => {
   el('returnRateVal').textContent = `${Number(el('paramReturnSlider').value).toFixed(1)}%`;
+  updateSliderFill();
   markParamModified('paramReturnSlider');
   recalculateProfit(true);
 });
@@ -1298,6 +1441,7 @@ function bindDialog(triggerId, dialogId) {
   const dialog = el(dialogId);
   if (!trigger || !dialog) return;
   trigger.addEventListener('click', () => {
+    setDrawerOpen(false);
     if (typeof dialog.showModal === 'function') dialog.showModal();
     else dialog.setAttribute('open', '');
   });
@@ -1320,7 +1464,7 @@ document.querySelectorAll('.feedback-type-btn').forEach((btn) => {
     const caseLabel = state.result?.demoMeta?.id || '自定义询盘（未附带原文）';
     const title = encodeURIComponent(`[结论纠错] ${issueType}`);
     const body = encodeURIComponent(
-      `问题类型：${issueType}\n触发场景：${caseLabel}\n版本：v1.2.0\n\n请补充你认为有误的具体数字或链接（请勿粘贴客户隐私或完整敏感询盘）：\n`,
+      `问题类型：${issueType}\n触发场景：${caseLabel}\n版本：v2.0\n\n请补充你认为有误的具体数字或链接（请勿粘贴客户隐私或敏感询盘原文）：\n`,
     );
     window.open(`${GITHUB_ISSUES_URL}?title=${title}&body=${body}`, '_blank', 'noopener,noreferrer');
     const dialog = el('feedbackDialog');
@@ -1328,4 +1472,5 @@ document.querySelectorAll('.feedback-type-btn').forEach((btn) => {
   });
 });
 
+updateSliderFill();
 loadHealthAndDemos();
