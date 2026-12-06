@@ -355,13 +355,30 @@ function selectDemo(demoId, { autoRun = false } = {}) {
   }
 }
 
+const DELETED_DEMOS_KEY = 'suandeqing_deleted_demos';
+function getDeletedDemos() {
+  try { return new Set(JSON.parse(localStorage.getItem(DELETED_DEMOS_KEY) || '[]')); } catch { return new Set(); }
+}
+function setDeletedDemos(set) {
+  try { localStorage.setItem(DELETED_DEMOS_KEY, JSON.stringify([...set])); } catch {}
+}
+function deleteDemo(demoId) {
+  const set = getDeletedDemos(); set.add(demoId); setDeletedDemos(set);
+  if (state.selectedDemoId === demoId) state.selectedDemoId = null;
+  renderDemos(); showToast('案例已删除，可在列表底部恢复');
+}
+function restoreDemos() {
+  setDeletedDemos(new Set()); renderDemos(); showToast('案例已恢复');
+}
+
 function renderDemos() {
   const grid = el('demoBar');
   const sidebarList = el('sidebarDemoList');
   grid.innerHTML = '';
   sidebarList.innerHTML = '';
 
-  for (const demo of state.demos) {
+  const deletedDemos = getDeletedDemos();
+  for (const demo of state.demos.filter((d) => !deletedDemos.has(d.id))) {
     const meta = DEMO_META[demo.id] || {
       shortTitle: demo.label,
       sub: demo.badge || '内置场景',
@@ -382,9 +399,11 @@ function renderDemos() {
           <span>${escapeHtml(meta.shortTitle)}</span>
         </span>
         <span class="demo-chip ${meta.chipCls}">${escapeHtml(demo.badge || '场景')}</span>
+        <span class="demo-delete" role="button" aria-label="删除此案例" title="删除此案例">×</span>
       </div>
       <span class="demo-card-sub">${escapeHtml(meta.sub)}</span>
     `;
+    card.querySelector('.demo-delete')?.addEventListener('click', (e) => { e.stopPropagation(); deleteDemo(demo.id); });
     card.addEventListener('click', () => selectDemo(demo.id, { autoRun: false }));
     grid.appendChild(card);
 
@@ -396,9 +415,21 @@ function renderDemos() {
     sBtn.innerHTML = `
       <span class="s-demo-dot ${meta.dotCls}"></span>
       <span class="s-demo-text">${escapeHtml(meta.shortTitle)}</span>
+      <span class="demo-delete s-demo-delete" role="button" aria-label="删除此案例" title="删除此案例">×</span>
     `;
+    sBtn.querySelector('.demo-delete')?.addEventListener('click', (e) => { e.stopPropagation(); deleteDemo(demo.id); });
     sBtn.addEventListener('click', () => selectDemo(demo.id, { autoRun: state.stage === 'results' }));
     sidebarList.appendChild(sBtn);
+  }
+  if (deletedDemos.size > 0) {
+    const restore = document.createElement('button');
+    restore.type = 'button'; restore.className = 'demo-restore';
+    restore.textContent = `恢复已删除案例（${deletedDemos.size}）`;
+    restore.addEventListener('click', restoreDemos);
+    grid.appendChild(restore);
+    const sRestore = restore.cloneNode(true);
+    sRestore.addEventListener('click', restoreDemos);
+    sidebarList.appendChild(sRestore);
   }
 }
 

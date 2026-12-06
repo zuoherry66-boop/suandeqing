@@ -3994,3 +3994,9 @@ table.finance-table tbody tr.row-base {
     transition-duration: 0.01ms !important;
   }
 }
+
+.demo-delete{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-left:6px;border-radius:50%;font-size:14px;line-height:1;color:var(--muted,#64748b);cursor:pointer;flex:none}
+.demo-delete:hover{background:rgba(220,38,38,.12);color:#dc2626}
+.s-demo-delete{margin-left:auto}
+.demo-restore{grid-column:1/-1;padding:8px;border:1px dashed var(--border,#cbd5e1);border-radius:10px;background:transparent;color:var(--muted,#64748b);font-size:13px;cursor:pointer}
+.demo-restore:hover{color:inherit;border-color:currentColor}
