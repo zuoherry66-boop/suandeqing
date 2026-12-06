@@ -7,229 +7,460 @@
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
+    <!-- 顶部栏：紧凑浅色决策台风格 -->
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand">
           <span class="brand-badge">算得清</span>
-          <div>
-            <h1>外贸询盘背调与真实利润测算 Agent</h1>
-            <p class="subtitle">双源对照：官方公开源算显性刚性成本 × 知乎社区实战帖揭隐性暗坑</p>
+          <div class="brand-text">
+            <h1>外贸询盘背调与真实利润测算</h1>
           </div>
         </div>
-        <div class="status-pills" id="healthBadges">
-          <span class="pill pill-muted">检查运行环境…</span>
+        <div class="status-pills" id="healthBadges" aria-live="polite">
+          <span class="pill pill-muted"><span class="dot"></span>检测运行状态…</span>
         </div>
       </div>
     </header>
 
-    <main class="container">
-      <!-- 1. 询盘输入与 Demo -->
-      <section class="card">
-        <div class="card-header">
-          <h2>1. 买家询盘输入与一键 Demo</h2>
-          <label class="toggle-inline">
-            <input type="checkbox" id="fastModeToggle" />
-            <span>止损精简背调（仅查主体存在 + 经营状态）</span>
-          </label>
+    <main id="appContainer" class="container container-narrow">
+      <!-- 层级一：聚焦输入区（跑完自动收起为单行摘要条） -->
+      <section class="card input-card" id="inputSection">
+        <!-- 展开态：完整输入 -->
+        <div id="inputExpanded">
+          <div class="hero-intro">
+            <p class="hero-tagline">
+              先验买家底细，再算真实利润 —— 官方刚性税率 × 知乎社区避坑实录
+            </p>
+          </div>
+
+          <div class="demo-section">
+            <div class="section-mini-label">一键体验典型外贸场景（点击切换询盘）</div>
+            <div class="demo-grid" id="demoBar" role="group" aria-label="内置演示案例"></div>
+          </div>
+
+          <div class="textarea-wrap">
+            <textarea
+              id="inquiryInput"
+              rows="4"
+              placeholder="粘贴买家英文/中文询盘、微信聊天记录或产品需求描述…"
+            ></textarea>
+          </div>
+
+          <div class="action-row">
+            <div class="action-primary-group">
+              <button id="analyzeBtn" class="btn-primary" type="button">开始双源分析与测算</button>
+              <button id="forceLiveBtn" class="btn-secondary hidden" type="button">强制实时重抓</button>
+            </div>
+            <label class="toggle-inline toggle-subtle">
+              <input type="checkbox" id="fastModeToggle" />
+              <span>极速背调模式（仅核验主体与经营状态）</span>
+            </label>
+          </div>
+          <p class="hint-text input-footnote">只读不发信 · 所有财务算账均由后端确定性代码公式计算</p>
         </div>
 
-        <div class="demo-bar" id="demoBar"></div>
-
-        <textarea
-          id="inquiryInput"
-          rows="5"
-          placeholder="粘贴买家英文/中文询盘、微信聊天记录或产品需求描述…"
-        ></textarea>
-
-        <div class="action-row">
-          <button id="analyzeBtn" class="btn-primary" type="button">开始双源分析与测算</button>
-          <button id="forceLiveBtn" class="btn-secondary hidden" type="button">强制实时重抓</button>
-          <span class="hint-text">只读不发信 · 所有财务算账均由后端确定性代码公式计算</span>
+        <!-- 收起态：分析完成后单行摘要条 -->
+        <div id="inputCollapsed" class="input-summary-bar hidden">
+          <div class="summary-left">
+            <span class="summary-tag" id="inputSummaryBadge">当前询盘</span>
+            <span class="summary-text" id="inputSummaryText"></span>
+          </div>
+          <div class="summary-actions">
+            <button id="forceLiveCompactBtn" class="btn-secondary btn-sm hidden" type="button">
+              强制实时重抓
+            </button>
+            <button id="expandInputBtn" class="btn-secondary btn-sm" type="button">
+              修改询盘 / 切换案例
+            </button>
+          </div>
         </div>
 
-        <div class="stepper hidden" id="progressStepper">
-          <div class="step" data-step="extracting">1. 提取字段</div>
-          <div class="step" data-step="searching">2. 并发检索背调与税率</div>
-          <div class="step" data-step="calculating">3. 确定性利润算账</div>
-          <div class="step" data-step="drafting">4. 双语报价与红线校验</div>
+        <!-- 分析中状态：响应式 4 步进度条（移动端自动 2×2） -->
+        <div class="stepper hidden" id="progressStepper" aria-live="polite">
+          <div class="step" data-step="extracting">
+            <span class="step-num">1</span>
+            <span class="step-label">提取字段</span>
+          </div>
+          <div class="step" data-step="searching">
+            <span class="step-num">2</span>
+            <span class="step-label">背调与税率检索</span>
+          </div>
+          <div class="step" data-step="calculating">
+            <span class="step-num">3</span>
+            <span class="step-label">确定性利润算账</span>
+          </div>
+          <div class="step" data-step="drafting">
+            <span class="step-num">4</span>
+            <span class="step-label">报价与红线校验</span>
+          </div>
         </div>
-        <p class="status-line hidden" id="progressMessage"></p>
+        <p class="status-line hidden" id="progressMessage">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="progressMessageText"></span>
+        </p>
       </section>
 
-      <div id="resultsRoot" class="hidden">
-        <!-- 快照 / 降级 / 虚构演示提示条 -->
-        <div id="snapshotBanner" class="banner banner-info hidden"></div>
-        <div id="fictionalDemoBanner" class="banner hidden"></div>
-        <div id="modeBanner" class="banner hidden"></div>
+      <!-- 结果总容器 -->
+      <div id="resultsRoot" class="results-root hidden">
+        <!-- 精简提示条区 -->
+        <div id="bannersStack" class="banners-stack">
+          <div id="snapshotBanner" class="banner banner-info hidden"></div>
+          <div id="fictionalDemoBanner" class="banner banner-warn hidden"></div>
+          <div id="modeBanner" class="banner banner-warn hidden"></div>
+        </div>
 
-        <!-- 2. 结构化提取与缺失诊断 -->
-        <section class="grid-2">
-          <article class="card">
-            <div class="card-header">
-              <h2>2. 需求结构化提取（可微调）</h2>
-              <span id="llmModePill" class="pill"></span>
+        <!-- 层级二：首屏「双结论决策卡」 -->
+        <section class="verdict-hero" aria-label="核心决策结论">
+          <!-- 左卡：利润决策结论 -->
+          <article class="card verdict-card verdict-profit" id="profitVerdictCard">
+            <div class="verdict-head">
+              <span class="verdict-eyebrow">利润决策结论</span>
+              <span id="profitVerdictBadge" class="pill pill-ok">计算中…</span>
             </div>
-            <div id="extractedGrid" class="kv-grid"></div>
-          </article>
 
-          <article class="card">
-            <div class="card-header">
-              <h2>3. 缺失项诊断与中英双语追问</h2>
-              <div class="btn-group">
-                <button id="copyFollowUpCn" class="btn-secondary" type="button">复制中文追问</button>
-                <button id="copyFollowUpEn" class="btn-secondary" type="button">Copy EN</button>
+            <div class="verdict-main-row" id="heroProfitMain">
+              <div class="hero-profit-num tabular-nums" id="heroProfitValue">—</div>
+              <div class="hero-margin-pill tabular-nums" id="heroMarginValue"></div>
+            </div>
+            <p class="verdict-insufficient-msg hidden" id="heroInsufficientMsg"></p>
+
+            <div class="hero-submetrics" id="heroSubmetrics">
+              <div class="submetric">
+                <span class="submetric-label">预期总收入</span>
+                <strong class="submetric-val tabular-nums" id="heroRevenue">—</strong>
+              </div>
+              <div class="submetric">
+                <span class="submetric-label">盈亏平衡单价</span>
+                <strong class="submetric-val tabular-nums" id="heroBreakEven">—</strong>
+              </div>
+              <div class="submetric">
+                <span class="submetric-label" id="heroVatLabel">进口 VAT</span>
+                <strong class="submetric-val tabular-nums" id="heroVat">—</strong>
               </div>
             </div>
-            <div id="missingList" class="missing-list"></div>
-            <div class="tabs-mini">
-              <button type="button" class="tab-btn active" data-tab="followup-cn">中文追问清单</button>
-              <button type="button" class="tab-btn" data-tab="followup-en">英文追问邮件</button>
+
+            <!-- 纯 CSS 三档利润区间可视化条 -->
+            <div class="range-viz" id="heroRangeViz"></div>
+          </article>
+
+          <!-- 右卡：买家背调结论 -->
+          <article class="card verdict-card verdict-dd" id="ddVerdictCard">
+            <div class="verdict-head">
+              <span class="verdict-eyebrow">买家背调结论</span>
+              <span id="riskLevelPill" class="pill pill-warn">核验中…</span>
             </div>
-            <pre id="followUpPreview" class="code-box"></pre>
+
+            <div id="heroRedFlagBox" class="hero-redflag hidden"></div>
+            <p id="heroDdSummary" class="hero-dd-summary"></p>
+
+            <!-- 5 项背调迷你状态矩阵 -->
+            <div id="heroDdMatrix" class="dd-mini-matrix" role="list"></div>
+
+            <div class="verdict-footer">
+              <button type="button" id="jumpToDdBtn" class="link-btn">
+                查看完整背调证据 / 补填公司复查 →
+              </button>
+            </div>
           </article>
         </section>
 
-        <!-- 3. 买家轻量背调 -->
-        <section class="card">
-          <div class="card-header">
-            <h2>4. 买家轻量背调（两态兼容 · 查不到绝不报平安）</h2>
-            <span id="riskLevelPill" class="pill"></span>
-          </div>
-
-          <div id="redFlagsBox" class="alert-danger hidden"></div>
-          <p id="ddSummary" class="muted"></p>
-          <div id="ddItemsGrid" class="dd-grid"></div>
-
-          <div class="dd-supplement">
-            <strong>独立补充买家主体信息（不阻塞算账）：</strong>
-            <div class="dd-supplement-form">
-              <input type="text" id="ddCompanyInput" placeholder="买家公司全称（如 Moleskine S.r.l.）" />
-              <input type="text" id="ddWebsiteInput" placeholder="官网域名（如 https://www.moleskine.com）" />
-              <button id="recheckDdBtn" class="btn-secondary" type="button">单独复查背调</button>
+        <!-- 层级三：4 标签页工作台 -->
+        <section class="workbench" aria-label="分析工作台">
+          <div class="workbench-tabs-wrap">
+            <div class="workbench-tabs" role="tablist" aria-label="工作台视图切换">
+              <button
+                type="button"
+                class="wb-tab active"
+                role="tab"
+                aria-selected="true"
+                data-wb-tab="profit"
+              >
+                <span>双源利润算账台</span>
+              </button>
+              <button
+                type="button"
+                class="wb-tab"
+                role="tab"
+                aria-selected="false"
+                data-wb-tab="dd"
+              >
+                <span>买家背调</span>
+                <span class="tab-badge" id="badgeTabDd"></span>
+              </button>
+              <button
+                type="button"
+                class="wb-tab"
+                role="tab"
+                aria-selected="false"
+                data-wb-tab="extract"
+              >
+                <span>提取字段与追问</span>
+                <span class="tab-badge" id="badgeTabExtract"></span>
+              </button>
+              <button
+                type="button"
+                class="wb-tab"
+                role="tab"
+                aria-selected="false"
+                data-wb-tab="quote"
+              >
+                <span>双语报价与降本</span>
+              </button>
             </div>
           </div>
-        </section>
 
-        <!-- 4. HS 候选 + 确定性利润引擎 -->
-        <section class="card">
-          <div class="card-header">
-            <h2>5. HS 编码候选与确定性利润引擎（实时调参重算）</h2>
-            <select id="countrySelect" aria-label="目的国税制">
-              <option value="DE">德国（默认｜VAT 19%）</option>
-              <option value="NL">荷兰（欧盟｜VAT 21%）</option>
-              <option value="SG">新加坡（降级备选｜GST 9%）</option>
-              <option value="MY">马来西亚（降级备选｜SST 10%）</option>
-            </select>
-          </div>
+          <!-- Tab 1：双源利润算账台（左算账 × 右知乎对照） -->
+          <div class="wb-panel active" id="panel-profit" role="tabpanel">
+            <div class="profit-workspace">
+              <!-- 左栏：交互式利润引擎 -->
+              <div class="profit-main">
+                <article class="card">
+                  <div class="card-header">
+                    <h2>HS 编码候选与目的国税制</h2>
+                    <select id="countrySelect" class="select-input" aria-label="目的国税制">
+                      <option value="DE">德国（默认｜VAT 19%）</option>
+                      <option value="NL">荷兰（欧盟｜VAT 21%）</option>
+                      <option value="SG">新加坡（降级备选｜GST 9%）</option>
+                      <option value="MY">马来西亚（降级备选｜SST 10%）</option>
+                    </select>
+                  </div>
+                  <p class="section-sub">点击不同 HS 编码候选，立即切换对应关税率并重算利润：</p>
+                  <div id="hsCandidatesGrid" class="hs-grid"></div>
+                </article>
 
-          <div class="hs-section">
-            <div class="section-label">HS 编码候选（不做单一武断定论，点击切换对应关税率）：</div>
-            <div id="hsCandidatesGrid" class="hs-grid"></div>
-          </div>
+                <article class="card">
+                  <div class="card-header">
+                    <h2>实时调参驾驶舱</h2>
+                    <span class="muted-small">修改即刻调用后端纯函数重算</span>
+                  </div>
 
-          <div id="profitInsufficientBox" class="alert-warning hidden"></div>
+                  <div id="profitInsufficientBox" class="alert-warning hidden"></div>
 
-          <div id="profitDashboard">
-            <div class="params-grid">
-              <label class="param-field">
-                <span>数量（MOQ）<em class="tag-assume" id="tagQty">假设</em></span>
-                <input type="number" id="paramQty" min="1" step="1" />
-              </label>
-              <label class="param-field">
-                <span>出厂单价（¥）<em class="tag-assume">假设/输入</em></span>
-                <input type="number" id="paramFactoryCost" min="0" step="0.1" />
-              </label>
-              <label class="param-field">
-                <span>头程运费（¥）<em class="tag-assume">假设/输入</em></span>
-                <input type="number" id="paramFreight" min="0" step="100" />
-              </label>
-              <label class="param-field">
-                <span>保费（¥）<em class="tag-assume">假设/输入</em></span>
-                <input type="number" id="paramInsurance" min="0" step="50" />
-              </label>
-              <label class="param-field">
-                <span>目标单价（¥）<em class="tag-assume">假设/输入</em></span>
-                <input type="number" id="paramTargetPrice" min="0" step="0.1" />
-              </label>
-              <label class="param-field">
-                <span>关税率（%）<em class="tag-assume">HS候选</em></span>
-                <input type="number" id="paramDutyPct" min="0" max="100" step="0.1" />
-              </label>
-              <label class="param-field">
-                <span>合规认证费（¥）<em class="tag-assume">假设/输入</em></span>
-                <input type="number" id="paramCompliance" min="0" step="100" />
-              </label>
-              <label class="param-field">
-                <span>查验/杂费基准（¥）<em class="tag-assume">社区区间</em></span>
-                <input type="number" id="paramCustomsMisc" min="0" step="100" />
-              </label>
-              <label class="param-field">
-                <span>汇损率（%）<em class="tag-assume">假设值</em></span>
-                <input type="number" id="paramFxLossPct" min="0" max="20" step="0.1" />
-              </label>
-              <label class="param-field param-slider">
-                <span>退货损耗率：<strong id="returnRateVal">3.0%</strong><em class="tag-assume">滑块调参</em></span>
-                <input type="range" id="paramReturnSlider" min="0" max="20" step="0.5" value="3" />
-              </label>
-            </div>
+                  <div id="profitDashboard">
+                    <!-- 核心突出：退货损耗率大滑块 -->
+                    <div class="slider-spotlight">
+                      <div class="slider-spotlight-head">
+                        <div>
+                          <label for="paramReturnSlider" class="slider-title">
+                            退货与售后损耗率
+                            <em class="tag-assume">风控校准滑块</em>
+                          </label>
+                          <div class="slider-hint">参考右侧知乎避坑经验拖动校准，实时观察利润与盈亏平衡价变化</div>
+                        </div>
+                        <div class="slider-readout tabular-nums" id="returnRateVal">3.0%</div>
+                      </div>
+                      <input
+                        type="range"
+                        id="paramReturnSlider"
+                        class="range-slider"
+                        min="0"
+                        max="20"
+                        step="0.5"
+                        value="3"
+                      />
+                      <div class="slider-scale tabular-nums">
+                        <span>0%</span>
+                        <span>5%</span>
+                        <span>10%</span>
+                        <span>15%</span>
+                        <span>20%</span>
+                      </div>
+                    </div>
 
-            <div class="vat-toggle-row">
-              <label class="toggle-inline">
-                <input type="checkbox" id="paramVatAsCost" />
-                <span>将进口 VAT 并入成本（当前按 B2B 常规合规抵扣口径将进口 VAT 单列为垫资现金流；无抵扣的双清包税 DDP 模式需勾选此项将 VAT 并入成本）</span>
-              </label>
-            </div>
+                    <!-- 4 个高频核心参数（2×2 网格） -->
+                    <div class="params-grid-core">
+                      <label class="param-field">
+                        <span>数量（MOQ）<em class="tag-assume" id="tagQty">假设</em></span>
+                        <input type="number" id="paramQty" class="tabular-nums" min="1" step="1" />
+                      </label>
+                      <label class="param-field">
+                        <span>出厂单价（¥）<em class="tag-assume">假设/输入</em></span>
+                        <input type="number" id="paramFactoryCost" class="tabular-nums" min="0" step="0.1" />
+                      </label>
+                      <label class="param-field">
+                        <span>头程运费（¥）<em class="tag-assume">假设/输入</em></span>
+                        <input type="number" id="paramFreight" class="tabular-nums" min="0" step="100" />
+                      </label>
+                      <label class="param-field">
+                        <span>目标单价（¥）<em class="tag-assume">假设/输入</em></span>
+                        <input type="number" id="paramTargetPrice" class="tabular-nums" min="0" step="0.1" />
+                      </label>
+                    </div>
 
-            <div id="kpiGrid" class="kpi-grid"></div>
-            <div id="vatCashflowNote" class="vat-note"></div>
-            <div id="scenariosTableWrap"></div>
-            <div id="hiddenCostProvenanceWrap" class="provenance-wrap"></div>
-          </div>
-        </section>
+                    <!-- VAT 口径开关 -->
+                    <div class="vat-toggle-row">
+                      <label class="toggle-inline">
+                        <input type="checkbox" id="paramVatAsCost" />
+                        <span>将进口 VAT 并入成本（当前按 B2B 常规合规抵扣口径将进口 VAT 单列为垫资现金流；无抵扣的双清包税 DDP 模式需勾选此项将 VAT 并入成本）</span>
+                      </label>
+                    </div>
 
-        <!-- 5. 双源证据卡片 -->
-        <section class="grid-2">
-          <article class="card">
-            <div class="card-header">
-              <h2>6. 知乎社区避坑证据卡片</h2>
-              <span id="zhihuModePill" class="pill"></span>
-            </div>
-            <p id="zhihuNotice" class="muted"></p>
-            <div id="zhihuCardsGrid" class="evidence-list"></div>
-          </article>
+                    <!-- 5 个低频精细参数折叠区 -->
+                    <details class="advanced-params">
+                      <summary>展开全部 5 项精细成本参数（保费 / 关税 / 认证 / 查验 / 汇损）</summary>
+                      <div class="params-grid-advanced">
+                        <label class="param-field">
+                          <span>保费（¥）<em class="tag-assume">假设/输入</em></span>
+                          <input type="number" id="paramInsurance" class="tabular-nums" min="0" step="50" />
+                        </label>
+                        <label class="param-field">
+                          <span>关税率（%）<em class="tag-assume">HS候选</em></span>
+                          <input type="number" id="paramDutyPct" class="tabular-nums" min="0" max="100" step="0.1" />
+                        </label>
+                        <label class="param-field">
+                          <span>合规认证费（¥）<em class="tag-assume">假设/输入</em></span>
+                          <input type="number" id="paramCompliance" class="tabular-nums" min="0" step="100" />
+                        </label>
+                        <label class="param-field">
+                          <span>查验/杂费基准（¥）<em class="tag-assume">社区区间</em></span>
+                          <input type="number" id="paramCustomsMisc" class="tabular-nums" min="0" step="100" />
+                        </label>
+                        <label class="param-field">
+                          <span>汇损率（%）<em class="tag-assume">假设值</em></span>
+                          <input type="number" id="paramFxLossPct" class="tabular-nums" min="0" max="20" step="0.1" />
+                        </label>
+                      </div>
+                    </details>
 
-          <article class="card">
-            <div class="card-header">
-              <h2>7. 官方公开源检索与直答补充</h2>
-            </div>
-            <div id="officialCitationsList" class="evidence-list"></div>
-            <div id="zhidaBox" class="zhida-box hidden"></div>
-          </article>
-        </section>
+                    <!-- 纯 CSS 成本与利润结构堆叠条 -->
+                    <div id="costStackViz" class="cost-stack-wrap"></div>
 
-        <!-- 6. 双语报价草稿 & DFM 降本建议 -->
-        <section class="grid-2">
-          <article class="card">
-            <div class="card-header">
-              <h2>8. 双语报价草稿（只读 · 人工复核后复制）</h2>
-              <div class="btn-group">
-                <button id="copyQuoteCn" class="btn-secondary" type="button">复制中文说明</button>
-                <button id="copyQuoteEn" class="btn-secondary" type="button">Copy EN Quote</button>
+                    <!-- 4 项精简核心 KPI -->
+                    <div id="kpiGrid" class="kpi-grid"></div>
+                    <div id="vatCashflowNote" class="vat-note"></div>
+
+                    <!-- 三档情景明细表（移动端仅表内横向滚动） -->
+                    <div class="scenarios-section">
+                      <div class="scenarios-header">
+                        <h3>保守 / 基准 / 乐观三档情景明细</h3>
+                        <span class="scroll-hint">← 左右滑动查看完整明细 →</span>
+                      </div>
+                      <div class="table-scroll" id="scenariosTableWrap"></div>
+                    </div>
+                  </div>
+                </article>
               </div>
-            </div>
-            <p id="quoteReadOnlyNotice" class="readonly-tip"></p>
-            <h4>中文报价核算说明</h4>
-            <pre id="quoteCnPreview" class="code-box"></pre>
-            <h4>英文报价邮件草稿</h4>
-            <pre id="quoteEnPreview" class="code-box"></pre>
-          </article>
 
-          <article class="card">
-            <div class="card-header">
-              <h2>9. 可制造性与降本建议（DFM）</h2>
+              <!-- 右栏（桌面端 sticky 常驻）：双源证据侧栏 -->
+              <aside class="evidence-aside" aria-label="双源证据对照">
+                <article class="card">
+                  <div class="card-header">
+                    <h2>知乎社区避坑证据</h2>
+                    <span id="zhihuModePill" class="pill"></span>
+                  </div>
+                  <p id="zhihuNotice" class="muted-small"></p>
+                  <div id="zhihuCardsGrid" class="evidence-list"></div>
+                </article>
+
+                <article class="card">
+                  <div class="card-header">
+                    <h2>隐性成本 3 项溯源</h2>
+                  </div>
+                  <div id="hiddenCostProvenanceWrap"></div>
+                </article>
+
+                <article class="card">
+                  <div class="card-header">
+                    <h2>官方公开源与直答补充</h2>
+                  </div>
+                  <div id="officialCitationsList" class="evidence-list"></div>
+                  <div id="zhidaBox" class="zhida-box hidden"></div>
+                </article>
+              </aside>
             </div>
-            <ul id="dfmTipsList" class="dfm-list"></ul>
-          </article>
+          </div>
+
+          <!-- Tab 2：买家背调与独立复查 -->
+          <div class="wb-panel" id="panel-dd" role="tabpanel">
+            <article class="card">
+              <div class="card-header">
+                <h2>买家轻量背调详情（查不到绝不报平安）</h2>
+                <span id="ddTabRiskPill" class="pill"></span>
+              </div>
+
+              <div id="redFlagsBox" class="alert-danger hidden"></div>
+              <p id="ddSummary" class="muted"></p>
+              <div id="ddItemsGrid" class="dd-grid"></div>
+
+              <div class="dd-supplement">
+                <strong>独立补充买家主体信息（不阻塞算账，支持随时复查）：</strong>
+                <div class="dd-supplement-form">
+                  <input type="text" id="ddCompanyInput" placeholder="买家公司全称（如 Moleskine S.r.l.）" />
+                  <input type="text" id="ddWebsiteInput" placeholder="官网域名（如 https://www.moleskine.com）" />
+                  <button id="recheckDdBtn" class="btn-primary btn-sm" type="button">单独复查背调</button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Tab 3：提取字段与双语追问（追问优先） -->
+          <div class="wb-panel" id="panel-extract" role="tabpanel">
+            <div class="stack-gap">
+              <article class="card">
+                <div class="card-header">
+                  <h2>缺失项诊断与中英双语追问</h2>
+                  <div class="btn-group">
+                    <button id="copyFollowUpCn" class="btn-secondary" type="button">复制中文追问</button>
+                    <button id="copyFollowUpEn" class="btn-secondary" type="button">Copy EN</button>
+                  </div>
+                </div>
+                <div id="missingList" class="missing-list"></div>
+                <div class="tabs-mini">
+                  <button type="button" class="tab-btn active" data-tab="followup-cn">中文追问清单</button>
+                  <button type="button" class="tab-btn" data-tab="followup-en">英文追问邮件</button>
+                </div>
+                <pre id="followUpPreview" class="code-box"></pre>
+              </article>
+
+              <article class="card">
+                <div class="card-header">
+                  <h2>询盘结构化提取结果</h2>
+                  <span id="llmModePill" class="pill"></span>
+                </div>
+                <p class="section-sub">
+                  以下为从询盘原文提取的只读快照；需修改数量、单价或国家请前往
+                  <button type="button" class="link-btn-inline" id="jumpToProfitBtn">「双源利润算账台」</button>。
+                </p>
+                <div id="extractedGrid" class="kv-grid"></div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Tab 4：双语报价草稿与降本建议（DFM） -->
+          <div class="wb-panel" id="panel-quote" role="tabpanel">
+            <div class="stack-gap">
+              <article class="card">
+                <div class="card-header">
+                  <h2>双语报价草稿（只读 · 人工复核后复制）</h2>
+                  <div class="btn-group">
+                    <button id="copyQuoteCn" class="btn-secondary" type="button">复制中文说明</button>
+                    <button id="copyQuoteEn" class="btn-secondary" type="button">Copy EN Quote</button>
+                  </div>
+                </div>
+                <p id="quoteReadOnlyNotice" class="readonly-tip"></p>
+                <p id="quoteStaleNotice" class="stale-tip hidden">
+                  提示：你已调整测算参数，下方为初始报价草稿，发送前请按顶部最新盈利与盈亏平衡价复核数字。
+                </p>
+                <div class="quote-columns">
+                  <div class="quote-col">
+                    <h4>中文报价核算说明</h4>
+                    <pre id="quoteCnPreview" class="code-box"></pre>
+                  </div>
+                  <div class="quote-col">
+                    <h4>英文报价邮件草稿</h4>
+                    <pre id="quoteEnPreview" class="code-box"></pre>
+                  </div>
+                </div>
+              </article>
+
+              <article class="card">
+                <div class="card-header">
+                  <h2>可制造性与降本建议（DFM）</h2>
+                </div>
+                <ul id="dfmTipsList" class="dfm-list"></ul>
+              </article>
+            </div>
+          </div>
         </section>
       </div>
     </main>

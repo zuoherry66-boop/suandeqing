@@ -1,15 +1,59 @@
 const state = {
   demos: [],
+  selectedDemoId: null,
   result: null,
+  activeWbTab: 'profit',
   activeFollowUpTab: 'followup-cn',
   selectedHsCode: null,
+  paramsModified: false,
 };
 
 const el = (id) => document.getElementById(id);
 
+const SVG_ICONS = {
+  check:
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>',
+  alert:
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5L14 13H2L8 2.5Z"/><path d="M8 6.5V9.2"/><circle cx="8" cy="11.2" r="0.6" fill="currentColor" stroke="none"/></svg>',
+  unknown:
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M6.4 6.2a1.7 1.7 0 0 1 3.2.6c0 1.2-1.6 1.4-1.6 2.4"/><circle cx="8" cy="11.5" r="0.6" fill="currentColor" stroke="none"/></svg>',
+};
+
+const DEMO_CARD_META = {
+  case1_nl_canvas_bag: {
+    shortTitle: '刺绣帆布袋 · 正常利润单',
+    sub: 'Moleskine 模拟询盘 · 荷兰鹿特丹 CIF · 2000 件',
+    badgeCls: 'demo-badge-ok',
+  },
+  case2_my_bookmark: {
+    shortTitle: '木质书签 · 缺项追问',
+    sub: '马来西亚英文询盘 · 缺数量/规格/主体',
+    badgeCls: 'demo-badge-warn',
+  },
+  case3_red_flag_cod: {
+    shortTitle: '金属徽章 · 红旗预警',
+    sub: '德国虚构样本 · 个人账户 COD 不签合同',
+    badgeCls: 'demo-badge-danger',
+  },
+  case4_de_badge_trap: {
+    shortTitle: '锌合金徽章 · 亏损陷阱',
+    sub: '欧洲文创成本陷阱模拟 · REACH/EPR 隐性损耗',
+    badgeCls: 'demo-badge-danger',
+  },
+};
+
+const DD_SHORT_LABELS = {
+  entity_existence: '① 主体',
+  operating_status: '② 经营',
+  website_consistency: '③ 官网',
+  negative_records: '④ 舆情',
+  cooperation_reputation: '⑤ 口碑',
+};
+
 function formatRmb(num) {
   if (num === null || num === undefined || Number.isNaN(Number(num))) return '—';
-  return `¥${Math.round(Number(num)).toLocaleString('zh-CN')}`;
+  const rounded = Math.round(Number(num));
+  return rounded < 0 ? `¥-${Math.abs(rounded).toLocaleString('zh-CN')}` : `¥${rounded.toLocaleString('zh-CN')}`;
 }
 
 function escapeHtml(text) {
@@ -24,12 +68,83 @@ async function copyText(text, btn) {
   try {
     await navigator.clipboard.writeText(text || '');
     const orig = btn.textContent;
-    btn.textContent = '已复制';
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('btn-copied');
     setTimeout(() => {
       btn.textContent = orig;
+      btn.classList.remove('btn-copied');
     }, 1500);
   } catch {
     alert('复制失败，请手动选中文本复制');
+  }
+}
+
+function switchWorkbenchTab(tabKey) {
+  state.activeWbTab = tabKey;
+  document.querySelectorAll('.wb-tab').forEach((btn) => {
+    const isActive = btn.dataset.wbTab === tabKey;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+  });
+  document.querySelectorAll('.wb-panel').forEach((panel) => {
+    panel.classList.toggle('active', panel.id === `panel-${tabKey}`);
+  });
+}
+
+function setInputCollapsed(collapsed) {
+  const expandedEl = el('inputExpanded');
+  const collapsedEl = el('inputCollapsed');
+  if (collapsed) {
+    expandedEl.classList.add('hidden');
+    collapsedEl.classList.remove('hidden');
+  } else {
+    expandedEl.classList.remove('hidden');
+    collapsedEl.classList.add('hidden');
+  }
+}
+
+function clearPreviousResults() {
+  state.result = null;
+  state.paramsModified = false;
+  el('resultsRoot').classList.add('hidden');
+  el('appContainer').classList.add('container-narrow');
+  el('progressStepper').classList.add('hidden');
+  el('progressMessage').classList.add('hidden');
+  el('forceLiveBtn').classList.add('hidden');
+  el('forceLiveCompactBtn').classList.add('hidden');
+  el('quoteStaleNotice').classList.add('hidden');
+  setInputCollapsed(false);
+}
+
+function renderDemoCards() {
+  const bar = el('demoBar');
+  bar.innerHTML = '';
+  for (const demo of state.demos) {
+    const meta = DEMO_CARD_META[demo.id] || {
+      shortTitle: demo.label,
+      sub: demo.badge || '内置场景',
+      badgeCls: 'demo-badge-ok',
+    };
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `demo-card${state.selectedDemoId === demo.id ? ' active' : ''}`;
+    btn.dataset.demoId = demo.id;
+    btn.innerHTML = `
+      <div class="demo-card-top">
+        <span class="demo-card-title">${escapeHtml(meta.shortTitle)}</span>
+        <span class="demo-badge ${meta.badgeCls}">${escapeHtml(demo.badge || '案例')}</span>
+      </div>
+      <span class="demo-card-sub">${escapeHtml(meta.sub)}</span>
+    `;
+    btn.addEventListener('click', () => {
+      state.selectedDemoId = demo.id;
+      el('inquiryInput').value = demo.inquiryText;
+      renderDemoCards();
+      if (state.result) {
+        clearPreviousResults();
+      }
+    });
+    bar.appendChild(btn);
   }
 }
 
@@ -41,51 +156,48 @@ async function loadHealthAndDemos() {
     ]);
 
     const badges = [];
-    badges.push(
-      healthRes.zhihuConfigured
-        ? '<span class="pill pill-ok">知乎检索：在线</span>'
-        : '<span class="pill pill-warn">知乎检索：降级模式（缺密钥）</span>',
-    );
-    badges.push(
-      healthRes.llmConfigured
-        ? `<span class="pill pill-ok">模型：${escapeHtml(healthRes.llmPrimaryName || '在线')}</span>`
-        : '<span class="pill pill-warn">模型：规则降级（缺密钥）</span>',
-    );
+    const llmOk = Boolean(healthRes.llmConfigured);
+    const zhihuOk = Boolean(healthRes.zhihuConfigured);
+    const modelShort = (healthRes.llmPrimaryName || '模型').replace(/\s*\(.*?\)\s*/g, '').trim() || '模型';
+
+    if (llmOk && zhihuOk) {
+      badges.push(
+        `<span class="pill pill-ok"><span class="dot"></span>${escapeHtml(modelShort)}在线 · 知乎检索就绪</span>`,
+      );
+    } else if (llmOk || zhihuOk) {
+      const part1 = llmOk ? `${modelShort}在线` : '模型规则降级';
+      const part2 = zhihuOk ? '知乎检索就绪' : '知乎检索降级';
+      badges.push(`<span class="pill pill-warn"><span class="dot"></span>${escapeHtml(`${part1} · ${part2}`)}</span>`);
+    } else {
+      badges.push('<span class="pill pill-warn"><span class="dot"></span>本地降级模式（未配密钥）</span>');
+    }
+
     if (healthRes.snapshots?.available) {
       badges.push(
-        `<span class="pill pill-ok">内置快照：${escapeHtml(healthRes.snapshots.capturedAt || '已就绪')}</span>`,
+        `<span class="pill pill-info">快照 ${escapeHtml(healthRes.snapshots.capturedAt || '已就绪')}</span>`,
       );
     }
-    badges.push('<span class="pill pill-muted">OAuth：v1 已关闭</span>');
     el('healthBadges').innerHTML = badges.join('');
 
     state.demos = demosRes.demos || [];
-    const bar = el('demoBar');
-    bar.innerHTML = '';
-    for (const demo of state.demos) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'demo-btn';
-      btn.textContent = `${demo.label}`;
-      btn.addEventListener('click', () => {
-        el('inquiryInput').value = demo.inquiryText;
-      });
-      bar.appendChild(btn);
-    }
     if (state.demos[0] && !el('inquiryInput').value.trim()) {
+      state.selectedDemoId = state.demos[0].id;
       el('inquiryInput').value = state.demos[0].inquiryText;
     }
-  } catch (err) {
-    el('healthBadges').innerHTML = '<span class="pill pill-danger">健康检查失败</span>';
+    renderDemoCards();
+  } catch {
+    el('healthBadges').innerHTML = '<span class="pill pill-danger"><span class="dot"></span>服务连接异常</span>';
   }
 }
 
 function setProgress(stepKey, message) {
   const stepper = el('progressStepper');
   const msgEl = el('progressMessage');
+  const msgText = el('progressMessageText');
   stepper.classList.remove('hidden');
   msgEl.classList.remove('hidden');
-  msgEl.textContent = message || '';
+  msgEl.classList.toggle('is-done', stepKey === 'done');
+  msgText.textContent = message || '';
 
   const order = ['extracting', 'searching', 'calculating', 'drafting', 'done'];
   const currentIdx = order.indexOf(stepKey);
@@ -95,6 +207,118 @@ function setProgress(stepKey, message) {
     if (stepKey === 'done' || idx < currentIdx) node.classList.add('done');
     else if (idx === currentIdx) node.classList.add('active');
   });
+}
+
+function renderProfitHero(profitResult, animateFlash = false) {
+  const card = el('profitVerdictCard');
+  const badge = el('profitVerdictBadge');
+  const mainRow = el('heroProfitMain');
+  const profitEl = el('heroProfitValue');
+  const marginEl = el('heroMarginValue');
+  const insufficientEl = el('heroInsufficientMsg');
+  const submetricsEl = el('heroSubmetrics');
+  const rangeVizEl = el('heroRangeViz');
+
+  card.classList.remove('is-profit', 'is-loss', 'is-insufficient');
+
+  if (!profitResult || profitResult.status !== 'calculated') {
+    card.classList.add('is-insufficient');
+    badge.className = 'pill pill-warn';
+    badge.textContent = '信息不足 · 需先追问数量';
+    mainRow.classList.add('hidden');
+    submetricsEl.classList.add('hidden');
+    rangeVizEl.innerHTML = '';
+    insufficientEl.classList.remove('hidden');
+    insufficientEl.textContent =
+      profitResult?.message || '缺少订单数量（MOQ），系统禁止自动编造数量，请先发送追问或手动填入数量。';
+    return;
+  }
+
+  const { summary, breakdown } = profitResult;
+  const isLoss = summary.isLossAtBase;
+
+  card.classList.add(isLoss ? 'is-loss' : 'is-profit');
+  badge.className = `pill ${isLoss ? 'pill-danger' : 'pill-ok'}`;
+  badge.textContent = isLoss ? '亏损预警 · 建议提价或拒单' : '预计盈利 · 建议核价后接单';
+
+  insufficientEl.classList.add('hidden');
+  mainRow.classList.remove('hidden');
+  submetricsEl.classList.remove('hidden');
+
+  profitEl.textContent = formatRmb(summary.profitRmb);
+  profitEl.classList.toggle('positive', !isLoss);
+  profitEl.classList.toggle('negative', isLoss);
+
+  if (animateFlash) {
+    profitEl.classList.remove('flash-update');
+    void profitEl.offsetWidth;
+    profitEl.classList.add('flash-update');
+  }
+
+  marginEl.textContent = `净利率 ${summary.marginPct}%`;
+  marginEl.className = `hero-margin-pill tabular-nums ${isLoss ? 'negative' : 'positive'}`;
+
+  el('heroRevenue').textContent = formatRmb(summary.revenueRmb);
+  el('heroBreakEven').textContent = `¥${summary.breakEvenUnitPriceRmb}/件`;
+  el('heroVatLabel').textContent = breakdown.vatIncludedInCost
+    ? `${breakdown.vatLabel}（计入成本）`
+    : `${breakdown.vatLabel}（单列现金流）`;
+  el('heroVat').textContent = formatRmb(summary.importVatCashflowRmb);
+
+  const minP = Number(summary.profitRangeMinRmb);
+  const maxP = Number(summary.profitRangeMaxRmb);
+  const baseP = Number(summary.profitRmb);
+  const span = Math.max(1, maxP - minP);
+  const pct = Math.max(6, Math.min(94, ((baseP - minP) / span) * 100));
+
+  rangeVizEl.innerHTML = `
+    <div class="range-viz-labels tabular-nums">
+      <span>保守 ${formatRmb(minP)}</span>
+      <span>基准 ${formatRmb(baseP)}</span>
+      <span>乐观 ${formatRmb(maxP)}</span>
+    </div>
+    <div class="range-viz-track" role="img" aria-label="保守至乐观利润区间：${formatRmb(minP)} 到 ${formatRmb(maxP)}">
+      <div class="range-viz-dot ${isLoss ? 'is-loss' : ''}" style="left: ${pct.toFixed(1)}%"></div>
+    </div>
+  `;
+}
+
+function renderCostStackViz(profitResult) {
+  const wrap = el('costStackViz');
+  if (!profitResult || profitResult.status !== 'calculated') {
+    wrap.innerHTML = '';
+    wrap.classList.add('hidden');
+    return;
+  }
+  wrap.classList.remove('hidden');
+  const base = profitResult.scenarios.base;
+  const explicit = Math.max(0, Number(base.explicitCostRmb));
+  const hidden = Math.max(0, Number(base.hiddenCostRmb));
+  const profit = Number(base.profitRmb);
+  const absProfit = Math.abs(profit);
+  const totalBar = Math.max(1, explicit + hidden + absProfit);
+
+  const expPct = (explicit / totalBar) * 100;
+  const hidPct = (hidden / totalBar) * 100;
+  const profPct = (absProfit / totalBar) * 100;
+  const isLoss = profit < 0;
+
+  wrap.innerHTML = `
+    <div class="cost-stack-title">
+      <span>基准成本与利润结构占比</span>
+      <span class="tabular-nums">总成本 ${formatRmb(base.totalCostRmb)} / 收入 ${formatRmb(profitResult.summary.revenueRmb)}</span>
+    </div>
+    <div class="cost-stack-bar" role="img" aria-label="显性成本、隐性损耗与利润结构条">
+      <div class="stack-seg seg-explicit" style="width:${expPct.toFixed(1)}%"></div>
+      <div class="stack-seg seg-hidden" style="width:${hidPct.toFixed(1)}%"></div>
+      <div class="stack-seg ${isLoss ? 'seg-loss' : 'seg-profit'}" style="width:${profPct.toFixed(1)}%"></div>
+    </div>
+    <div class="cost-stack-legend tabular-nums">
+      <span class="legend-item"><span class="legend-swatch seg-explicit"></span>显性刚性成本 ${formatRmb(explicit)}</span>
+      <span class="legend-item"><span class="legend-swatch seg-hidden"></span>隐性风险损耗 ${formatRmb(hidden)}</span>
+      <span class="legend-item"><span class="legend-swatch ${isLoss ? 'seg-loss' : 'seg-profit'}"></span>${isLoss ? '预计亏损' : '基准净利润'} ${formatRmb(profit)}</span>
+    </div>
+  `;
 }
 
 function renderDueDiligence(dd) {
@@ -107,10 +331,76 @@ function renderDueDiligence(dd) {
     verified: { cls: 'pill-ok', text: '已核验到公开记录' },
   };
   const riskInfo = riskMap[dd.riskLevel] || riskMap.unknown;
-  const pill = el('riskLevelPill');
-  pill.className = `pill ${riskInfo.cls}`;
-  pill.textContent = riskInfo.text;
 
+  for (const pillId of ['riskLevelPill', 'ddTabRiskPill']) {
+    const pill = el(pillId);
+    if (pill) {
+      pill.className = `pill ${riskInfo.cls}`;
+      pill.textContent = riskInfo.text;
+    }
+  }
+
+  // Hero right card: Red flag summary
+  const heroRedFlag = el('heroRedFlagBox');
+  if (dd.redFlags && dd.redFlags.length > 0) {
+    heroRedFlag.classList.remove('hidden');
+    heroRedFlag.textContent = `红旗预警（${dd.redFlags.length} 项）：${dd.redFlags[0]}${dd.redFlags.length > 1 ? ` 等 ${dd.redFlags.length} 项` : ''}`;
+  } else {
+    heroRedFlag.classList.add('hidden');
+    heroRedFlag.textContent = '';
+  }
+
+  el('heroDdSummary').textContent = dd.summary || '';
+
+  // Hero 5-item mini matrix (click jumps to Tab 2)
+  const items = dd.items || [];
+  el('heroDdMatrix').innerHTML = items
+    .map((item) => {
+      const cls =
+        item.status === 'verified'
+          ? 'st-ok'
+          : item.status === 'abnormal_found'
+            ? 'st-danger'
+            : 'st-warn';
+      const icon =
+        item.status === 'verified'
+          ? SVG_ICONS.check
+          : item.status === 'abnormal_found'
+            ? SVG_ICONS.alert
+            : SVG_ICONS.unknown;
+      const shortLabel = DD_SHORT_LABELS[item.key] || item.label;
+      return `
+        <button type="button" class="dd-mini-chip ${cls}" data-dd-key="${escapeHtml(item.key)}" title="${escapeHtml(item.statusLabel || '')}">
+          ${icon}
+          <span>${escapeHtml(shortLabel)}</span>
+        </button>
+      `;
+    })
+    .join('');
+
+  el('heroDdMatrix').querySelectorAll('.dd-mini-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      switchWorkbenchTab('dd');
+      const target = document.querySelector(`[data-dd-card="${chip.dataset.ddKey}"]`);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  });
+
+  // Tab badge for DD
+  const badgeDd = el('badgeTabDd');
+  const verifiedCount = items.filter((i) => i.status === 'verified').length;
+  if (dd.riskLevel === 'high') {
+    badgeDd.className = 'tab-badge badge-danger';
+    badgeDd.textContent = '高危红旗';
+  } else if (verifiedCount > 0) {
+    badgeDd.className = 'tab-badge badge-ok';
+    badgeDd.textContent = `${verifiedCount}/${items.length} 已核验`;
+  } else {
+    badgeDd.className = 'tab-badge badge-warn';
+    badgeDd.textContent = `0/${items.length} 未核验`;
+  }
+
+  // Tab 2 full Red Flags & Cards
   const redBox = el('redFlagsBox');
   if (dd.redFlags && dd.redFlags.length > 0) {
     redBox.classList.remove('hidden');
@@ -126,7 +416,7 @@ function renderDueDiligence(dd) {
   el('ddCompanyInput').value = dd.buyerClues?.companyName || '';
   el('ddWebsiteInput').value = dd.buyerClues?.website || '';
 
-  el('ddItemsGrid').innerHTML = (dd.items || [])
+  el('ddItemsGrid').innerHTML = items
     .map((item) => {
       const badgeCls =
         item.status === 'verified'
@@ -143,7 +433,7 @@ function renderDueDiligence(dd) {
           ? '今日实时搜索额度已用尽（请查看内置快照或次日重试）'
           : '无公开来源链接';
       return `
-        <div class="dd-card">
+        <div class="dd-card" data-dd-card="${escapeHtml(item.key)}">
           <div class="dd-card-head">
             <span>${escapeHtml(item.label)}</span>
             <span class="pill ${badgeCls}">${escapeHtml(badgeText)}</span>
@@ -161,26 +451,39 @@ function renderHsCandidates(candidates, selectedCode) {
     .map((c) => {
       const isSelected = c.hsCode === selectedCode;
       return `
-        <div class="hs-card ${isSelected ? 'selected' : ''}" data-hs="${escapeHtml(c.hsCode)}" data-duty="${(c.dutyRate * 100).toFixed(1)}">
-          <div><strong>HS ${escapeHtml(c.hsCode)}</strong> · 关税 <strong>${(c.dutyRate * 100).toFixed(1)}%</strong></div>
-          <div style="font-size:13px;margin-top:4px;">${escapeHtml(c.title)}</div>
-          <div class="muted" style="font-size:12px;margin-top:4px;">${escapeHtml(c.note)}</div>
+        <div class="hs-card ${isSelected ? 'selected' : ''}" role="button" tabindex="0" data-hs="${escapeHtml(c.hsCode)}" data-duty="${(c.dutyRate * 100).toFixed(1)}">
+          <div class="hs-card-head tabular-nums">
+            <span>HS ${escapeHtml(c.hsCode)} · 关税 ${(c.dutyRate * 100).toFixed(1)}%</span>
+            ${isSelected ? `<span class="hs-check">${SVG_ICONS.check}</span>` : ''}
+          </div>
+          <div class="hs-card-title">${escapeHtml(c.title)}</div>
+          <div class="hs-card-note">${escapeHtml(c.note)}</div>
         </div>
       `;
     })
     .join('');
 
   el('hsCandidatesGrid').querySelectorAll('.hs-card').forEach((card) => {
-    card.addEventListener('click', () => {
+    const activate = () => {
       state.selectedHsCode = card.dataset.hs;
       el('paramDutyPct').value = card.dataset.duty;
       renderHsCandidates(state.result.hsCandidates, state.selectedHsCode);
-      recalculateProfit();
+      recalculateProfit(true);
+    };
+    card.addEventListener('click', activate);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        activate();
+      }
     });
   });
 }
 
-function renderProfitResult(profitResult) {
+function renderProfitResult(profitResult, animateFlash = false) {
+  renderProfitHero(profitResult, animateFlash);
+  renderCostStackViz(profitResult);
+
   const insufficientBox = el('profitInsufficientBox');
   const kpiGrid = el('kpiGrid');
   const vatNote = el('vatCashflowNote');
@@ -188,52 +491,39 @@ function renderProfitResult(profitResult) {
 
   if (!profitResult || profitResult.status !== 'calculated') {
     insufficientBox.classList.remove('hidden');
-    insufficientBox.textContent = profitResult?.message || '缺少关键参数，请在上方输入数量后再算账。';
+    insufficientBox.textContent = profitResult?.message || '缺少关键参数，请在下方输入数量后再算账。';
     kpiGrid.innerHTML = '';
     vatNote.textContent = '';
+    vatNote.classList.add('hidden');
     tableWrap.innerHTML = '';
     return;
   }
 
   insufficientBox.classList.add('hidden');
+  vatNote.classList.remove('hidden');
   const { breakdown, summary, scenarios } = profitResult;
-  const profitCls = summary.isLossAtBase ? 'kpi-loss' : 'kpi-highlight';
 
+  // Compact 4-KPI grid (Hero already displays Profit, Margin, Revenue, Break-even, Range)
   kpiGrid.innerHTML = `
     <div class="kpi-card">
       <div class="kpi-label">CIF 完税基数</div>
-      <div class="kpi-value">${formatRmb(summary.cifRmb)}</div>
-      <div class="kpi-sub">货值 ${formatRmb(breakdown.goodsValueRmb)} + 运保</div>
+      <div class="kpi-value tabular-nums">${formatRmb(summary.cifRmb)}</div>
+      <div class="kpi-sub tabular-nums">货值 ${formatRmb(breakdown.goodsValueRmb)} + 运保</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">进口关税</div>
-      <div class="kpi-value">${formatRmb(summary.dutyRmb)}</div>
-      <div class="kpi-sub">CIF × ${(profitResult.inputs.dutyRate * 100).toFixed(1)}%</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">${escapeHtml(breakdown.vatLabel)}</div>
-      <div class="kpi-value">${formatRmb(summary.importVatCashflowRmb)}</div>
-      <div class="kpi-sub">${breakdown.vatIncludedInCost ? '已计入成本' : '单列现金流 · 不计入成本'}</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">预期总收入</div>
-      <div class="kpi-value">${formatRmb(summary.revenueRmb)}</div>
-      <div class="kpi-sub">${profitResult.inputs.quantity} 件</div>
+      <div class="kpi-value tabular-nums">${formatRmb(summary.dutyRmb)}</div>
+      <div class="kpi-sub tabular-nums">CIF × ${(profitResult.inputs.dutyRate * 100).toFixed(1)}%</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">基准总成本</div>
-      <div class="kpi-value">${formatRmb(summary.totalCostRmb)}</div>
-      <div class="kpi-sub">含隐性风险与合规</div>
-    </div>
-    <div class="kpi-card ${profitCls}">
-      <div class="kpi-label">基准净利润（率）</div>
-      <div class="kpi-value">${formatRmb(summary.profitRmb)}（${summary.marginPct}%）</div>
-      <div class="kpi-sub">盈亏平衡价 ¥${summary.breakEvenUnitPriceRmb}/件</div>
+      <div class="kpi-value tabular-nums">${formatRmb(summary.totalCostRmb)}</div>
+      <div class="kpi-sub">含合规认证与隐性损耗</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">三档利润区间</div>
-      <div class="kpi-value">${formatRmb(summary.profitRangeMinRmb)} ～ ${formatRmb(summary.profitRangeMaxRmb)}</div>
-      <div class="kpi-sub">保守 ～ 乐观</div>
+      <div class="kpi-label">${escapeHtml(breakdown.vatLabel)}</div>
+      <div class="kpi-value tabular-nums">${formatRmb(summary.importVatCashflowRmb)}</div>
+      <div class="kpi-sub">${breakdown.vatIncludedInCost ? '已计入成本' : '单列现金流 · 不计入成本'}</div>
     </div>
   `;
 
@@ -241,7 +531,7 @@ function renderProfitResult(profitResult) {
 
   const rows = [scenarios.conservative, scenarios.base, scenarios.optimistic];
   tableWrap.innerHTML = `
-    <table class="scenarios">
+    <table class="scenarios tabular-nums">
       <thead>
         <tr>
           <th>档位</th>
@@ -258,8 +548,8 @@ function renderProfitResult(profitResult) {
       <tbody>
         ${rows
           .map(
-            (r) => `
-          <tr>
+            (r, i) => `
+          <tr class="${i === 1 ? 'row-base' : ''}">
             <td><strong>${escapeHtml(r.label)}</strong></td>
             <td>${(r.returnRate * 100).toFixed(1)}%（${formatRmb(r.returnLossRmb)}）</td>
             <td>${(r.fxLossRate * 100).toFixed(1)}%（${formatRmb(r.fxLossRmb)}）</td>
@@ -282,7 +572,9 @@ function populateParameterInputs(params) {
   if (!params) return;
   el('countrySelect').value = params.countryCode || 'DE';
   el('paramQty').value = params.quantity ?? '';
-  el('tagQty').textContent = params.quantity ? '已提取' : '缺失';
+  const tagQty = el('tagQty');
+  tagQty.textContent = params.quantity ? '已提取' : '缺失';
+  tagQty.classList.toggle('tag-extracted', Boolean(params.quantity));
   el('paramFactoryCost').value = params.unitFactoryCostRmb ?? 18;
   el('paramFreight').value = params.freightTotalRmb ?? 6500;
   el('paramInsurance').value = params.insuranceTotalRmb ?? 300;
@@ -297,8 +589,13 @@ function populateParameterInputs(params) {
   el('paramVatAsCost').checked = Boolean(params.vatAsCost);
 }
 
-async function recalculateProfit() {
+async function recalculateProfit(fromUserAdjustment = false) {
   if (!state.result) return;
+  if (fromUserAdjustment) {
+    state.paramsModified = true;
+    el('quoteStaleNotice').classList.remove('hidden');
+  }
+
   const qtyRaw = el('paramQty').value.trim();
   const params = {
     countryCode: el('countrySelect').value,
@@ -327,7 +624,7 @@ async function recalculateProfit() {
   if (res.ok) {
     state.result.profitResult = res.profitResult;
     state.result.hsCandidates = res.hsCandidates;
-    renderProfitResult(res.profitResult);
+    renderProfitResult(res.profitResult, fromUserAdjustment);
   }
 }
 
@@ -335,24 +632,23 @@ function renderHiddenCostProvenance(items) {
   const wrap = el('hiddenCostProvenanceWrap');
   if (!wrap) return;
   if (!items || items.length === 0) {
-    wrap.innerHTML = '';
+    wrap.innerHTML = '<div class="muted-small">暂无隐性成本溯源记录。</div>';
     return;
   }
   wrap.innerHTML = `
-    <div class="section-label"><strong>隐性成本依据与知乎实战溯源：</strong></div>
-    <div class="provenance-grid">
+    <div class="provenance-list">
       ${items
         .map(
           (item) => `
         <div class="provenance-card">
           <div><strong>${escapeHtml(item.label)}</strong></div>
-          <div class="muted" style="margin:3px 0;">${escapeHtml(item.basis)}</div>
+          <div class="muted-small" style="margin:3px 0 0;">${escapeHtml(item.basis)}</div>
           ${
             item.source_url
-              ? `<div><a href="${escapeHtml(item.source_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+              ? `<div style="margin-top:4px;"><a href="${escapeHtml(item.source_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
                   item.source_title,
                 )}</a>（${escapeHtml(item.source_year || item.source_date)}）</div>
-                 <div class="muted" style="margin-top:3px;">${escapeHtml(item.excerpt)}</div>`
+                 <div class="muted-small" style="margin-top:2px;">${escapeHtml(item.excerpt)}</div>`
               : ''
           }
         </div>
@@ -363,21 +659,50 @@ function renderHiddenCostProvenance(items) {
   `;
 }
 
+function renderFollowUpBox() {
+  if (!state.result?.followUp) return;
+  el('followUpPreview').textContent =
+    state.activeFollowUpTab === 'followup-en'
+      ? state.result.followUp.enText
+      : state.result.followUp.cnText;
+}
+
 function renderResult(data) {
   state.result = data;
   state.selectedHsCode = data.selectedHsCode;
-  el('resultsRoot').classList.remove('hidden');
+  state.paramsModified = false;
 
+  el('appContainer').classList.remove('container-narrow');
+  el('resultsRoot').classList.remove('hidden');
+  el('quoteStaleNotice').classList.add('hidden');
+
+  // Collapse input card into compact summary bar
+  const rawText = el('inquiryInput').value.trim();
+  const matchedMeta = data.demoMeta?.id ? DEMO_CARD_META[data.demoMeta.id] : null;
+  el('inputSummaryBadge').textContent = matchedMeta ? matchedMeta.shortTitle : '自定义询盘';
+  el('inputSummaryText').textContent = rawText.length > 42 ? `${rawText.slice(0, 42)}…` : rawText;
+  setInputCollapsed(true);
+
+  // Snapshot / Simulated / Degraded compact banners
   const snapshotBanner = el('snapshotBanner');
   const forceLiveBtn = el('forceLiveBtn');
+  const forceLiveCompactBtn = el('forceLiveCompactBtn');
+
   if (data.demoMeta?.usedSnapshot) {
     snapshotBanner.classList.remove('hidden');
-    snapshotBanner.textContent = `真实接口快照 · 抓取于 ${data.demoMeta.snapshotCapturedAt}（内置 Demo 默认读取真实抓取快照以保护日额度，可点击上方「强制实时重抓」刷新）`;
+    snapshotBanner.innerHTML = `
+      <span>真实接口快照 · 抓取于 ${escapeHtml(data.demoMeta.snapshotCapturedAt)}（内置 Demo 默认读取真实抓取快照以保护日额度）</span>
+      <button type="button" class="banner-action-link" id="bannerForceLiveLink">强制实时重抓</button>
+    `;
+    el('bannerForceLiveLink').addEventListener('click', () => runAnalysisStream({ forceLive: true }));
     forceLiveBtn.classList.remove('hidden');
+    forceLiveCompactBtn.classList.remove('hidden');
   } else {
     snapshotBanner.classList.add('hidden');
-    if (data.demoMeta) forceLiveBtn.classList.remove('hidden');
-    else forceLiveBtn.classList.add('hidden');
+    snapshotBanner.innerHTML = '';
+    const showForce = Boolean(data.demoMeta);
+    forceLiveBtn.classList.toggle('hidden', !showForce);
+    forceLiveCompactBtn.classList.toggle('hidden', !showForce);
   }
 
   const fictionalBanner = el('fictionalDemoBanner');
@@ -400,6 +725,7 @@ function renderResult(data) {
     banner.classList.add('hidden');
   }
 
+  // Tab 3: Extraction & Follow-up
   const llmPill = el('llmModePill');
   llmPill.className = `pill ${data.capabilities?.llmMode === 'live' ? 'pill-ok' : 'pill-warn'}`;
   llmPill.textContent = data.capabilities?.llmMode === 'live' ? '模型在线解析' : '规则降级解析';
@@ -426,8 +752,19 @@ function renderResult(data) {
     )
     .join('');
 
-  el('missingList').innerHTML = (data.missingFields || []).length
-    ? data.missingFields
+  const missing = data.missingFields || [];
+  const badgeExt = el('badgeTabExtract');
+  if (missing.length > 0) {
+    const hasBlocking = missing.some((m) => m.severity === 'blocking');
+    badgeExt.className = `tab-badge ${hasBlocking ? 'badge-danger' : 'badge-warn'}`;
+    badgeExt.textContent = `缺 ${missing.length} 项`;
+  } else {
+    badgeExt.className = 'tab-badge badge-ok';
+    badgeExt.textContent = '完整';
+  }
+
+  el('missingList').innerHTML = missing.length
+    ? missing
         .map(
           (m) =>
             `<div class="missing-item ${m.severity === 'blocking' ? 'blocking' : ''}"><strong>${escapeHtml(
@@ -441,17 +778,18 @@ function renderResult(data) {
   renderDueDiligence(data.dueDiligence);
   renderHsCandidates(data.hsCandidates, state.selectedHsCode);
   populateParameterInputs(data.defaultParams);
-  renderProfitResult(data.profitResult);
+  renderProfitResult(data.profitResult, false);
   renderHiddenCostProvenance(data.hiddenCostProvenance);
 
+  // Right evidence aside: Zhihu + Official + Zhida
   const zhihuPill = el('zhihuModePill');
   const zMode = data.capabilities?.zhihuMode;
   zhihuPill.className = `pill ${zMode === 'live' || zMode === 'snapshot' ? 'pill-ok' : 'pill-warn'}`;
   zhihuPill.textContent =
     zMode === 'snapshot'
-      ? `真实接口快照 · ${data.demoMeta?.snapshotCapturedAt || ''}`
+      ? `快照 · ${data.demoMeta?.snapshotCapturedAt || ''}`
       : zMode === 'live'
-        ? '知乎社区实时检索'
+        ? '实时检索'
         : zMode === 'quota_exhausted'
           ? '今日额度已用尽'
           : '降级模式';
@@ -463,14 +801,14 @@ function renderResult(data) {
           (c) => `
       <div class="evidence-card">
         <a href="${escapeHtml(c.source_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.title)}</a>
-        <div class="muted" style="font-size:11px;margin:2px 0 6px;">${escapeHtml(c.author)} · ${escapeHtml(
+        <div class="evidence-meta">${escapeHtml(c.author)} · ${escapeHtml(
             c.source_date,
           )} · 赞同 ${c.voteUpCount}</div>
         <div>${escapeHtml(c.excerpt)}</div>
       </div>`,
         )
         .join('')
-    : '<div class="muted">暂无可验证的知乎社区帖子链接（配置 ZHIHU_ACCESS_SECRET 后将自动拉取真实外贸实战避坑卡片）。</div>';
+    : '<div class="muted-small">暂无可验证的知乎社区帖子链接（配置 ZHIHU_ACCESS_SECRET 后将自动拉取真实外贸实战避坑卡片）。</div>';
 
   el('officialCitationsList').innerHTML = (data.officialCitations || []).length
     ? data.officialCitations
@@ -480,37 +818,37 @@ function renderResult(data) {
         <a href="${escapeHtml(c.source_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
             c.source_title,
           )}</a>
-        <div class="muted" style="font-size:11px;">${escapeHtml(c.source_date)}</div>
-        <div style="margin-top:4px;">${escapeHtml(c.value)}</div>
+        <div class="evidence-meta">${escapeHtml(c.source_date)}</div>
+        <div>${escapeHtml(c.value)}</div>
       </div>`,
         )
         .join('')
-    : '<div class="muted">暂无额外外部搜索源链接；当前采用内置德国/荷兰/新马官方税率口径基准表。</div>';
+    : '<div class="muted-small">暂无额外外部搜索源链接；当前采用内置德国/荷兰/新马官方税率口径基准表。</div>';
 
   const zhidaBox = el('zhidaBox');
   if (data.zhidaSupplement?.content) {
     zhidaBox.classList.remove('hidden');
-    zhidaBox.innerHTML = `<strong>${escapeHtml(data.zhidaSupplement.note)}：</strong><div>${escapeHtml(
+    zhidaBox.innerHTML = `<strong>${escapeHtml(data.zhidaSupplement.note)}：</strong><div style="margin-top:4px;">${escapeHtml(
       data.zhidaSupplement.content,
     )}</div>`;
   } else {
     zhidaBox.classList.add('hidden');
+    zhidaBox.innerHTML = '';
   }
 
+  // Tab 4: Quote & DFM
   el('quoteReadOnlyNotice').textContent = data.quoteAndDfm?.readOnlyNotice || '';
   el('quoteCnPreview').textContent = data.quoteAndDfm?.cnSummary || '';
   el('quoteEnPreview').textContent = data.quoteAndDfm?.enEmailDraft || '';
   el('dfmTipsList').innerHTML = (data.quoteAndDfm?.dfmTips || [])
     .map((tip) => `<li>${escapeHtml(tip)}</li>`)
     .join('');
-}
 
-function renderFollowUpBox() {
-  if (!state.result?.followUp) return;
-  el('followUpPreview').textContent =
-    state.activeFollowUpTab === 'followup-en'
-      ? state.result.followUp.enText
-      : state.result.followUp.cnText;
+  // Default to Tab 1 (or Tab 3 if blocking quantity missing so follow-up is immediate? Keep Tab 1 default per spec)
+  switchWorkbenchTab('profit');
+
+  // Smoothly scroll to results top
+  el('resultsRoot').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 async function runAnalysisStream({ forceLive = false } = {}) {
@@ -520,6 +858,7 @@ async function runAnalysisStream({ forceLive = false } = {}) {
     return;
   }
 
+  setInputCollapsed(false);
   const btn = el('analyzeBtn');
   btn.disabled = true;
   btn.textContent = forceLive ? '实时重抓中…' : '分析中…';
@@ -579,27 +918,53 @@ async function runAnalysisStream({ forceLive = false } = {}) {
 async function recheckDueDiligence() {
   const companyName = el('ddCompanyInput').value.trim();
   const website = el('ddWebsiteInput').value.trim();
-  const res = await fetch('/api/due-diligence', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      companyName,
-      website,
-      emailDomain: state.result?.extracted?.buyerClues?.emailDomain || '',
-      paymentFlags: state.result?.extracted?.paymentFlags || [],
-      fastMode: el('fastModeToggle').checked,
-    }),
-  }).then((r) => r.json());
+  const btn = el('recheckDdBtn');
+  btn.disabled = true;
+  const origText = btn.textContent;
+  btn.textContent = '复查中…';
+  try {
+    const res = await fetch('/api/due-diligence', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        companyName,
+        website,
+        emailDomain: state.result?.extracted?.buyerClues?.emailDomain || '',
+        paymentFlags: state.result?.extracted?.paymentFlags || [],
+        fastMode: el('fastModeToggle').checked,
+      }),
+    }).then((r) => r.json());
 
-  if (res.ok && res.dueDiligence) {
-    if (state.result) state.result.dueDiligence = res.dueDiligence;
-    renderDueDiligence(res.dueDiligence);
+    if (res.ok && res.dueDiligence) {
+      if (state.result) state.result.dueDiligence = res.dueDiligence;
+      renderDueDiligence(res.dueDiligence);
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = origText;
   }
 }
 
+// Event bindings
 el('analyzeBtn').addEventListener('click', () => runAnalysisStream({ forceLive: false }));
 el('forceLiveBtn').addEventListener('click', () => runAnalysisStream({ forceLive: true }));
+el('forceLiveCompactBtn').addEventListener('click', () => runAnalysisStream({ forceLive: true }));
+el('expandInputBtn').addEventListener('click', () => setInputCollapsed(false));
 el('recheckDdBtn').addEventListener('click', recheckDueDiligence);
+
+el('jumpToDdBtn').addEventListener('click', () => {
+  switchWorkbenchTab('dd');
+  el('panel-dd').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+el('jumpToProfitBtn').addEventListener('click', () => {
+  switchWorkbenchTab('profit');
+  el('panel-profit').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+document.querySelectorAll('.wb-tab').forEach((btn) => {
+  btn.addEventListener('click', () => switchWorkbenchTab(btn.dataset.wbTab));
+});
 
 document.querySelectorAll('.tab-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -622,6 +987,17 @@ el('copyQuoteCn').addEventListener('click', (e) =>
 el('copyQuoteEn').addEventListener('click', (e) =>
   copyText(state.result?.quoteAndDfm?.enEmailDraft, e.currentTarget),
 );
+
+// Clear Demo highlight when user manually edits inquiry text
+el('inquiryInput').addEventListener('input', () => {
+  const val = el('inquiryInput').value.trim();
+  const matched = state.demos.find((d) => d.inquiryText.trim() === val);
+  const nextId = matched ? matched.id : null;
+  if (nextId !== state.selectedDemoId) {
+    state.selectedDemoId = nextId;
+    renderDemoCards();
+  }
+});
 
 [
   'countrySelect',
@@ -656,18 +1032,18 @@ el('copyQuoteEn').addEventListener('click', (e) =>
               el('paramDutyPct').value = (res.hsCandidates[0].dutyRate * 100).toFixed(1);
             }
             renderHsCandidates(res.hsCandidates, state.selectedHsCode);
-            recalculateProfit();
+            recalculateProfit(true);
           }
         });
       return;
     }
-    recalculateProfit();
+    recalculateProfit(true);
   });
 });
 
 el('paramReturnSlider').addEventListener('input', () => {
   el('returnRateVal').textContent = `${Number(el('paramReturnSlider').value).toFixed(1)}%`;
-  recalculateProfit();
+  recalculateProfit(true);
 });
 
 loadHealthAndDemos();
