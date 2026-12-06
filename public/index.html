@@ -23,18 +23,20 @@
     </header>
 
     <main id="appContainer" class="container container-narrow">
+      <!-- 独立 Hero 标题区（初始态展示，分析完成后随输入区一同收起） -->
+      <div class="page-hero" id="pageHero">
+        <h2 class="page-hero-title">先验买家底细，再算真实利润</h2>
+        <p class="page-hero-sub">
+          官方刚性税率底表 × 知乎社区避坑实录 · 拒绝 LLM 算错账与背调幻觉
+        </p>
+      </div>
+
       <!-- 层级一：聚焦输入区（跑完自动收起为单行摘要条） -->
       <section class="card input-card" id="inputSection">
         <!-- 展开态：完整输入 -->
         <div id="inputExpanded">
-          <div class="hero-intro">
-            <p class="hero-tagline">
-              先验买家底细，再算真实利润 —— 官方刚性税率 × 知乎社区避坑实录
-            </p>
-          </div>
-
           <div class="demo-section">
-            <div class="section-mini-label">一键体验典型外贸场景（点击切换询盘）</div>
+            <div class="section-mini-label">选择典型外贸场景体验，或直接粘贴真实询盘（本站不保存原文）</div>
             <div class="demo-grid" id="demoBar" role="group" aria-label="内置演示案例"></div>
           </div>
 
@@ -57,11 +59,13 @@
             </label>
           </div>
           <p class="hint-text input-footnote">只读不发信 · 所有财务算账均由后端确定性代码公式计算</p>
+          <div id="friendlyErrorBox" class="friendly-error hidden" role="alert"></div>
         </div>
 
         <!-- 收起态：分析完成后单行摘要条 -->
         <div id="inputCollapsed" class="input-summary-bar hidden">
           <div class="summary-left">
+            <span class="summary-done-stat tabular-nums" id="inputDoneStat">✓ 已完成</span>
             <span class="summary-tag" id="inputSummaryBadge">当前询盘</span>
             <span class="summary-text" id="inputSummaryText"></span>
           </div>
@@ -141,6 +145,13 @@
 
             <!-- 纯 CSS 三档利润区间可视化条 -->
             <div class="range-viz" id="heroRangeViz"></div>
+
+            <div class="verdict-footer verdict-footer-between">
+              <span class="verdict-meta-note" id="heroDataFreshness">税率口径：2026-12</span>
+              <button type="button" class="link-btn-muted" id="openFeedbackBtn">
+                这条结论有误？
+              </button>
+            </div>
           </article>
 
           <!-- 右卡：买家背调结论 -->
@@ -231,7 +242,7 @@
                 <article class="card">
                   <div class="card-header">
                     <h2>实时调参驾驶舱</h2>
-                    <span class="muted-small">修改即刻调用后端纯函数重算</span>
+                    <span class="muted-small" id="modifiedCounter">标注「假设/经验」的参数可按实际修改，改动后自动标为「已修改」</span>
                   </div>
 
                   <div id="profitInsufficientBox" class="alert-warning hidden"></div>
@@ -243,7 +254,7 @@
                         <div>
                           <label for="paramReturnSlider" class="slider-title">
                             退货与售后损耗率
-                            <em class="tag-assume">风控校准滑块</em>
+                            <em class="tag-assume" id="tagReturn" title="来源：外贸文创行业经验区间（3%–6%）">行业经验区间</em>
                           </label>
                           <div class="slider-hint">参考右侧知乎避坑经验拖动校准，实时观察利润与盈亏平衡价变化</div>
                         </div>
@@ -270,19 +281,19 @@
                     <!-- 4 个高频核心参数（2×2 网格） -->
                     <div class="params-grid-core">
                       <label class="param-field">
-                        <span>数量（MOQ）<em class="tag-assume" id="tagQty">假设</em></span>
+                        <span>数量（MOQ）<em class="tag-assume" id="tagQty" title="来源：从询盘原文提取或用户手动输入">假设</em></span>
                         <input type="number" id="paramQty" class="tabular-nums" min="1" step="1" />
                       </label>
                       <label class="param-field">
-                        <span>出厂单价（¥）<em class="tag-assume">假设/输入</em></span>
+                        <span>出厂单价（¥）<em class="tag-assume" id="tagFactoryCost" title="来源：询盘提取或品类行业经验基准">行业经验区间</em></span>
                         <input type="number" id="paramFactoryCost" class="tabular-nums" min="0" step="0.1" />
                       </label>
                       <label class="param-field">
-                        <span>头程运费（¥）<em class="tag-assume">假设/输入</em></span>
+                        <span>头程运费（¥）<em class="tag-assume" id="tagFreight" title="来源：询盘提取或品类海运经验区间">行业经验区间</em></span>
                         <input type="number" id="paramFreight" class="tabular-nums" min="0" step="100" />
                       </label>
                       <label class="param-field">
-                        <span>目标单价（¥）<em class="tag-assume">假设/输入</em></span>
+                        <span>目标单价（¥）<em class="tag-assume" id="tagTargetPrice" title="来源：询盘提取或参考报价区间">行业经验区间</em></span>
                         <input type="number" id="paramTargetPrice" class="tabular-nums" min="0" step="0.1" />
                       </label>
                     </div>
@@ -300,23 +311,23 @@
                       <summary>展开全部 5 项精细成本参数（保费 / 关税 / 认证 / 查验 / 汇损）</summary>
                       <div class="params-grid-advanced">
                         <label class="param-field">
-                          <span>保费（¥）<em class="tag-assume">假设/输入</em></span>
+                          <span>保费（¥）<em class="tag-assume" id="tagInsurance" title="来源：询盘提取或按货值经验保费">行业经验区间</em></span>
                           <input type="number" id="paramInsurance" class="tabular-nums" min="0" step="50" />
                         </label>
                         <label class="param-field">
-                          <span>关税率（%）<em class="tag-assume">HS候选</em></span>
+                          <span>关税率（%）<em class="tag-assume" id="tagDutyPct" title="来源：目的国官方税率与 HS 候选基准">官方税率</em></span>
                           <input type="number" id="paramDutyPct" class="tabular-nums" min="0" max="100" step="0.1" />
                         </label>
                         <label class="param-field">
-                          <span>合规认证费（¥）<em class="tag-assume">假设/输入</em></span>
+                          <span>合规认证费（¥）<em class="tag-assume" id="tagCompliance" title="来源：询盘提取或欧盟/东盟常规检测预算">行业经验区间</em></span>
                           <input type="number" id="paramCompliance" class="tabular-nums" min="0" step="100" />
                         </label>
                         <label class="param-field">
-                          <span>查验/杂费基准（¥）<em class="tag-assume">社区区间</em></span>
+                          <span>查验/杂费基准（¥）<em class="tag-assume" id="tagCustomsMisc" title="来源：外贸社区清关查验经验区间">行业经验区间</em></span>
                           <input type="number" id="paramCustomsMisc" class="tabular-nums" min="0" step="100" />
                         </label>
                         <label class="param-field">
-                          <span>汇损率（%）<em class="tag-assume">假设值</em></span>
+                          <span>汇损率（%）<em class="tag-assume" id="tagFxLossPct" title="来源：跨境收款与结汇手续费行业经验区间">行业经验区间</em></span>
                           <input type="number" id="paramFxLossPct" class="tabular-nums" min="0" max="20" step="0.1" />
                         </label>
                       </div>
@@ -467,10 +478,22 @@
 
     <footer class="site-footer">
       <div class="site-footer-inner">
-        免责声明：背调仅基于公开信息初筛，不构成商业征信或违约定论；报价草稿未含实时运费核价，须人工复核后发送。隐私说明：你输入的询盘文本会发送至模型与搜索服务用于本次分析，本站不保存询盘内容（仅内存缓存检索结果 30 分钟去重），请勿输入身份证号、银行卡号等敏感个人信息。
+        <p class="footer-summary">
+          免责声明：背调仅基于公开信息初筛，不构成商业征信；报价草稿未含实时运费核价，须人工复核后发送（本站不保存询盘原文）。
+        </p>
         <div class="footer-links">
           <button type="button" class="footer-link" id="openTermsBtn">使用须知</button>
+          <span class="footer-dot" aria-hidden="true">·</span>
           <button type="button" class="footer-link" id="openPrivacyBtn">隐私说明</button>
+          <span class="footer-dot" aria-hidden="true">·</span>
+          <button type="button" class="footer-link" id="openChangelogBtn">v1.2.0 更新日志</button>
+          <span class="footer-dot" aria-hidden="true">·</span>
+          <a
+            class="footer-link"
+            href="https://github.com/zuoherry66-boop/suandeqing/issues/new?title=%5B%E7%AE%97%E5%BE%97%E6%B8%85%E5%8F%8D%E9%A6%88%5D+"
+            target="_blank"
+            rel="noopener noreferrer"
+          >反馈问题</a>
         </div>
       </div>
     </footer>
@@ -496,6 +519,28 @@
         <li>请勿输入身份证号、银行卡号、密码等敏感个人信息；涉及真实客户信息时建议先脱敏再分析。</li>
       </ul>
       <button type="button" class="btn-primary dialog-close" data-close-dialog>知道了</button>
+    </dialog>
+
+    <dialog id="changelogDialog" class="info-dialog" aria-labelledby="changelogTitle">
+      <h2 id="changelogTitle">版本与更新日志（当前 v1.2.0）</h2>
+      <ul class="changelog-list">
+        <li><span class="cl-date">2026-12-06</span><strong>v1.2.0 信任层与决策工作台</strong>：新增服务状态与数据更新时间展示、参数「已修改」追踪、友好错误引导、结论纠错入口与合规弹窗。</li>
+        <li><span class="cl-date">2026-12-06</span><strong>v1.1.0 快照与双源检索升级</strong>：接入百炼主通道、海外公司英文检索词与权威域优先排序、配额账本与 1.8s 串行节流。</li>
+        <li><span class="cl-date">2026-12-05</span><strong>v1.0.0 初版上线</strong>：完成六步外贸询盘背调与确定性利润引擎、SSE 流式进度与代码级诚实红线校验。</li>
+      </ul>
+      <button type="button" class="btn-primary dialog-close" data-close-dialog>知道了</button>
+    </dialog>
+
+    <dialog id="feedbackDialog" class="info-dialog" aria-labelledby="feedbackTitle">
+      <h2 id="feedbackTitle">这条结论有误？轻量纠错反馈</h2>
+      <p class="dialog-lead">选择问题类型后将前往 GitHub Issues 预填模板提交，<strong>绝不收集个人信息，也不会自动附带你的询盘原文</strong>。</p>
+      <div class="feedback-options" id="feedbackOptions">
+        <button type="button" class="btn-secondary feedback-type-btn" data-issue-type="税率/HS归类偏差">税率或 HS 编码归类有偏差</button>
+        <button type="button" class="btn-secondary feedback-type-btn" data-issue-type="背调来源/实体误判">买家背调来源或实体匹配有误</button>
+        <button type="button" class="btn-secondary feedback-type-btn" data-issue-type="隐性成本区间偏离">退货/查验/汇损默认区间偏离实际</button>
+        <button type="button" class="btn-secondary feedback-type-btn" data-issue-type="界面或交互异常">页面显示异常或操作报错</button>
+      </div>
+      <button type="button" class="btn-secondary dialog-close" data-close-dialog>取消</button>
     </dialog>
 
     <script type="module" src="/app.js"></script>

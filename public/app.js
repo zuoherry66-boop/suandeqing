@@ -6,6 +6,25 @@ const state = {
   activeFollowUpTab: 'followup-cn',
   selectedHsCode: null,
   paramsModified: false,
+  modifiedParams: new Set(),
+  snapshotsMeta: null,
+};
+
+const TAX_EDITION = '2026-12';
+const MAX_INQUIRY_CHARS = 6000;
+const GITHUB_ISSUES_URL = 'https://github.com/zuoherry66-boop/suandeqing/issues/new';
+
+const PARAM_TAG_MAP = {
+  paramQty: { tagId: 'tagQty', defaultLabel: '假设', sourceHint: '从询盘提取或手动输入' },
+  paramFactoryCost: { tagId: 'tagFactoryCost', defaultLabel: '行业经验区间', sourceHint: '询盘提取或品类出厂经验基准' },
+  paramFreight: { tagId: 'tagFreight', defaultLabel: '行业经验区间', sourceHint: '询盘提取或海运拼箱经验区间' },
+  paramTargetPrice: { tagId: 'tagTargetPrice', defaultLabel: '行业经验区间', sourceHint: '询盘提取或参考报价区间' },
+  paramInsurance: { tagId: 'tagInsurance', defaultLabel: '行业经验区间', sourceHint: '询盘提取或货值经验保费' },
+  paramDutyPct: { tagId: 'tagDutyPct', defaultLabel: '官方税率', sourceHint: '目的国官方税率与 HS 候选基准' },
+  paramCompliance: { tagId: 'tagCompliance', defaultLabel: '行业经验区间', sourceHint: '询盘提取或欧盟/东盟检测预算' },
+  paramCustomsMisc: { tagId: 'tagCustomsMisc', defaultLabel: '行业经验区间', sourceHint: '外贸社区清关查验经验区间' },
+  paramFxLossPct: { tagId: 'tagFxLossPct', defaultLabel: '行业经验区间', sourceHint: '跨境收款与结汇手续费经验区间' },
+  paramReturnSlider: { tagId: 'tagReturn', defaultLabel: '行业经验区间', sourceHint: '外贸文创退货损耗经验区间（3%–6%）' },
 };
 
 const el = (id) => document.getElementById(id);
@@ -94,18 +113,60 @@ function switchWorkbenchTab(tabKey) {
 function setInputCollapsed(collapsed) {
   const expandedEl = el('inputExpanded');
   const collapsedEl = el('inputCollapsed');
+  const heroEl = el('pageHero');
+  const cardEl = el('inputSection');
   if (collapsed) {
     expandedEl.classList.add('hidden');
     collapsedEl.classList.remove('hidden');
+    if (heroEl) heroEl.classList.add('hidden');
+    if (cardEl) cardEl.classList.add('is-collapsed');
   } else {
     expandedEl.classList.remove('hidden');
     collapsedEl.classList.add('hidden');
+    if (heroEl) heroEl.classList.remove('hidden');
+    if (cardEl) cardEl.classList.remove('is-collapsed');
   }
+}
+
+function clearFriendlyError() {
+  const box = el('friendlyErrorBox');
+  if (!box) return;
+  box.classList.add('hidden');
+  box.innerHTML = '';
+}
+
+function showFriendlyError({ title, message, actions = [], techDetail = '' }) {
+  const box = el('friendlyErrorBox');
+  if (!box) return;
+  box.classList.remove('hidden');
+  const actionsHtml = actions
+    .map(
+      (act, idx) =>
+        `<button type="button" class="btn-secondary btn-sm" data-err-action="${idx}">${escapeHtml(act.label)}</button>`,
+    )
+    .join('');
+  const techHtml = techDetail
+    ? `<details class="friendly-error-tech"><summary>查看技术详情</summary><pre>${escapeHtml(techDetail)}</pre></details>`
+    : '';
+  box.innerHTML = `
+    <div class="friendly-error-title">${escapeHtml(title)}</div>
+    <div>${escapeHtml(message)}</div>
+    ${actionsHtml ? `<div class="friendly-error-actions">${actionsHtml}</div>` : ''}
+    ${techHtml}
+  `;
+  actions.forEach((act, idx) => {
+    const btn = box.querySelector(`[data-err-action="${idx}"]`);
+    if (btn && typeof act.onClick === 'function') {
+      btn.addEventListener('click', act.onClick);
+    }
+  });
 }
 
 function clearPreviousResults() {
   state.result = null;
   state.paramsModified = false;
+  state.modifiedParams.clear();
+  clearFriendlyError();
   el('resultsRoot').classList.add('hidden');
   el('appContainer').classList.add('container-narrow');
   el('progressStepper').classList.add('hidden');
@@ -155,6 +216,7 @@ async function loadHealthAndDemos() {
       fetch('/api/demos').then((r) => r.json()),
     ]);
 
+    state.snapshotsMeta = healthRes.snapshots || null;
     const badges = [];
     const llmOk = Boolean(healthRes.llmConfigured);
     const zhihuOk = Boolean(healthRes.zhihuConfigured);
@@ -162,19 +224,27 @@ async function loadHealthAndDemos() {
 
     if (llmOk && zhihuOk) {
       badges.push(
-        `<span class="pill pill-ok"><span class="dot"></span>${escapeHtml(modelShort)}在线 · 知乎检索就绪</span>`,
+        `<span class="pill pill-ok" title="大模型结构化提取与实时背调检索均正常在线"><span class="dot"></span><span class="status-text-desktop">${escapeHtml(modelShort)}在线 · 知乎检索就绪</span><span class="status-text-mobile">在线就绪</span></span>`,
       );
     } else if (llmOk || zhihuOk) {
-      const part1 = llmOk ? `${modelShort}在线` : '模型规则降级';
-      const part2 = zhihuOk ? '知乎检索就绪' : '知乎检索降级';
-      badges.push(`<span class="pill pill-warn"><span class="dot"></span>${escapeHtml(`${part1} · ${part2}`)}</span>`);
+      const part1 = llmOk ? `${modelShort}在线` : '模型降级（规则照常）';
+      const part2 = zhihuOk ? '知乎检索就绪' : '检索降级（算账照常）';
+      badges.push(
+        `<span class="pill pill-warn" title="部分外部接口未配置或降级，确定性利润算账与本地规则提取照常可用"><span class="dot"></span><span class="status-text-desktop">${escapeHtml(`${part1} · ${part2}`)}</span><span class="status-text-mobile">部分降级</span></span>`,
+      );
     } else {
-      badges.push('<span class="pill pill-warn"><span class="dot"></span>本地降级模式（未配密钥）</span>');
+      badges.push(
+        '<span class="pill pill-warn" title="实时背调暂不可用；确定性利润引擎与本地规则解析照常可用"><span class="dot"></span><span class="status-text-desktop">降级模式（利润引擎照常）</span><span class="status-text-mobile">降级运行</span></span>',
+      );
     }
 
     if (healthRes.snapshots?.available) {
       badges.push(
-        `<span class="pill pill-info">快照 ${escapeHtml(healthRes.snapshots.capturedAt || '已就绪')}</span>`,
+        `<span class="pill pill-info pill-secondary-mobile" title="内置 Demo 真实接口快照抓取时间与税率底表版本">快照 ${escapeHtml(healthRes.snapshots.capturedAt || '已就绪')} · 税率 ${TAX_EDITION}</span>`,
+      );
+    } else {
+      badges.push(
+        `<span class="pill pill-muted pill-secondary-mobile" title="内置德/荷/新/马官方税率与合规口径基准更新时间">税率口径 ${TAX_EDITION}</span>`,
       );
     }
     el('healthBadges').innerHTML = badges.join('');
@@ -423,23 +493,36 @@ function renderDueDiligence(dd) {
           ? 'pill-ok'
           : item.status === 'abnormal_found'
             ? 'pill-danger'
-            : 'pill-warn';
+            : 'pill-muted';
       const badgeText = item.statusLabel || (item.status === 'verified' ? '已核验到公开记录' : '公开渠道无法确认');
-      const linkHtml = item.source_url
-        ? `<a href="${escapeHtml(item.source_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+
+      let conciseBody = item.value || '';
+      if (!item.source_url) {
+        const conciseByStatus = {
+          quota_exhausted: '今日实时检索额度已用尽，次日零点自动恢复。',
+          rate_limited: '触发接口频控保护，请稍候重试。',
+          missing_key: '当前环境未配置检索密钥，未发起实时检索。',
+          missing_entity: '询盘未提供买家公司名称或官网，暂无法检索。',
+          no_public_record: '公开渠道未检索到与该主体匹配的记录。',
+        };
+        conciseBody = conciseByStatus[item.status] || conciseBody;
+      }
+
+      const hasSource = Boolean(item.source_url);
+      const dateHtml = item.source_date ? ` · ${escapeHtml(item.source_date)}` : '';
+      const metaHtml = hasSource
+        ? `<div class="dd-card-meta">来源：<a href="${escapeHtml(item.source_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
             item.source_title || '查看公开来源',
-          )}</a>`
-        : item.status === 'quota_exhausted'
-          ? '今日实时搜索额度已用尽（请查看内置快照或次日重试）'
-          : '无公开来源链接';
+          )}</a>${dateHtml}</div>`
+        : '';
       return `
         <div class="dd-card" data-dd-card="${escapeHtml(item.key)}">
           <div class="dd-card-head">
             <span>${escapeHtml(item.label)}</span>
             <span class="pill ${badgeCls}">${escapeHtml(badgeText)}</span>
           </div>
-          <div class="dd-card-body">${escapeHtml(item.value)}</div>
-          <div class="dd-card-meta">${linkHtml}${item.source_date ? ` · ${escapeHtml(item.source_date)}` : ''}</div>
+          <div class="dd-card-body">${escapeHtml(conciseBody)}</div>
+          ${metaHtml}
         </div>
       `;
     })
@@ -467,6 +550,7 @@ function renderHsCandidates(candidates, selectedCode) {
     const activate = () => {
       state.selectedHsCode = card.dataset.hs;
       el('paramDutyPct').value = card.dataset.duty;
+      markParamModified('paramDutyPct');
       renderHsCandidates(state.result.hsCandidates, state.selectedHsCode);
       recalculateProfit(true);
     };
@@ -535,9 +619,9 @@ function renderProfitResult(profitResult, animateFlash = false) {
       <thead>
         <tr>
           <th>档位</th>
-          <th>退货损耗率</th>
-          <th>汇损率</th>
-          <th>查验/杂费</th>
+          <th>退货损耗</th>
+          <th>汇损</th>
+          <th>查验杂费</th>
           <th>显性成本</th>
           <th>隐性成本</th>
           <th>总成本</th>
@@ -551,8 +635,8 @@ function renderProfitResult(profitResult, animateFlash = false) {
             (r, i) => `
           <tr class="${i === 1 ? 'row-base' : ''}">
             <td><strong>${escapeHtml(r.label)}</strong></td>
-            <td>${(r.returnRate * 100).toFixed(1)}%（${formatRmb(r.returnLossRmb)}）</td>
-            <td>${(r.fxLossRate * 100).toFixed(1)}%（${formatRmb(r.fxLossRmb)}）</td>
+            <td>${(r.returnRate * 100).toFixed(1)}%<span class="cell-sub">${formatRmb(r.returnLossRmb)}</span></td>
+            <td>${(r.fxLossRate * 100).toFixed(1)}%<span class="cell-sub">${formatRmb(r.fxLossRmb)}</span></td>
             <td>${formatRmb(r.customsMiscRmb)}</td>
             <td>${formatRmb(r.explicitCostRmb)}</td>
             <td>${formatRmb(r.hiddenCostRmb)}</td>
@@ -568,13 +652,36 @@ function renderProfitResult(profitResult, animateFlash = false) {
   `;
 }
 
+function updateModifiedCounter() {
+  const counterEl = el('modifiedCounter');
+  if (!counterEl) return;
+  const count = state.modifiedParams.size;
+  if (count > 0) {
+    counterEl.textContent = `已手动修改 ${count} 项参数（标蓝「已修改」；其余保持行业经验/官方基准）`;
+  } else {
+    counterEl.textContent = '标注「假设/经验」的参数可按实际修改，改动后自动标为「已修改」';
+  }
+}
+
+function markParamModified(paramId) {
+  const cfg = PARAM_TAG_MAP[paramId];
+  if (!cfg) return;
+  state.modifiedParams.add(paramId);
+  const tagEl = el(cfg.tagId);
+  if (tagEl) {
+    tagEl.textContent = '已修改';
+    tagEl.classList.remove('tag-extracted');
+    tagEl.classList.add('tag-modified');
+    tagEl.title = `用户已手动修改（原始来源：${cfg.sourceHint}）`;
+  }
+  updateModifiedCounter();
+}
+
 function populateParameterInputs(params) {
   if (!params) return;
+  state.modifiedParams.clear();
   el('countrySelect').value = params.countryCode || 'DE';
   el('paramQty').value = params.quantity ?? '';
-  const tagQty = el('tagQty');
-  tagQty.textContent = params.quantity ? '已提取' : '缺失';
-  tagQty.classList.toggle('tag-extracted', Boolean(params.quantity));
   el('paramFactoryCost').value = params.unitFactoryCostRmb ?? 18;
   el('paramFreight').value = params.freightTotalRmb ?? 6500;
   el('paramInsurance').value = params.insuranceTotalRmb ?? 300;
@@ -587,6 +694,37 @@ function populateParameterInputs(params) {
   el('paramReturnSlider').value = retPct;
   el('returnRateVal').textContent = `${retPct}%`;
   el('paramVatAsCost').checked = Boolean(params.vatAsCost);
+
+  const tags = params.assumptionTags || {};
+  const setTag = (paramId, isUserInput, customLabel = null) => {
+    const cfg = PARAM_TAG_MAP[paramId];
+    if (!cfg) return;
+    const tagEl = el(cfg.tagId);
+    if (!tagEl) return;
+    tagEl.classList.remove('tag-modified', 'tag-extracted');
+    if (customLabel) {
+      tagEl.textContent = customLabel;
+      if (isUserInput) tagEl.classList.add('tag-extracted');
+    } else if (isUserInput) {
+      tagEl.textContent = '用户输入';
+      tagEl.classList.add('tag-extracted');
+    } else {
+      tagEl.textContent = cfg.defaultLabel;
+    }
+    tagEl.title = `来源：${isUserInput ? '从询盘原文提取' : cfg.sourceHint}`;
+  };
+
+  setTag('paramQty', Boolean(params.quantity), params.quantity ? '已提取' : '缺失');
+  setTag('paramFactoryCost', tags.unitFactoryCostRmb === 'user_input');
+  setTag('paramFreight', tags.freightTotalRmb === 'user_input');
+  setTag('paramInsurance', tags.insuranceTotalRmb === 'user_input');
+  setTag('paramTargetPrice', tags.targetUnitPriceRmb === 'user_input');
+  setTag('paramDutyPct', tags.dutyRate === 'user_input', tags.dutyRate === 'user_input' ? '用户输入' : '官方税率');
+  setTag('paramCompliance', false);
+  setTag('paramCustomsMisc', false);
+  setTag('paramFxLossPct', false);
+  setTag('paramReturnSlider', false);
+  updateModifiedCounter();
 }
 
 async function recalculateProfit(fromUserAdjustment = false) {
@@ -676,6 +814,13 @@ function renderResult(data) {
   el('resultsRoot').classList.remove('hidden');
   el('quoteStaleNotice').classList.add('hidden');
 
+  // Hide completed 4-step progress bar & show compact green stat in summary bar
+  el('progressStepper').classList.add('hidden');
+  el('progressMessage').classList.add('hidden');
+  const elapsedSec = (Math.max(100, Number(data.elapsedMs || 0)) / 1000).toFixed(1);
+  const doneStatEl = el('inputDoneStat');
+  if (doneStatEl) doneStatEl.textContent = `✓ 已完成 · ${elapsedSec}s`;
+
   // Collapse input card into compact summary bar
   const rawText = el('inquiryInput').value.trim();
   const matchedMeta = data.demoMeta?.id ? DEMO_CARD_META[data.demoMeta.id] : null;
@@ -717,12 +862,45 @@ function renderResult(data) {
   }
 
   const banner = el('modeBanner');
-  const isZhihuNormal = ['live', 'snapshot'].includes(data.capabilities?.zhihuMode);
-  if (!isZhihuNormal || data.capabilities?.llmMode === 'degraded') {
+  const zModeRaw = data.capabilities?.zhihuMode;
+  const llmDegraded = data.capabilities?.llmMode === 'degraded';
+  const isZhihuNormal = ['live', 'snapshot'].includes(zModeRaw);
+  if (!isZhihuNormal || llmDegraded) {
     banner.classList.remove('hidden');
-    banner.textContent = `运行状态提示：${data.capabilities.llmLabel} ｜ ${data.capabilities.zhihuMessage}（严禁伪造来源或编造缺失数量）`;
+    const unavailableParts = [];
+    const workingParts = ['确定性利润公式与滑块调参照常可用'];
+    if (zModeRaw === 'quota_exhausted') {
+      unavailableParts.push('今日实时背调与社区检索额度已用尽（次日零点重置）');
+      workingParts.push('内置 Demo 真实快照照常可查');
+    } else if (zModeRaw === 'rate_limited') {
+      unavailableParts.push('外部检索短时频控，请稍候重试');
+    } else if (!isZhihuNormal) {
+      unavailableParts.push('实时背调与社区检索当前不可用');
+    }
+    if (llmDegraded) {
+      unavailableParts.push('在线大模型暂不可用');
+      workingParts.push('本地规则解析照常运行且不编造缺失项');
+    } else {
+      workingParts.push('大模型结构化提取照常');
+    }
+    banner.innerHTML = `
+      <span><strong>服务降级影响说明：</strong>${escapeHtml(unavailableParts.join('；'))}；<strong>照常可用：</strong>${escapeHtml(workingParts.join('、'))}。</span>
+      <details class="friendly-error-tech"><summary>技术状态</summary><pre>${escapeHtml(`${data.capabilities.llmLabel} | ${data.capabilities.zhihuMessage}`)}</pre></details>
+    `;
   } else {
     banner.classList.add('hidden');
+    banner.innerHTML = '';
+  }
+
+  const freshnessEl = el('heroDataFreshness');
+  if (freshnessEl) {
+    if (data.demoMeta?.usedSnapshot && data.demoMeta?.snapshotCapturedAt) {
+      freshnessEl.textContent = `快照抓取：${data.demoMeta.snapshotCapturedAt} · 税率口径 ${TAX_EDITION}`;
+    } else if (zModeRaw === 'live') {
+      freshnessEl.textContent = `实时检索完成 · 税率口径 ${TAX_EDITION}`;
+    } else {
+      freshnessEl.textContent = `降级运行（仅公式与本地规则） · 税率口径 ${TAX_EDITION}`;
+    }
   }
 
   // Tab 3: Extraction & Follow-up
@@ -852,9 +1030,43 @@ function renderResult(data) {
 }
 
 async function runAnalysisStream({ forceLive = false } = {}) {
+  clearFriendlyError();
   const inquiryText = el('inquiryInput').value.trim();
   if (!inquiryText) {
-    alert('请先输入或选择一个 Demo 询盘内容');
+    showFriendlyError({
+      title: '请先输入买家询盘内容',
+      message: '你可以直接粘贴英文/中文询盘，或点击下方按钮一键体验内置典型案例。',
+      actions: state.demos[0]
+        ? [
+            {
+              label: '填入案例 1 试试',
+              onClick: () => {
+                state.selectedDemoId = state.demos[0].id;
+                el('inquiryInput').value = state.demos[0].inquiryText;
+                renderDemoCards();
+                clearFriendlyError();
+              },
+            },
+          ]
+        : [],
+    });
+    return;
+  }
+
+  if (inquiryText.length > MAX_INQUIRY_CHARS) {
+    showFriendlyError({
+      title: '询盘文本过长，建议精简后再测算',
+      message: `当前输入 ${inquiryText.length} 字，超过单次建议上限 ${MAX_INQUIRY_CHARS} 字，可能导致响应变慢或截断。建议只保留核心产品、数量、报价与买家公司信息。`,
+      actions: [
+        {
+          label: `自动保留前 ${MAX_INQUIRY_CHARS} 字`,
+          onClick: () => {
+            el('inquiryInput').value = inquiryText.slice(0, MAX_INQUIRY_CHARS);
+            clearFriendlyError();
+          },
+        },
+      ],
+    });
     return;
   }
 
@@ -908,7 +1120,37 @@ async function runAnalysisStream({ forceLive = false } = {}) {
       }
     }
   } catch (err) {
-    alert(`分析失败：${err.message}`);
+    const rawMsg = String(err?.message || '未知网络错误');
+    const isTimeout = /timeout|abort/i.test(rawMsg);
+    const isNetwork = /failed to fetch|network/i.test(rawMsg);
+    showFriendlyError({
+      title: isTimeout ? '分析响应超时' : isNetwork ? '网络连接已断开' : '本次分析未能完成',
+      message: isTimeout
+        ? '当前模型或外部检索响应较慢，建议点击「重试分析」，或勾选「极速背调模式」缩短等待时间。'
+        : isNetwork
+          ? '请检查当前网络连接后点击「重试分析」；若你正在使用代理，可尝试直连后重试。'
+          : '服务暂时遇到波动，请点击「重试分析」，或先使用内置 Demo 查看完整测算演示。',
+      actions: [
+        {
+          label: '重试分析',
+          onClick: () => runAnalysisStream({ forceLive }),
+        },
+        ...(state.demos[0]
+          ? [
+              {
+                label: '切换内置案例 1',
+                onClick: () => {
+                  state.selectedDemoId = state.demos[0].id;
+                  el('inquiryInput').value = state.demos[0].inquiryText;
+                  renderDemoCards();
+                  clearFriendlyError();
+                },
+              },
+            ]
+          : []),
+      ],
+      techDetail: rawMsg,
+    });
   } finally {
     btn.disabled = false;
     btn.textContent = '开始双源分析与测算';
@@ -1013,6 +1255,9 @@ el('inquiryInput').addEventListener('input', () => {
   'paramVatAsCost',
 ].forEach((id) => {
   el(id).addEventListener('change', () => {
+    if (id !== 'countrySelect' && id !== 'paramVatAsCost') {
+      markParamModified(id);
+    }
     if (id === 'countrySelect' && state.result) {
       const code = el('countrySelect').value;
       fetch('/api/recalculate', {
@@ -1043,14 +1288,44 @@ el('inquiryInput').addEventListener('input', () => {
 
 el('paramReturnSlider').addEventListener('input', () => {
   el('returnRateVal').textContent = `${Number(el('paramReturnSlider').value).toFixed(1)}%`;
+  markParamModified('paramReturnSlider');
   recalculateProfit(true);
 });
 
-for (const [btnId, dialogId] of [['openTermsBtn', 'termsDialog'], ['openPrivacyBtn', 'privacyDialog']]) {
-  el(btnId)?.addEventListener('click', () => el(dialogId)?.showModal());
+// Accessible native <dialog> bindings (Esc, backdrop click, close button)
+function bindDialog(triggerId, dialogId) {
+  const trigger = el(triggerId);
+  const dialog = el(dialogId);
+  if (!trigger || !dialog) return;
+  trigger.addEventListener('click', () => {
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+  });
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+  dialog.querySelectorAll('[data-close-dialog]').forEach((closeBtn) => {
+    closeBtn.addEventListener('click', () => dialog.close());
+  });
 }
-document.querySelectorAll('[data-close-dialog]').forEach((btn) => {
-  btn.addEventListener('click', () => btn.closest('dialog')?.close());
+
+bindDialog('openTermsBtn', 'termsDialog');
+bindDialog('openPrivacyBtn', 'privacyDialog');
+bindDialog('openChangelogBtn', 'changelogDialog');
+bindDialog('openFeedbackBtn', 'feedbackDialog');
+
+document.querySelectorAll('.feedback-type-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const issueType = btn.dataset.issueType || '结论反馈';
+    const caseLabel = state.result?.demoMeta?.id || '自定义询盘（未附带原文）';
+    const title = encodeURIComponent(`[结论纠错] ${issueType}`);
+    const body = encodeURIComponent(
+      `问题类型：${issueType}\n触发场景：${caseLabel}\n版本：v1.2.0\n\n请补充你认为有误的具体数字或链接（请勿粘贴客户隐私或完整敏感询盘）：\n`,
+    );
+    window.open(`${GITHUB_ISSUES_URL}?title=${title}&body=${body}`, '_blank', 'noopener,noreferrer');
+    const dialog = el('feedbackDialog');
+    if (dialog?.open) dialog.close();
+  });
 });
 
 loadHealthAndDemos();
