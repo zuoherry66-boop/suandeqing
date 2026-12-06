@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "projectName": "算得清",
+  "projectSlug": "算得清",
+  "oauth": {
+    "enabled": false
+  },
+  "host": "127.0.0.1",
+  "port": 4173
+}

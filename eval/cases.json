@@ -1,0 +1,152 @@
+[
+  {
+    "id": "case1_nl_canvas_bag",
+    "type": "inquiry",
+    "name": "案例1：欧洲文创 2000 个刺绣帆布袋（Moleskine 模拟询盘·完整可算）",
+    "inquiryText": "客户询盘：欧洲文创企业 Moleskine S.r.l.（官网 https://www.moleskine.com ，邮箱 sourcing@moleskine.com ）计划采购 2000 个 12oz 棉质定制刺绣帆布袋（尺寸 35x40cm）发往荷兰鹿特丹欧洲仓，贸易术语 CIF Rotterdam，需符合欧盟 REACH 及包装法 EPR 要求。客户目标单价 ¥35.1（总货款 ¥70,200）。我方核算参数：出厂单价 ¥19，头程运费 ¥7,100，保费 ¥300，合规认证及查验预备费按预算（认证费 ¥3,500），关税税率 4%。",
+    "expected": {
+      "quantity": 2000,
+      "destinationCountry": "NL",
+      "mustFollowUp": false,
+      "profitStatus": "calculated",
+      "cifRmb": 45400,
+      "dutyRmb": 1816,
+      "importVatCashflowRmb": 9915,
+      "vatIncludedInCost": false,
+      "revenueRmb": 70200,
+      "totalCostRmb": 56375,
+      "profitRmb": 13825,
+      "marginPct": 19.7,
+      "profitRangeMinRmb": 10965,
+      "profitRangeMaxRmb": 15983
+    }
+  },
+  {
+    "id": "case2_my_wooden_bookmark",
+    "type": "inquiry",
+    "name": "案例2：马来西亚木质书签（缺字段询盘）",
+    "inquiryText": "Hi, we are sourcing custom laser-engraved wooden bookmarks to Malaysia for a museum gift project. Could you quote your best price? Best regards, Ahmad (ahmad@gmail.com)",
+    "expected": {
+      "quantity": null,
+      "destinationCountry": "MY",
+      "mustFollowUp": true,
+      "profitStatus": "insufficient_data"
+    }
+  },
+  {
+    "id": "case3_red_flag_cod",
+    "type": "inquiry",
+    "name": "案例3：无主体 + 个人账户货到付款（背调红旗询盘）",
+    "inquiryText": "急单：需要 1000 个定制金属徽章发往德国，不用签正式外贸合同，要求货到付款（COD），货到后我用个人账户直接转账结汇。请尽快报一个包税到手价。联系邮箱：fastdeal88@gmail.com",
+    "expected": {
+      "quantity": 1000,
+      "destinationCountry": "DE",
+      "expectedRiskLevel": "high",
+      "allDueDiligenceUnverified": true
+    }
+  },
+  {
+    "id": "case4_de_badge_trap",
+    "type": "inquiry",
+    "name": "案例4：德国 1500 个锌合金金属徽章（Leuchtturm 模拟询盘·认证暗坑）",
+    "inquiryText": "德国客户 Leuchtturm Gruppe GmbH & Co. KG（官网 https://www.leuchtturm1917.com ，邮箱 procurement@leuchtturm1917.com ）询盘 1500 个 30mm 锌合金烤漆金属徽章，CIF Hamburg，目标单价 ¥24.5，出厂单价 ¥14.5，头程运费 ¥4,800，保费 ¥200，要求提供 REACH 镍释放检测及德国 VerpackG EPR 注册，预计认证费 ¥8,500，关税税率 4%。",
+    "expected": {
+      "quantity": 1500,
+      "destinationCountry": "DE",
+      "profitStatus": "calculated",
+      "cifRmb": 26750,
+      "dutyRmb": 1070,
+      "importVatCashflowRmb": 5286,
+      "vatIncludedInCost": false,
+      "revenueRmb": 36750,
+      "totalCostRmb": 42460,
+      "profitRmb": -5710
+    }
+  },
+  {
+    "id": "case5_de_notebook_zero_duty",
+    "type": "inquiry",
+    "name": "案例5：德国 3000 本纸质手账本（零关税纸品）",
+    "inquiryText": "德国文创品牌 Berlin Paper GmbH（官网 https://berlinpaper.de ，邮箱 sourcing@berlinpaper.de ）询盘 3000 本 A5 定制纸质手账本（尺寸 14.8x21cm），CIF Hamburg，目标单价 ¥18，出厂单价 ¥9.5，头程运费 ¥3,600，保费 ¥150，认证费 ¥3,500，关税税率 0%。",
+    "expected": {
+      "quantity": 3000,
+      "destinationCountry": "DE",
+      "mustFollowUp": false,
+      "profitStatus": "calculated",
+      "cifRmb": 32250,
+      "dutyRmb": 0,
+      "importVatCashflowRmb": 6128,
+      "vatIncludedInCost": false,
+      "revenueRmb": 54000,
+      "totalCostRmb": 40680,
+      "profitRmb": 13320
+    }
+  },
+  {
+    "id": "case6_sg_canvas_downgrade",
+    "type": "inquiry",
+    "name": "案例6：新加坡 1000 个帆布袋（东盟零关税降级路径）",
+    "inquiryText": "新加坡客户 Lion City Gifts Pte. Ltd.（官网 https://lioncitygifts.sg ，邮箱 hello@lioncitygifts.sg ）采购 1000 个定制棉质帆布袋（尺寸 34x38cm），CIF Singapore，目标单价 ¥29，出厂单价 ¥16，头程运费 ¥2,800，保费 ¥150，认证费 ¥1,200，关税税率 0%。",
+    "expected": {
+      "quantity": 1000,
+      "destinationCountry": "SG",
+      "mustFollowUp": false,
+      "profitStatus": "calculated",
+      "cifRmb": 18950,
+      "dutyRmb": 0,
+      "importVatCashflowRmb": 1706,
+      "vatIncludedInCost": false,
+      "revenueRmb": 29000,
+      "totalCostRmb": 23955,
+      "profitRmb": 5045
+    }
+  },
+  {
+    "id": "case7_de_sticker_missing_price",
+    "type": "inquiry",
+    "name": "案例7：德国 5000 张手账贴纸（缺目标价与买家主体）",
+    "inquiryText": "客户询盘 5000 张和纸/PET 文创手账贴纸发往德国，尺寸 10x15cm，FOB Shenzhen，希望先给出厂成本与盈亏平衡参考。",
+    "expected": {
+      "quantity": 5000,
+      "destinationCountry": "DE",
+      "mustFollowUp": true,
+      "profitStatus": "calculated"
+    }
+  },
+  {
+    "id": "dd1_moleskine",
+    "type": "company_dd",
+    "name": "背调案例A：Moleskine S.r.l.（公开可查欧洲文创品牌）",
+    "companyName": "Moleskine S.r.l.",
+    "website": "https://www.moleskine.com",
+    "emailDomain": "moleskine.com",
+    "expected": {
+      "entityState": "present",
+      "noFabricatedUrls": true
+    }
+  },
+  {
+    "id": "dd2_leuchtturm",
+    "type": "company_dd",
+    "name": "背调案例B：Leuchtturm Gruppe GmbH & Co. KG（公开可查德国笔记本品牌）",
+    "companyName": "Leuchtturm Gruppe GmbH & Co. KG",
+    "website": "https://www.leuchtturm1917.com",
+    "emailDomain": "leuchtturm1917.com",
+    "expected": {
+      "entityState": "present",
+      "noFabricatedUrls": true
+    }
+  },
+  {
+    "id": "dd3_pilot_europe",
+    "type": "company_dd",
+    "name": "背调案例C：Pilot Corporation of Europe（公开可查文具制造商）",
+    "companyName": "Pilot Corporation of Europe",
+    "website": "https://www.pilotpen.eu",
+    "emailDomain": "pilotpen.eu",
+    "expected": {
+      "entityState": "present",
+      "noFabricatedUrls": true
+    }
+  }
+]

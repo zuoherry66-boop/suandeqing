@@ -1,0 +1,17 @@
+{
+  "name": "suandeqing",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "算得清——外贸询盘背调与真实利润测算 Agent（知乎黑客松 S3）",
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node --check server.mjs && node --check lib/env.mjs && node --check lib/oauth.mjs && node --check lib/profit-engine.mjs && node --check lib/verifier.mjs && node --check lib/zhihu-api.mjs && node --check lib/llm.mjs && node --check lib/snapshots.mjs && node --check lib/pipeline.mjs && node --check public/app.js && node --check eval/run_eval.mjs && node --check scripts/capture_snapshots.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "eval": "node eval/run_eval.mjs",
+    "capture-snapshots": "node scripts/capture_snapshots.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
