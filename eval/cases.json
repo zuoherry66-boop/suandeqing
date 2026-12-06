@@ -48,7 +48,7 @@
   {
     "id": "case4_de_badge_trap",
     "type": "inquiry",
-    "name": "案例4：德国 1500 个锌合金金属徽章（Leuchtturm 模拟询盘·认证暗坑）",
+    "name": "案例4：德国 1500 个锌合金金属徽章（欧洲文创成本陷阱模拟·认证与隐性损耗）",
     "inquiryText": "德国客户 Leuchtturm Gruppe GmbH & Co. KG（官网 https://www.leuchtturm1917.com ，邮箱 procurement@leuchtturm1917.com ）询盘 1500 个 30mm 锌合金烤漆金属徽章，CIF Hamburg，目标单价 ¥24.5，出厂单价 ¥14.5，头程运费 ¥4,800，保费 ¥200，要求提供 REACH 镍释放检测及德国 VerpackG EPR 注册，预计认证费 ¥8,500，关税税率 4%。",
     "expected": {
       "quantity": 1500,

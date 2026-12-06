@@ -113,6 +113,7 @@ export const server = http.createServer(async (request, response) => {
         'X-Content-Type-Options': 'nosniff',
       });
       response.write(': connected\n\n');
+      writeSseEvent(response, 'progress', { step: 'extracting', label: '连接成功，正在解析询盘结构…' });
 
       const heartbeat = setInterval(() => {
         if (!response.writableEnded) {

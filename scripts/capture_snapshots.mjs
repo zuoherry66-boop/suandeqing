@@ -87,6 +87,8 @@ const capturedAt = formatLocalTimestamp();
 let capturedCount = 0;
 let quotaExhausted = false;
 let callCount = 0;
+const captureStartedAt = Date.now();
+const companyCaptureSummary = [];
 
 async function throttledCall(fn) {
   if (callCount > 0) {
@@ -98,6 +100,7 @@ async function throttledCall(fn) {
 
 // Step 1: Capture 3 real public EU companies first (reused by Case 1 & Case 4)
 for (const co of PUBLIC_COMPANIES) {
+  const companyStartedAt = Date.now();
   process.stdout.write(`[snapshot] Company ${co.companyName}...\n`);
   const query = buildEntitySearchQuery(co.companyName, co.website);
   const entityRes = await throttledCall(() => searchGlobalWeb(query, 8));
@@ -128,8 +131,16 @@ for (const co of PUBLIC_COMPANIES) {
       zhihuReputationRes: zhihuRes,
     };
     capturedCount += 1;
+    const companyElapsedMs = Date.now() - companyStartedAt;
+    companyCaptureSummary.push({
+      companyName: co.companyName,
+      globalMode: entityRes.mode,
+      globalItems: entityRes.items.length,
+      zhihuItems: zhihuRes.items.length,
+      elapsedMs: companyElapsedMs,
+    });
     process.stdout.write(
-      `  -> 已抓取（全网 ${entityRes.items.length} 条 [mode=${entityRes.mode}]，知乎 ${zhihuRes.items.length} 条）\n`,
+      `  -> 已抓取（全网 ${entityRes.items.length} 条 [mode=${entityRes.mode}]，知乎 ${zhihuRes.items.length} 条，耗时 ${companyElapsedMs}ms）\n`,
     );
   }
 }
@@ -187,6 +198,12 @@ process.stdout.write(
 if (capturedCount > 0) {
   existing.capturedAt = capturedAt;
   existing.quotaLedger = ledger;
+  existing.captureSummary = {
+    totalElapsedMs: Date.now() - captureStartedAt,
+    companies: companyCaptureSummary,
+    note: '表1实时命中与耗时来自本次抓拍的真实满载调用；eval 只读快照回归，零额外搜索消耗。',
+  };
+  process.stdout.write(`[table1-live] ${JSON.stringify(existing.captureSummary)}\n`);
   const outDir = path.join(root, 'snapshots');
   await mkdir(outDir, { recursive: true });
   const outPath = path.join(outDir, 'demo-snapshots.json');
