@@ -18,7 +18,7 @@
 
     <!-- App Shell 容器 -->
     <div class="app-shell">
-      <!-- 左侧固定毛玻璃导航栏（桌面 260px，移动端左滑抽屉） -->
+      <!-- 左侧固定毛玻璃导航栏（桌面 240px，移动端左滑抽屉） -->
       <aside class="app-sidebar" id="appSidebar" aria-label="主导航">
         <div class="sidebar-top">
           <div class="sidebar-brand">
@@ -34,14 +34,14 @@
               <div class="brand-sub">外贸风控与利润工作台</div>
             </div>
             <button type="button" id="closeDrawerBtn" class="icon-btn mobile-only" aria-label="关闭导航菜单">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
                 <path d="M5 5l10 10M15 5L5 15" />
               </svg>
             </button>
           </div>
 
           <button type="button" id="newInquiryBtn" class="sidebar-cta">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
               <path d="M10 4.5v11M4.5 10h11" />
             </svg>
             <span>新建 / 编辑询盘</span>
@@ -53,7 +53,7 @@
             <nav class="sidebar-nav is-locked" id="sidebarNav" aria-label="结果视图切换">
               <button type="button" class="nav-item active" data-view="profit" disabled>
                 <span class="nav-icon" aria-hidden="true">
-                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="14" height="14" rx="3" />
                     <path d="M6.5 7h7M6.5 10.5h3M6.5 13.5h3M12.5 10.5v3" />
                   </svg>
@@ -62,7 +62,7 @@
               </button>
               <button type="button" class="nav-item" data-view="dd" disabled>
                 <span class="nav-icon" aria-hidden="true">
-                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M10 2.5l6 2.5v4.5c0 3.9-2.5 7-6 8.5-3.5-1.5-6-4.6-6-8.5V5l6-2.5z" />
                     <path d="M7.5 10.2l1.8 1.8 3.4-3.6" />
                   </svg>
@@ -72,7 +72,7 @@
               </button>
               <button type="button" class="nav-item" data-view="extract" disabled>
                 <span class="nav-icon" aria-hidden="true">
-                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4.5 5.5h11M4.5 10h8M4.5 14.5h6" />
                     <circle cx="15" cy="14" r="2.2" />
                   </svg>
@@ -82,7 +82,7 @@
               </button>
               <button type="button" class="nav-item" data-view="quote" disabled>
                 <span class="nav-icon" aria-hidden="true">
-                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M5.5 3h6.5l3.5 3.5V16a1.5 1.5 0 0 1-1.5 1.5h-8.5A1.5 1.5 0 0 1 4 16V4.5A1.5 1.5 0 0 1 5.5 3z" />
                     <path d="M12 3v3.5h3.5M7.5 10h5M7.5 13h3.5" />
                   </svg>
@@ -118,11 +118,11 @@
 
       <!-- 右侧主工作区 -->
       <div class="app-main">
-        <!-- 顶部吸顶毛玻璃上下文栏（60px） -->
+        <!-- 顶部吸顶毛玻璃上下文栏（56px） -->
         <header class="app-topbar">
           <div class="topbar-left">
             <button type="button" id="openDrawerBtn" class="icon-btn mobile-only" aria-label="打开导航菜单">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
                 <path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" />
               </svg>
             </button>
@@ -135,14 +135,14 @@
           <div class="topbar-right">
             <span class="topbar-pill hidden" id="topbarSnapshotPill"></span>
             <button type="button" id="forceLiveTopBtn" class="btn-glass btn-sm hidden">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6L16.5 7" />
                 <path d="M16.5 3.5V7H13" />
               </svg>
               <span class="hide-xs">强制实时重抓</span>
             </button>
             <button type="button" id="editInquiryTopBtn" class="btn-glass btn-sm hidden">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M13.5 4.5l2 2-8.5 8.5H5v-2l8.5-8.5z" />
               </svg>
               <span>编辑询盘</span>
@@ -277,7 +277,7 @@
                 <div class="notice-chips" id="noticeChips"></div>
                 <button type="button" class="notice-toggle-btn" id="noticeToggleBtn" aria-expanded="false">
                   <span>查看详情</span>
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4 6l4 4 4-4" />
                   </svg>
                 </button>
@@ -361,7 +361,7 @@
                 <div class="hero-dd-foot">
                   <button type="button" class="action-link" id="jumpToDdBtn">
                     <span>进入完整背调与复查</span>
-                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M3.5 8h9M9 4.5L12.5 8 9 11.5" />
                     </svg>
                   </button>
@@ -477,7 +477,7 @@
                       <details class="more-params-details">
                         <summary>
                           <span>更多 5 项精细成本参数（保费 / 关税 / 认证 / 查验 / 汇损）</span>
-                          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M4 6l4 4 4-4" />
                           </svg>
                         </summary>
@@ -677,28 +677,28 @@
     <!-- 移动端底部悬浮毛玻璃导航栏（结果态显现） -->
     <nav class="mobile-bottom-nav hidden" id="mobileBottomNav" aria-label="移动端视图导航">
       <button type="button" class="mb-nav-item active" data-view="profit">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="3" width="14" height="14" rx="3" />
           <path d="M6.5 7h7M6.5 10.5h3M6.5 13.5h3M12.5 10.5v3" />
         </svg>
         <span>算账</span>
       </button>
       <button type="button" class="mb-nav-item" data-view="dd">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M10 2.5l6 2.5v4.5c0 3.9-2.5 7-6 8.5-3.5-1.5-6-4.6-6-8.5V5l6-2.5z" />
           <path d="M7.5 10.2l1.8 1.8 3.4-3.6" />
         </svg>
         <span>背调</span>
       </button>
       <button type="button" class="mb-nav-item" data-view="extract">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4.5 5.5h11M4.5 10h8M4.5 14.5h6" />
           <circle cx="15" cy="14" r="2.2" />
         </svg>
         <span>追问</span>
       </button>
       <button type="button" class="mb-nav-item" data-view="quote">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5.5 3h6.5l3.5 3.5V16a1.5 1.5 0 0 1-1.5 1.5h-8.5A1.5 1.5 0 0 1 4 16V4.5A1.5 1.5 0 0 1 5.5 3z" />
           <path d="M12 3v3.5h3.5M7.5 10h5M7.5 13h3.5" />
         </svg>

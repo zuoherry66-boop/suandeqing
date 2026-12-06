@@ -21,29 +21,31 @@ const MAX_INQUIRY_CHARS = 6000;
 const GITHUB_ISSUES_URL = 'https://github.com/zuoherry66-boop/suandeqing/issues/new';
 const DONUT_CIRCUMFERENCE = 2 * Math.PI * 46; // r = 46 -> ~289.03
 const animFrames = new WeakMap();
+let activeStreamController = null;
+let recalcSeq = 0;
 
 const el = (id) => document.getElementById(id);
 
-// Unified 18px linear SVG icon library (stroke-width="1.75", zero emojis)
+// Unified 18px linear SVG icon library (stroke-width="1.5", zero emojis)
 const ICONS = {
   check:
-    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>',
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>',
   alert:
-    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v4.5"/><circle cx="8" cy="11.5" r="0.8" fill="currentColor" stroke="none"/></svg>',
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v4.5"/><circle cx="8" cy="11.5" r="0.8" fill="currentColor" stroke="none"/></svg>',
   dash:
-    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 8h7"/></svg>',
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4.5 8h7"/></svg>',
   building:
-    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v12"/><path d="M13 9h2a1.5 1.5 0 0 1 1.5 1.5V17"/><path d="M2.5 17h15M7 6.5h2M7 9.5h2M7 12.5h2"/></svg>',
+    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v12"/><path d="M13 9h2a1.5 1.5 0 0 1 1.5 1.5V17"/><path d="M2.5 17h15M7 6.5h2M7 9.5h2M7 12.5h2"/></svg>',
   pulse:
-    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 10.5h3.2l2-5 3.1 9 2.1-4h4.6"/></svg>',
+    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 10.5h3.2l2-5 3.1 9 2.1-4h4.6"/></svg>',
   globe:
-    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3a11 11 0 0 1 0 14M10 3a11 11 0 0 0 0 14"/></svg>',
+    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3a11 11 0 0 1 0 14M10 3a11 11 0 0 0 0 14"/></svg>',
   shieldAlert:
-    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5l6 2.5v4.5c0 3.9-2.5 7-6 8.5-3.5-1.5-6-4.6-6-8.5V5l6-2.5z"/><path d="M10 7v3.5"/><circle cx="10" cy="13.2" r="0.7" fill="currentColor" stroke="none"/></svg>',
+    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5l6 2.5v4.5c0 3.9-2.5 7-6 8.5-3.5-1.5-6-4.6-6-8.5V5l6-2.5z"/><path d="M10 7v3.5"/><circle cx="10" cy="13.2" r="0.7" fill="currentColor" stroke="none"/></svg>',
   star:
-    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3l2.1 4.3 4.7.7-3.4 3.3.8 4.7L10 13.8 5.8 16l.8-4.7L3.2 8l4.7-.7L10 3z"/></svg>',
+    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3l2.1 4.3 4.7.7-3.4 3.3.8 4.7L10 13.8 5.8 16l.8-4.7L3.2 8l4.7-.7L10 3z"/></svg>',
   emptyDoc:
-    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3" width="13" height="14" rx="2.5"/><path d="M7 7.5h6M7 10.5h6M7 13.5h3.5"/></svg>',
+    '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3" width="13" height="14" rx="2.5"/><path d="M7 7.5h6M7 10.5h6M7 13.5h3.5"/></svg>',
 };
 
 const DD_DIM_META = {
@@ -267,11 +269,51 @@ function showFriendlyError({ title, message, actions = [], techDetail = '' }) {
 }
 
 /* ================= Demo Selectors (Sidebar + Composer 2x2) ================= */
+function resetStaleAnalysisState() {
+  if (activeStreamController) {
+    activeStreamController.abort();
+    activeStreamController = null;
+  }
+  recalcSeq += 1;
+  state.result = null;
+  state.selectedHsCode = null;
+  state.paramsModified = false;
+  state.modifiedParams.clear();
+  state.lastAnim = { profit: 0, margin: 0, breakEven: 0 };
+
+  const ddBadge = el('badgeNavDd');
+  if (ddBadge) {
+    ddBadge.textContent = '';
+    ddBadge.className = 'nav-badge';
+  }
+  const extBadge = el('badgeNavExtract');
+  if (extBadge) {
+    extBadge.textContent = '';
+    extBadge.className = 'nav-badge';
+  }
+
+  el('contextNoticeWrap')?.classList.add('hidden');
+  el('topbarElapsedBadge')?.classList.add('hidden');
+  el('topbarSnapshotPill')?.classList.add('hidden');
+  el('forceLiveTopBtn')?.classList.add('hidden');
+  el('editInquiryTopBtn')?.classList.add('hidden');
+  el('forceLiveBtn')?.classList.toggle('hidden', !state.selectedDemoId);
+
+  const nav = el('sidebarNav');
+  if (nav) {
+    nav.classList.add('is-locked');
+    nav.querySelectorAll('.nav-item').forEach((btn) => {
+      btn.disabled = true;
+    });
+  }
+}
+
 function selectDemo(demoId, { autoRun = false } = {}) {
   const demo = state.demos.find((d) => d.id === demoId);
   if (!demo) return;
   state.selectedDemoId = demo.id;
   el('inquiryInput').value = demo.inquiryText;
+  resetStaleAnalysisState();
   clearFriendlyError();
   renderDemos();
   setDrawerOpen(false);
@@ -281,7 +323,7 @@ function selectDemo(demoId, { autoRun = false } = {}) {
 
   if (autoRun) {
     runAnalysisStream({ forceLive: false });
-  } else if (state.stage !== 'composer') {
+  } else {
     setStage('composer');
   }
 }
@@ -456,10 +498,11 @@ function renderProfitHero(profitResult, animateFlash = false) {
   const submetricsEl = el('heroSubmetrics');
   const rangeVizEl = el('heroRangeViz');
 
-  card.classList.remove('is-loss', 'is-insufficient');
+  card.classList.remove('is-loss', 'is-insufficient', 'is-empty-state');
   updateDonutChart(profitResult);
 
   if (!profitResult || profitResult.status !== 'calculated') {
+    card.classList.add('is-empty-state');
     card.classList.add('is-insufficient');
     badge.className = 'glow-pill gp-warn';
     badge.textContent = '信息不足 · 需先追问数量';
@@ -468,7 +511,7 @@ function renderProfitHero(profitResult, animateFlash = false) {
     rangeVizEl.innerHTML = '';
     insufficientEl.classList.remove('hidden');
     insufficientEl.textContent =
-      profitResult?.message || '缺少订单数量（MOQ），系统禁止自动编造数量，请先发送追问或手动填入数量。';
+      profitResult?.message || '缺少订单数量（MOQ），系统禁止自动编造数量，请先发送追问或在下方手动填入数量。';
     return;
   }
 
@@ -733,8 +776,8 @@ function renderProfitResult(profitResult, animateFlash = false) {
   const tableWrap = el('scenariosTableWrap');
 
   if (!profitResult || profitResult.status !== 'calculated') {
-    insufficientBox.classList.remove('hidden');
-    insufficientBox.textContent = profitResult?.message || '缺少关键参数，请在下方输入数量后再算账。';
+    insufficientBox.classList.add('hidden');
+    insufficientBox.textContent = '';
     kpiGrid.innerHTML = '';
     vatNote.classList.add('hidden');
     tableWrap.innerHTML = '';
@@ -875,6 +918,7 @@ function populateParameterInputs(params) {
 
 async function recalculateProfit(fromUserAdjustment = false) {
   if (!state.result) return;
+  const seq = ++recalcSeq;
   if (fromUserAdjustment) {
     state.paramsModified = true;
     el('quoteStaleNotice').classList.remove('hidden');
@@ -906,6 +950,8 @@ async function recalculateProfit(fromUserAdjustment = false) {
       dueDiligence: state.result.dueDiligence || null,
     }),
   }).then((r) => r.json());
+
+  if (seq !== recalcSeq || !state.result) return;
 
   if (res.ok) {
     state.result.profitResult = res.profitResult;
@@ -1023,6 +1069,7 @@ function renderResult(data) {
   state.paramsModified = false;
   state.lastAnim = { profit: 0, margin: 0, breakEven: 0 };
 
+  if (data.demoMeta?.id) { state.selectedDemoId = data.demoMeta.id; renderDemos(); }
   // Update topbar context
   const meta = data.demoMeta?.id ? DEMO_META[data.demoMeta.id] : null;
   el('topbarTitle').textContent = meta ? meta.shortTitle : data.extracted?.productName || '自定义询盘分析';
@@ -1215,6 +1262,12 @@ async function runAnalysisStream({ forceLive = false } = {}) {
     return;
   }
 
+  if (activeStreamController) {
+    activeStreamController.abort();
+  }
+  const controller = new AbortController();
+  activeStreamController = controller;
+
   const btn = el('analyzeBtn');
   btn.disabled = true;
   setStage('loading');
@@ -1224,6 +1277,7 @@ async function runAnalysisStream({ forceLive = false } = {}) {
     const response = await fetch('/api/analyze/stream', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
       body: JSON.stringify({
         inquiryText,
         fastMode: el('fastModeToggle').checked,
@@ -1241,12 +1295,13 @@ async function runAnalysisStream({ forceLive = false } = {}) {
 
     while (true) {
       const { value, done } = await reader.read();
-      if (done) break;
+      if (done || controller.signal.aborted) break;
       buffer += decoder.decode(value, { stream: true });
       const blocks = buffer.split('\n\n');
       buffer = blocks.pop() || '';
 
       for (const block of blocks) {
+        if (controller.signal.aborted) break;
         let eventName = 'message';
         let dataLine = '';
         for (const line of block.split('\n')) {
@@ -1264,6 +1319,9 @@ async function runAnalysisStream({ forceLive = false } = {}) {
       }
     }
   } catch (err) {
+    if (err?.name === 'AbortError' || controller.signal.aborted) {
+      return;
+    }
     setStage('composer');
     const rawMsg = String(err?.message || '未知网络错误');
     const isTimeout = /timeout|abort/i.test(rawMsg);
@@ -1284,7 +1342,10 @@ async function runAnalysisStream({ forceLive = false } = {}) {
       techDetail: rawMsg,
     });
   } finally {
-    btn.disabled = false;
+    if (activeStreamController === controller) {
+      activeStreamController = null;
+      btn.disabled = false;
+    }
   }
 }
 
@@ -1385,6 +1446,7 @@ el('inquiryInput').addEventListener('input', () => {
   const val = el('inquiryInput').value.trim();
   const matched = state.demos.find((d) => d.inquiryText.trim() === val);
   const nextId = matched ? matched.id : null;
+  el('forceLiveBtn').classList.toggle('hidden', !nextId);
   if (nextId !== state.selectedDemoId) {
     state.selectedDemoId = nextId;
     renderDemos();
@@ -1410,14 +1472,16 @@ el('inquiryInput').addEventListener('input', () => {
     }
     if (id === 'countrySelect' && state.result) {
       const code = el('countrySelect').value;
+      const qtyRaw = el('paramQty').value.trim();
+      const qty = qtyRaw === '' ? null : Number(qtyRaw);
       fetch('/api/recalculate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          params: { countryCode: code, quantity: Number(el('paramQty').value) || 1 },
+          params: { countryCode: code, quantity: qty },
           categoryKey: state.result.extracted?.categoryKey || 'general_creative',
-      extracted: state.result.extracted || null,
-      dueDiligence: state.result.dueDiligence || null,
+          extracted: state.result.extracted || null,
+          dueDiligence: state.result.dueDiligence || null,
         }),
       })
         .then((r) => r.json())

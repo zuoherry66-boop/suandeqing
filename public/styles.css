@@ -1,8 +1,8 @@
 :root {
-  --canvas-bg: #f3f5f9;
+  --canvas-bg: #f4f6fa;
   --glass-bg: rgba(255, 255, 255, 0.78);
-  --glass-border: rgba(255, 255, 255, 0.65);
-  --card-bg: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.72);
+  --card-bg: rgba(255, 255, 255, 0.92);
   --card-border: rgba(15, 23, 42, 0.06);
   --card-border-strong: rgba(15, 23, 42, 0.12);
 
@@ -14,33 +14,33 @@
 
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
-  --accent-soft: rgba(37, 99, 235, 0.08);
-  --accent-border: rgba(37, 99, 235, 0.25);
+  --accent-soft: #eff6ff;
+  --accent-border: rgba(37, 99, 235, 0.22);
 
-  --success: #059669;
+  --success: #10b981;
   --success-text: #047857;
-  --success-bg: rgba(16, 185, 129, 0.11);
+  --success-bg: #ecfdf5;
   --success-border: rgba(5, 150, 105, 0.22);
 
-  --warn: #d97706;
+  --warn: #f59e0b;
   --warn-text: #b45309;
-  --warn-bg: rgba(245, 158, 11, 0.12);
+  --warn-bg: #fffbeb;
   --warn-border: rgba(217, 119, 6, 0.24);
 
   --danger: #dc2626;
   --danger-text: #b91c1c;
-  --danger-bg: rgba(239, 68, 68, 0.1);
+  --danger-bg: #fef2f2;
   --danger-border: rgba(220, 38, 38, 0.22);
 
   --radius-card: 16px;
   --radius-ctrl: 10px;
-  --shadow-bento: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 24px -4px rgba(15, 23, 42, 0.05);
+  --shadow-bento: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -4px rgba(15, 23, 42, 0.05);
   --shadow-float: 0 10px 30px -6px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
   --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.2);
 
-  --sidebar-w: 260px;
-  --topbar-h: 60px;
-  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --sidebar-w: 240px;
+  --topbar-h: 56px;
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 *,
@@ -136,7 +136,7 @@ a:focus-visible {
   width: 100%;
 }
 
-/* ================= Left Glass Sidebar (260px) ================= */
+/* ================= Left Glass Sidebar (240px) ================= */
 .app-sidebar {
   width: var(--sidebar-w);
   flex-shrink: 0;
@@ -150,7 +150,8 @@ a:focus-visible {
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   border-right: 1px solid var(--card-border);
-  padding: 16px 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  padding: 16px 12px;
   overflow-y: auto;
   z-index: 50;
 }
@@ -222,7 +223,7 @@ a:focus-visible {
   cursor: pointer;
   touch-action: manipulation;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
-  transition: transform 140ms var(--ease-spring), background-color 150ms ease, box-shadow 150ms ease;
+  transition: transform 140ms var(--ease-out-quart), background-color 150ms ease, box-shadow 150ms ease;
 }
 
 .sidebar-cta:hover {
@@ -612,7 +613,7 @@ a:focus-visible {
   font-weight: 600;
   cursor: pointer;
   touch-action: manipulation;
-  transition: transform 140ms var(--ease-spring), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  transition: transform 140ms var(--ease-out-quart), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
 .btn-glass:hover:not(:disabled) {
@@ -648,7 +649,7 @@ a:focus-visible {
   font-weight: 600;
   cursor: pointer;
   touch-action: manipulation;
-  transition: transform 140ms var(--ease-spring), background-color 150ms ease;
+  transition: transform 140ms var(--ease-out-quart), background-color 150ms ease;
 }
 
 .btn-ink:hover:not(:disabled) {
@@ -673,7 +674,7 @@ a:focus-visible {
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 22px 24px 48px;
+  padding: 24px 24px 48px;
   flex: 1;
 }
 
@@ -684,7 +685,7 @@ a:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  animation: panelEnter 280ms var(--ease-spring);
+  animation: panelEnter 280ms var(--ease-out-quart);
 }
 
 .composer-hero {
@@ -723,10 +724,7 @@ a:focus-visible {
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.2;
-  background: linear-gradient(135deg, #0f172a 0%, #334155 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--ink);
 }
 
 .composer-sub {
@@ -804,7 +802,7 @@ a:focus-visible {
   cursor: pointer;
   touch-action: manipulation;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 14px rgba(15, 23, 42, 0.2);
-  transition: transform 150ms var(--ease-spring), box-shadow 150ms ease, opacity 150ms ease;
+  transition: transform 150ms var(--ease-out-quart), box-shadow 150ms ease, opacity 150ms ease;
 }
 
 .btn-hero-cta:hover:not(:disabled) {
@@ -858,7 +856,7 @@ a:focus-visible {
   border-radius: 50%;
   background: #ffffff;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
-  transition: transform 180ms var(--ease-spring);
+  transition: transform 180ms var(--ease-out-quart);
 }
 
 .ios-toggle input:checked + .ios-toggle-track {
@@ -957,7 +955,7 @@ a:focus-visible {
   box-shadow: var(--shadow-bento);
   cursor: pointer;
   touch-action: manipulation;
-  transition: transform 160ms var(--ease-spring), border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  transition: transform 160ms var(--ease-out-quart), border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
 }
 
 .demo-card:hover {
@@ -1028,7 +1026,7 @@ a:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  animation: panelEnter 240ms var(--ease-spring);
+  animation: panelEnter 240ms var(--ease-out-quart);
 }
 
 .glass-card {
@@ -1322,10 +1320,10 @@ a:focus-visible {
 /* ================= Bento Dual Verdict Hero ================= */
 .verdict-bento {
   display: grid;
-  grid-template-columns: 1.35fr 1fr;
-  gap: 16px;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 20px;
   align-items: stretch;
-  animation: panelEnter 260ms var(--ease-spring);
+  animation: panelEnter 260ms var(--ease-out-quart);
 }
 
 /* Midnight Carbon Hero Profit Card */
@@ -1334,13 +1332,56 @@ a:focus-visible {
   overflow: hidden;
   border-radius: var(--radius-card);
   padding: 22px 24px;
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0f172a 100%);
+  background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
   color: #f8fafc;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 32px -8px rgba(15, 23, 42, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 20px 40px -12px rgba(15, 23, 42, 0.28);
   display: flex;
   justify-content: space-between;
   align-items: stretch;
   gap: 20px;
+  transition: background 240ms ease, box-shadow 240ms ease, border-color 240ms ease;
+}
+
+.hero-profit-card.is-empty-state {
+  background: var(--card-bg);
+  color: var(--ink);
+  border: 1px solid var(--warn-border);
+  box-shadow: var(--shadow-bento);
+}
+
+.hero-profit-card.is-empty-state::after {
+  display: none;
+}
+
+.hero-profit-card.is-empty-state .hero-eyebrow {
+  color: var(--muted);
+}
+
+.hero-profit-card.is-empty-state .glow-pill.gp-warn {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  border: 1px solid var(--warn-border);
+}
+
+.hero-profit-card.is-empty-state .hero-insufficient {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn-text);
+  font-size: 13.5px;
+  line-height: 1.6;
+  padding: 12px 14px;
+}
+
+.hero-profit-card.is-empty-state .hero-card-foot {
+  color: var(--muted);
+}
+
+.hero-profit-card.is-empty-state .hero-foot-link {
+  color: var(--text-secondary);
+}
+
+.hero-profit-card.is-empty-state .hero-foot-link:hover {
+  color: var(--ink);
 }
 
 .hero-profit-card::after {
@@ -1534,7 +1575,7 @@ a:focus-visible {
   background: #ffffff;
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25), 0 2px 6px rgba(0, 0, 0, 0.35);
   transform: translate(-50%, -50%);
-  transition: left 280ms var(--ease-spring);
+  transition: left 280ms var(--ease-out-quart);
 }
 
 .hero-card-foot {
@@ -1590,7 +1631,7 @@ a:focus-visible {
   fill: none;
   stroke-width: 11;
   stroke-linecap: butt;
-  transition: stroke-dasharray 0.35s var(--ease-spring), stroke-dashoffset 0.35s var(--ease-spring);
+  transition: stroke-dasharray 0.35s var(--ease-out-quart), stroke-dashoffset 0.35s var(--ease-out-quart);
 }
 
 .donut-seg.seg-explicit {
@@ -1749,7 +1790,6 @@ a:focus-visible {
   border-radius: 10px;
   background: var(--danger-bg);
   border: 1px solid var(--danger-border);
-  border-left: 3px solid var(--danger);
   color: var(--danger-text);
   font-size: 12px;
   font-weight: 600;
@@ -1782,7 +1822,7 @@ a:focus-visible {
   color: var(--text-secondary);
   cursor: pointer;
   touch-action: manipulation;
-  transition: transform 150ms var(--ease-spring), border-color 150ms ease, background-color 150ms ease;
+  transition: transform 150ms var(--ease-out-quart), border-color 150ms ease, background-color 150ms ease;
 }
 
 .dd-dim-card:hover {
@@ -1884,7 +1924,7 @@ a:focus-visible {
 
 .view-panel.active {
   display: block;
-  animation: panelEnter 260ms var(--ease-spring);
+  animation: panelEnter 260ms var(--ease-out-quart);
 }
 
 .view-stack {
@@ -1897,23 +1937,23 @@ a:focus-visible {
 .profit-bento-grid {
   display: grid;
   grid-template-columns: 1.35fr 1fr;
-  gap: 16px;
+  gap: 20px;
   align-items: start;
 }
 
 .profit-left-col {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
   min-width: 0;
 }
 
 .evidence-right-col {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
   position: sticky;
-  top: 76px;
+  top: 72px;
   min-width: 0;
 }
 
@@ -1943,7 +1983,7 @@ a:focus-visible {
   background: rgba(248, 250, 252, 0.75);
   cursor: pointer;
   touch-action: manipulation;
-  transition: transform 150ms var(--ease-spring), border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+  transition: transform 150ms var(--ease-out-quart), border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
 
 .hs-card:hover {
@@ -2284,12 +2324,12 @@ a:focus-visible {
 table.finance-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 11.5px;
 }
 
 table.finance-table th,
 table.finance-table td {
-  padding: 9px 6px;
+  padding: 9px 5px;
   text-align: right;
   white-space: nowrap;
   border-bottom: 1px solid var(--card-border);
@@ -2303,12 +2343,12 @@ table.finance-table tr:last-child td {
 table.finance-table th:first-child,
 table.finance-table td:first-child {
   text-align: left;
-  padding-left: 11px;
+  padding-left: 10px;
 }
 
 table.finance-table th:last-child,
 table.finance-table td:last-child {
-  padding-right: 11px;
+  padding-right: 10px;
 }
 
 table.finance-table th {
@@ -2380,7 +2420,7 @@ table.finance-table tbody tr.row-base {
   background: rgba(248, 250, 252, 0.78);
   text-decoration: none;
   color: inherit;
-  transition: transform 150ms var(--ease-spring), background-color 150ms ease, border-color 150ms ease;
+  transition: transform 150ms var(--ease-out-quart), background-color 150ms ease, border-color 150ms ease;
 }
 
 .zhihu-post-card:hover {
@@ -2473,7 +2513,6 @@ table.finance-table tbody tr.row-base {
   border-radius: 12px;
   background: var(--danger-bg);
   border: 1px solid var(--danger-border);
-  border-left: 3px solid var(--danger);
   color: var(--danger-text);
   font-size: 13px;
   margin-bottom: 12px;
@@ -2630,7 +2669,7 @@ table.finance-table tbody tr.row-base {
   border-radius: 7px;
   background: #ffffff;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
-  transition: transform 240ms var(--ease-spring), width 240ms var(--ease-spring);
+  transition: transform 240ms var(--ease-out-quart);
   pointer-events: none;
 }
 
@@ -2795,7 +2834,7 @@ table.finance-table tbody tr.row-base {
   font-size: 13px;
   font-weight: 500;
   box-shadow: var(--shadow-float);
-  animation: toastIn 220ms var(--ease-spring);
+  animation: toastIn 220ms var(--ease-out-quart);
 }
 
 .toast-item.out {
@@ -2946,7 +2985,7 @@ table.finance-table tbody tr.row-base {
     width: 276px;
     z-index: 60;
     transform: translateX(-104%);
-    transition: transform 240ms var(--ease-spring);
+    transition: transform 240ms var(--ease-out-quart);
     box-shadow: var(--shadow-float);
   }
 
@@ -2957,6 +2996,12 @@ table.finance-table tbody tr.row-base {
   .app-topbar {
     padding: 0 12px;
     height: 54px;
+  }
+
+  .topbar-right .btn-glass {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 5px 9px;
   }
 
   .hide-xs {
@@ -2981,6 +3026,32 @@ table.finance-table tbody tr.row-base {
     line-height: 1.6;
     min-height: 136px;
     padding: 14px;
+  }
+
+  .param-box input[type="number"],
+  .dd-recheck-form input,
+  .glass-select {
+    font-size: 16px;
+  }
+
+  .param-box-head,
+  .bento-sub,
+  .hero-dd-note,
+  .dd-ev-body,
+  .zhihu-post-quote {
+    font-size: 13px;
+  }
+
+  .slider-studio-hint,
+  .mini-kpi-label,
+  .mini-kpi-sub,
+  .kv-k,
+  .subtle-meta {
+    font-size: 12px;
+  }
+
+  table.finance-table {
+    font-size: 12px;
   }
 
   .composer-toolbar {
