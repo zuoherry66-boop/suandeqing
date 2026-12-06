@@ -468,8 +468,35 @@
     <footer class="site-footer">
       <div class="site-footer-inner">
         免责声明：背调仅基于公开信息初筛，不构成商业征信或违约定论；报价草稿未含实时运费核价，须人工复核后发送。隐私说明：你输入的询盘文本会发送至模型与搜索服务用于本次分析，本站不保存询盘内容（仅内存缓存检索结果 30 分钟去重），请勿输入身份证号、银行卡号等敏感个人信息。
+        <div class="footer-links">
+          <button type="button" class="footer-link" id="openTermsBtn">使用须知</button>
+          <button type="button" class="footer-link" id="openPrivacyBtn">隐私说明</button>
+        </div>
       </div>
     </footer>
+
+    <dialog id="termsDialog" class="info-dialog" aria-labelledby="termsTitle">
+      <h2 id="termsTitle">使用须知</h2>
+      <ul>
+        <li>本工具为外贸报价辅助：背调基于公开信息初筛，不构成商业征信、信用评级或违约定论；「公开渠道无法确认」不等于对方有问题，也不等于没问题。</li>
+        <li>利润测算中关税、认证、退货、汇损等为模型假设与行业经验区间，运费与汇率须按实际核价；报价草稿为只读草稿，须人工复核后发送，系统不会自动对外发信。</li>
+        <li>HS 编码仅为候选归类，正式报关请以海关核定为准；税率与合规要求以目的国官方最新规定为准。</li>
+        <li>内置 Demo 采用真实企业公开主体信息演示背调，采购品类、数量与价格均为模拟测算数据，与相关企业实际业务无关。</li>
+        <li>知乎搜索有日额度限制：内置 Demo 默认加载真实接口抓取快照（含抓取时间与原文链接），自定义询盘与强制实时重抓走实时接口，额度耗尽时会明确降级提示。</li>
+      </ul>
+      <button type="button" class="btn-primary dialog-close" data-close-dialog>知道了</button>
+    </dialog>
+
+    <dialog id="privacyDialog" class="info-dialog" aria-labelledby="privacyTitle">
+      <h2 id="privacyTitle">隐私说明</h2>
+      <ul>
+        <li>你输入的询盘文本会发送至大模型服务（阿里云百炼）做结构化提取，背调检索词会发送至知乎开放平台搜索接口，仅用于本次分析。</li>
+        <li>本站不保存询盘原文：无数据库、无日志落盘；仅在内存中缓存检索结果 30 分钟用于去重，重启即清除。</li>
+        <li>本站不使用 Cookie、不做用户追踪与埋点，不收集账号信息。</li>
+        <li>请勿输入身份证号、银行卡号、密码等敏感个人信息；涉及真实客户信息时建议先脱敏再分析。</li>
+      </ul>
+      <button type="button" class="btn-primary dialog-close" data-close-dialog>知道了</button>
+    </dialog>
 
     <script type="module" src="/app.js"></script>
   </body>

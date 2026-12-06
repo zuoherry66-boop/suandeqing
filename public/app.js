@@ -1046,4 +1046,11 @@ el('paramReturnSlider').addEventListener('input', () => {
   recalculateProfit(true);
 });
 
+for (const [btnId, dialogId] of [['openTermsBtn', 'termsDialog'], ['openPrivacyBtn', 'privacyDialog']]) {
+  el(btnId)?.addEventListener('click', () => el(dialogId)?.showModal());
+}
+document.querySelectorAll('[data-close-dialog]').forEach((btn) => {
+  btn.addEventListener('click', () => btn.closest('dialog')?.close());
+});
+
 loadHealthAndDemos();
