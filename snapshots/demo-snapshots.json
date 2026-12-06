@@ -1,0 +1,1004 @@
+{
+  "capturedAt": "2026-12-07 00:01",
+  "demos": {
+    "case1_nl_canvas_bag": {
+      "demoId": "case1_nl_canvas_bag",
+      "capturedAt": "2026-12-07 00:01",
+      "zhihuPitfallRes": {
+        "ok": true,
+        "mode": "live",
+        "code": "0",
+        "message": "success",
+        "items": [
+          {
+            "title": "很多外贸产品,为什么发到海关转一圈又回来了? - 知乎",
+            "contentType": "Answer",
+            "excerpt": "1.申报和实物不符（最高发）：HS 编码归类错、品名笼统、数量 / 材质 / 品牌对不上、低报货值、夹藏未申报货物；一票混装里面一件瞒报，甚至整柜退场。 2.单证单单不一致：发票、箱单、提单、报关单信息互相矛盾，缺少监管证件（商检、许可）。 3.包装不合规：木托没有 IPPC 熏蒸标识、唛头错误、危险品包装 / 标签不达标、DG 瞒报。 4.布控核查贸易真实性：海关要求提供合同、流水、产品资料，短时间拿不出佐证材料。 特点：还没出海，处理快，整改完重新送港报关；但会产生拖车、堆存、拆柜费。 二、到海外目的港（以美国 CBP 为主），清关失败原路退回（真正",
+            "url": "https://www.zhihu.com/question/1925963846398477814/answer/2110773793534763703?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "汇海通国际物流",
+            "voteUpCount": 1,
+            "authorityLevel": "4",
+            "date": "2026-11-30"
+          },
+          {
+            "title": "美国市场跨境电商退货处理与残值管理流程分析 - 知乎",
+            "contentType": "Article",
+            "excerpt": "美国市场跨境电商退货处理与残值管理流程分析 退货并非单纯的成本损耗，而是跨境供应链中二次销售的机会窗口，处理速度直接决定商品残值。在美国市场，宽松的退货政策与高频的逆向物流需求，要求卖家建立标准化的库内处理机制，以挽回潜在利润并优化前端选品策略，构建更具韧性的供应链体系。 一、美国退货环境定义与逆向物流边界 美国市场的退货环境由消费者习惯与平台规则共同塑造，形成了高比例的逆向物流需求。海外仓前置，指卖家将货物提前备至目的地国仓库，这种模式在提升正向履约效率的同时，也要求仓库具备处理退回商品的能力。美国消费者普遍存在“买多退少”或“试用后退回”的购物习惯，",
+            "url": "https://zhuanlan.zhihu.com/p/2111420359899615849?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "水月冰",
+            "voteUpCount": 0,
+            "authorityLevel": "4",
+            "date": "2026-12-02"
+          },
+          {
+            "title": "跨境电商成本核算:七项数字,六种错法,一张自查表 - 知乎",
+            "contentType": "Article",
+            "excerpt": "这一篇不是新观点，是把散在八个问题下的回答，整理成一张能直接用的清单。散着看容易漏，集中在一处才知道该从哪下手。 一、七项成本：少填一项，这张表就是假的 不管你做全托管、平台店还是独立站，第一步都是同一个动作：挑一个品，把这七个数填满。任何一项靠猜，后面所有结论都不成立。 ① 采购价 口径：含国内到仓的运费。常见错法：只填报价单价，忘了打样费、包装、贴标、质检这些\"小钱\"——它们在低价品上能占到 5 到 10 个点。 ② 头程运费 口径：按计费重，不是实重。计费重 = max(实重, 体积重)，再向上取整到 0.5 公斤一档；体积重 = 长×宽×高(cm",
+            "url": "https://zhuanlan.zhihu.com/p/2105484301399749907?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "特悟兔",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2026-11-15"
+          },
+          {
+            "title": "一块帆布的成本与边界—— 帆布包加工业务深度解析 - 知乎",
+            "contentType": "Article",
+            "excerpt": "一、产业带底色：龙港为什么能长出一批帆布包工厂 浙江温州龙港手握两张国家级名片——“中国印刷城”与“中国礼品城”，印刷包装相关经营主体超过 4 万家，持有印刷经营许可证的企业近 900 家。产业起点是软包装：塑料复合膜、纸塑袋、无纺布袋。帆布包在这里不是原生品类，而是从“袋子”这门老生意里长出的分支。 转折发生在限塑政策收紧之后。一次性塑料袋在多个场景被限制，品牌方需要一个能反复使用、又能承载印刷信息的载体，帆布接住了这个缺口。原本只做印刷的工厂开始配车缝，只做车缝的作坊开始找印花，链条在几公里内补齐：坯布来自绍兴柯桥、福建与本地布行，制版与印前输出在园",
+            "url": "https://zhuanlan.zhihu.com/p/2106405714742744550?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "知乎用户jJrxke",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2026-11-18"
+          },
+          {
+            "title": "跨境电商退货怎么处理?都有哪些方式? - 知乎",
+            "contentType": "Answer",
+            "excerpt": "可以退运回国，但先别把“退回来”当成唯一办法。跨境退货通常有四种处理方式，选哪一种，要同时看商品状态、处理成本和平台规则。 先决定这件货还值不值得收回来 退款不退货：对低货值商品，如果回收、检查和再处理的费用已经超过可回收价值，可以考虑这条路。先核对平台规则、订单情况和退款权限，不能把它设成适用于所有订单的统一做法。 退到当地仓：还有销售或维修价值的商品，可以先在目的国收货、拍照、检查，再决定是否重新包装、换标、维修或二次销售。当地有退货地址只是第一步；仓库能检查什么、按什么标准分类、每项怎么收费，都要提前说清。 退货签收不等于商品已经合格，更不等于可以",
+            "url": "https://www.zhihu.com/question/1811397834/answer/2011815517967647541?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "Peter履约研究",
+            "voteUpCount": 1,
+            "authorityLevel": "3",
+            "date": "2026-11-25"
+          }
+        ]
+      },
+      "officialTaxRes": {
+        "ok": true,
+        "mode": "live",
+        "code": "0",
+        "message": "success",
+        "items": [
+          {
+            "title": "Netherlands - Import Tariffs",
+            "contentType": "",
+            "excerpt": "Learn about the market conditions, opportunities, regulations, and business conditions in netherlands, prepared by at U.S. Embassies worldwide by Commerce Department, State Department and other U.S. agencies’ professionals There are three types of import levies on goods entering ",
+            "url": "https://www.trade.gov/country-commercial-guides/netherlands-import-tariffs",
+            "author": "International Trade Administration U.S. Department of Commerce 1401 Constitution Ave NW Washington, ",
+            "voteUpCount": 0,
+            "authorityLevel": "3",
+            "date": "2026-01-29"
+          },
+          {
+            "title": "International convention and customs procedures of the Netherlands - International Trade Portal",
+            "contentType": "",
+            "excerpt": "International Conventions Member of the World Trade Organization (WTO) Member of the Organisation for Economic Co-operation and Development (OECD) Party to the Kyoto Protocol Party to the Washington Convention on International Trade in Endangered Species of Wild Fauna and Flora P",
+            "url": "https://www.lloydsbanktrade.com/en/market-potential/netherlands/customs",
+            "author": "© eexpand, All Rights Reserved. Latest Update: May 2026",
+            "voteUpCount": 0,
+            "authorityLevel": "3",
+            "date": "2026-04-30"
+          },
+          {
+            "title": "荷兰海关征税机制说明:进口关税与增值税计算方式详解 ——从清关实操角度解析税款如何产生、如何控制成本-沙之星跨境",
+            "contentType": "",
+            "excerpt": "荷兰作为欧盟重要物流枢纽,进口环节主要涉及两类税费: 1️⃣ 进口关税(Customs Duty) 2️⃣ 进口增值税(Import VAT) 关税基于货物分类和完税价格计算;进口增值税则以“完税价格+关税+附加费用”为计税基础。 企业如果不了解计算逻辑,很容易在清关时出现税额偏差或现金流压力。 一、荷兰海关体系与角色结构 荷兰海关隶属于财政体系管理,是欧盟关税同盟的一部分。 意味着: 关税规则遵循欧盟统一标准 一次清关,可进入欧盟自由流通 因此荷兰成为许多跨境卖家的首选清关国。 二、进口关税如何计算? 1️⃣ 完税价格(Customs Value) 通",
+            "url": "https://www.safaristar.cn/vat/12/69339",
+            "author": "沙之星跨境",
+            "voteUpCount": 0,
+            "authorityLevel": "1",
+            "date": "2026-03-04"
+          },
+          {
+            "title": "荷兰进口环节税费如何计算?关税与进口 VAT 的适用规则说明_企业_申报_问题",
+            "contentType": "",
+            "excerpt": "荷兰进口税费 的复杂点不在“税率高不高”,而在于进口 VAT 是否会变成企业的现金流压力。 真正拉开企业成本差距的,从来不是关税本身,而是: 是否理解进口 VAT 的适用规则 是否用对了申报方式 是否提前做了结构规划 一、一个典型的出海场景 一家跨境卖家通过荷兰清关,把货物发往欧洲多个国家。 货卖得不错,但账面上长期“垫税”,现金流越来越紧。 问题不在销量,而在进口环节税费结构被误判。 二、荷兰税局眼中的进口行为:不是“货进来”,而是“责任进来” 在荷兰,企业一旦作为进口申报人(Importer of Record),就同时承担两类义务: 关税(Cust",
+            "url": "https://www.sohu.com/a/982903454_121862188",
+            "author": "沙之星跨境研究社",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2026-02-02"
+          },
+          {
+            "title": "荷兰 VAT 与进口关税如何计算?清关环节税费结构及跨境电商常见计算方法解析-沙之星跨境",
+            "contentType": "",
+            "excerpt": "当商品进口到荷兰时,通常需要缴纳两类主要税费: 进口关税(Import Duty) 进口增值税(Value Added Tax,简称VAT) 进口关税根据商品的海关编码(HS Code)和商品类别确定,而 荷兰的进口增值税 则是根据商品完税价格计算。这个完税价格不仅包括商品本身价值,还可能包含运输、保险以及关税等成本。 因此,在荷兰清关时,企业需要同时理解这两种税费的计算逻辑,否则很容易出现税费预估偏差。 一、为什么很多卖家算不清荷兰清关成本? 在跨境电商行业中,很多卖家会遇到一个典型问题: 物流报价与实际清关费用不一致。 原因往往出现在税费计算方式上。",
+            "url": "https://www.safaristar.cn/vat/12/69539",
+            "author": "沙之星跨境",
+            "voteUpCount": 0,
+            "authorityLevel": "1",
+            "date": "2026-03-09"
+          }
+        ]
+      },
+      "globalEntityRes": {
+        "ok": true,
+        "mode": "live",
+        "code": "0",
+        "message": "success",
+        "items": [
+          {
+            "title": "MOLESKINE携手纽约现代艺术博物馆,首度推出梵高《星夜》系列_笔记本_Gogh_Vincent",
+            "contentType": "",
+            "excerpt": "2026年8月25日,全球发布 —— Moleskine荣幸宣布与纽约现代艺术博物馆(MoMA)达成全新合作。MoMA 拥有全球最为全面且视野宏阔的现代艺术收藏之一。基于双方对将艺术与创造力带给大众的共同热忱,本次合作由 IMG 授权机构促成,旨在向 MoMA 馆藏中的艺术经典致敬。 Moleskine 联合首席执行官 Laure Brown 与 Thomas Boucar 表示:“我们深感荣幸能与 MoMA 展开这场创意对话。自1929年创立以来,MoMA 始终以推动创造力、革新精神与突破性艺术表达为己任,深刻形塑了全球文化议程。这些理念与 Moles",
+            "url": "https://www.sohu.com/a/1067774224_121744449",
+            "author": "广东省",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2026-08-26"
+          },
+          {
+            "title": "Store.moleskine.com website. Moleskine® Official Website - Notebooks, Planners and More | Moleskine.",
+            "contentType": "",
+            "excerpt": "Google PR 4 Avg. Daily Visitors N/A Avg. Daily Pageviews N/A Trustworthiness Excellent Child Safety Excellent Privacy Excellent Moleskine® Official Website - Notebooks, Planners and More | Moleskine Store.moleskine.com has yet to be estimated by Alexa in terms of traffic and rank",
+            "url": "http://websites.milonic.com/store.moleskine.com",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "4",
+            "date": ""
+          },
+          {
+            "title": "Moleskine",
+            "contentType": "",
+            "excerpt": "“Moleskine” (Italian pronunciation “Molescine” , [1] Russian “Moleskine” ) is a trademark of Italian office supplies, mainly notepads , founded in 1997. Content History In the mid-nineties of the twentieth century, despite the current congestion in the paper products market, Mari",
+            "url": "https://clever-geek.imtqy.com/articles/568623/index.html",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": ""
+          },
+          {
+            "title": "moleskine.com Website Traffic, Ranking, Analytics [April 2026]",
+            "contentType": "",
+            "excerpt": "moleskine.com 342.71K 54 Unlock Unlock Reveal More Competitor Secrets for Free Which keywords they target Their most important pages Where their traffic comes from Where they get backlinks from How they monetize their site Which keywords they target Their most important pages Whe",
+            "url": "https://www.semrush.com/website/moleskine.com/overview",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2026-05-12"
+          },
+          {
+            "title": "魔力斯奇那品牌怎么样-是什么档次-Moleskine/魔力斯奇那品牌介绍-牌子100网",
+            "contentType": "",
+            "excerpt": "MOLESKINE是魔力斯奇那办公用品(上海)有限公司旗下的品牌。Moleskine 是一个来自意大利的快速成长的全球知名国际品牌,是二十世... 公司名称: 魔力斯奇那办公用品(上海)有限公司 品牌年份: 29年 品牌归属: 中国上海市 销量级别: 万件以上 品牌知名度: 高 MOLESKINE品牌所象征的,是一个源远流长的笔记本、日志和城市指南的世家。这个灵活而简单的卓越沟通工具,可供日常或特别场合使用,渐渐融合为使用者独特个性的重要一环。在1997年,MOLESKINE品牌正式成立,令这本曾于过去两个世纪深受文森特.梵高、巴布罗.毕加索、欧尼斯特.",
+            "url": "https://www.paizi100.com/pinpai/molisiqina.html",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2026-06-13"
+          },
+          {
+            "title": "Moleskine双重新品点亮节日礼赠季 以礼为引,倾诉心意,将冬日美好尽数书写 | 《TATLER尚流》中文官方网站 | 奢华生活方式体验指南",
+            "contentType": "",
+            "excerpt": "Moleskine双重新品点亮节日礼赠季 以礼为引,倾诉心意,将冬日美好尽数书写 By 尚流TATLER on Dec 16, 2024 意大利传奇生活方式品牌 Moleskine在年末节日礼赠季惊喜呈现圣诞限定笔记本系列和2025年生肖系列——蛇年本,以“书写和创意”的力量,为您带来别具一格的年末礼赠灵感。无论是自己留用记录美好,还是亲朋好友礼赠祝福,新品都会为节日季增添一份温暖的仪式感,让每一份心意都值得珍藏。以礼为引,倾诉心意,将冬日美好尽数书写。 三款圣诞限定,开启创作之旅 全新发布的三款圣诞限量笔记本均沿用Moleskine经典的大型尺寸,搭配",
+            "url": "http://www.shangliutatler.com:8080/life/moleskine1216",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": ""
+          },
+          {
+            "title": "‎Moleskine规划工具 App - App Store",
+            "contentType": "",
+            "excerpt": "安排您的时间和任务 免费 · App 内购买 销售商 Moleskine S.r.l. 大小 136.3 MB 类别 效率 兼容性 设备需装有 iOS 16.0 或更高版本。 iPhone设备需装有 iOS 16.0 或更高版本。 iPad设备需装有 iPadOS 16.0 或更高版本。 Mac设备需装有 macOS 13.0 或更高版本。 Apple Vision设备需装有 visionOS 1.0 或更高版本。 语言 俄文和另外10种 俄文、德文、意大利文、日文、法语、简体中文、繁体中文、英语、葡萄牙文、西班牙文、韩文 年龄分级 4+ 4+ 了解更多",
+            "url": "https://apps.apple.com/us/app/moleskine%E8%A7%84%E5%88%92%E5%B7%A5%E5%85%B7/id1598562306?l=zh-Hans-CN",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "3",
+            "date": "2025-12-18"
+          },
+          {
+            "title": "‎App Store 上的《Moleskine日誌》",
+            "contentType": "",
+            "excerpt": "Journey becomes Journal!What's New:- Hotfix to resolve an issue with the new multiple diaries: in some cases it was difficult to access the personal diary list and create new entries.- Improvements to activities and event integration.Let us know what you think! 開發者表明Moleskine Srl",
+            "url": "https://apps.apple.com/mo/app/moleskine%E6%97%A5%E8%AA%8C/id1489704689?platform=mac",
+            "author": "Moleskine Srl",
+            "voteUpCount": 0,
+            "authorityLevel": "4",
+            "date": "2025-08-19"
+          }
+        ]
+      },
+      "zhihuReputationRes": {
+        "ok": true,
+        "mode": "live",
+        "code": "0",
+        "message": "success",
+        "items": [
+          {
+            "title": "品牌究竟是啥,一文搞懂六大流派 - 知乎",
+            "contentType": "Article",
+            "excerpt": "品牌是在消费者心智中占据有利位置，使品牌成为某个类别或者某种特性的代表（此条没查到英文原文）。 谷仓团队的反思： 对于这个定义，我们的疑问是：某个类别和某种特性，不是在说产品吗？怎么能把产品和品牌混为一谈呢？除了类别和特性，难道品牌没有别的内容吗？ 定位理论虽然在中国很流行，但当我们认真考察了美国的消费品市场之后，我们发现该理论并不能解释很多行之有效的品牌做法，有过度简化品牌和营销之嫌。 疫情之前我们专门去美国看了不少消费品，其中有这么一个名为“rituals”的新锐品牌，非常火，我们去逛其位于纽约专卖店的时候，也是人满为患。 它的品类从护手霜、沐浴露一",
+            "url": "https://zhuanlan.zhihu.com/p/536221485?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "谷仓创业观察",
+            "voteUpCount": 0,
+            "authorityLevel": "4",
+            "date": "2022-07-01"
+          },
+          {
+            "title": "全球与中国智能电子记事本市场现状及未来发展趋势 - 知乎",
+            "contentType": "Article",
+            "excerpt": "智能电子记事本市场的竞争格局呈现出多元化的特征，消费电子品牌、电子墨水技术专业厂商以及教育科技企业均积极参与其中。 中国制造商在成本效益型生产方面占据优势，而日本及美国企业则在高端生态系统整合与软件优化方面处于领先地位。 品牌差异化竞争力的构建，如今更多地取决于用户体验、生态系统的兼容性以及人工智能功能的丰富度，而不再仅仅依赖于基础的硬件规格参数。 从长远来看，那些能够构建集硬件、软件与服务于一体的综合性生态系统，并与教育或企业领域建立稳固合作伙伴关系的企业，将在激烈的市场竞争中占据更有利的地位。 本报告研究全球与中国市场智能电子记事本的产能、产量、销量",
+            "url": "https://zhuanlan.zhihu.com/p/2037862404919441230?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "QYR嫚嫚",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2026-05-13"
+          },
+          {
+            "title": "有没有什么笔记本或者手账本是适合做bujo的? - 知乎",
+            "contentType": "Answer",
+            "excerpt": "作为一个有段时间疯狂沉迷计划本的人，来推几本 先讲品牌再讲详情 ·midori ·罗迪亚 ·灯塔 ·moleskine ·国誉drawing 首先MD和灯塔的本子应该不用多说，身边也有朋友在用 罗迪亚的本子我本人在用，去日本买的，纸质非常OK，可惜淘宝上常见款都不是很好看 国誉drawing是方格内页，黑色的颜值非常高，但是是否能用水彩未知。。 moleskine是意大利牌子，是朋友在用，感觉挺不错的",
+            "url": "https://www.zhihu.com/question/322361540/answer/671121386?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "鹅追",
+            "voteUpCount": 5,
+            "authorityLevel": "2",
+            "date": "2021-10-24"
+          },
+          {
+            "title": "有什么推荐的本子做笔记? - 知乎",
+            "contentType": "Answer",
+            "excerpt": "这个是京东店家图，还可以接受定制。 你们看看这个图，这个封皮，虽然题主不是颜狗，但美丽越多越好嘛~毕竟灯塔的内页是绝对有保障的。 总之，书写体验很不错，缺点是比较贵，270软妹币一本（定制的没试过，虽然很想买）。喜欢的小伙伴，可以点我文章链接，里面有购物链接（主要希望大家给我点个爱心❤️~~） 我咋这么恬不知耻呢，嘿嘿 2.MOLESKINE 应该是欧洲品牌，情怀营销的很到位，号称梵高和海鸣威曾经用过。 这家其实和灯塔很相似，价格一样的高，只不过灯塔更多依靠ink proof，这家更多依靠梵高。 我没有用过这家本子，网上有说内页不错的，也有吐槽性价比低的",
+            "url": "https://www.zhihu.com/question/368372592/answer/1703304781?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "东霓",
+            "voteUpCount": 131,
+            "authorityLevel": "4",
+            "date": "2021-01-29"
+          }
+        ]
+      }
+    },
+    "case2_my_bookmark": {
+      "demoId": "case2_my_bookmark",
+      "capturedAt": "2026-12-07 00:01",
+      "zhihuPitfallRes": {
+        "ok": true,
+        "mode": "live",
+        "code": "0",
+        "message": "success",
+        "items": [
+          {
+            "title": "中国第一次出口马来西亚应该怎么做?新手完整操作指南 - 知乎",
+            "contentType": "Article",
+            "excerpt": "铝合金门窗 却简单写成： 五金 这种做法可能给后续申报和清关带来不必要的问题。 十、第十步：国际运输 报关完成以后，根据选择的运输方式进入国际运输阶段。 海运一般是： 中国港口 → 马来西亚港口 空运则是： 中国机场 → 马来西亚机场 具体运输时间会受到： ・起运港 ・目的港 ・航线 ・船期/航班 ・清关 ・查验 ・节假日 ・天气 ・当地派送 等因素影响。 所以物流公司说的“时效”，最好确认到底指： 运输时间，还是从中国提货到马来西亚最终送达的全程时间。 这两个概念并不完全一样。 十一、第十一步：马来西亚进口清关 货物到了马来西亚以后，还需要完成进口清关",
+            "url": "https://zhuanlan.zhihu.com/p/2087247813373596073?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "kxpost 快迅集运",
+            "voteUpCount": 1,
+            "authorityLevel": "2",
+            "date": "2026-09-26"
+          },
+          {
+            "title": "易空间:用垂直非遗跨境平台连接传统手作与全球市场 - 知乎",
+            "contentType": "Article",
+            "excerpt": "非遗手工品的属性决定了它很难用综合电商的通用逻辑运营。以品控为例，非遗是手工产物，同一师傅不同批次的出品存在细微差异，不同师傅之间差距更明显。国内消费者对此有“手工就是这样”的心理预期，海外买家却习惯用工业品标准审视，实物与展示有出入，投诉和退货就会随之而来。单个工坊要独立解决品控，就需要建立统一的尺寸标准、验收规范和逐件验货流程，这项固定成本对以创作为主的小规模团队并不轻松。供应链和物流更是如此：跨境仓储、订单履约、退换货处理，每一环都需要专门能力和持续投入，工坊很难在打磨产品的同时把这些环节一并做好。 易空间的解法：把平台该承接的环节接过来 易空间是",
+            "url": "https://zhuanlan.zhihu.com/p/2112122353933104933?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "易空间",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2026-12-04"
+          },
+          {
+            "title": "中国企业出口马来西亚需要注意什么?产品、包装、报关、清关一次讲清楚 - 知乎",
+            "contentType": "Article",
+            "excerpt": "・食品 ・化妆品 ・药品 ・医疗相关产品 ・电子电器 ・无线通信设备 ・电池及含电池产品 ・木制品 ・植物及相关产品 ・化学品 ・部分机械设备 这类货物不要只看物流公司的报价。 先确认产品是否涉及马来西亚进口监管，再确定运输方式，会更稳妥。 二、包装不要只考虑“能不能装进去” 很多工厂做国内运输时，包装相对简单。 但是出口马来西亚，尤其是走海运，运输距离长、装卸次数多，还可能经历集装箱运输、港口装卸以及当地派送。 所以包装需要按照国际运输的标准来考虑。 1. 家具、大件设备要特别注意防损 例如： ・沙发 ・床 ・柜子 ・餐桌 ・门窗 ・浴室柜 ・健身器材",
+            "url": "https://zhuanlan.zhihu.com/p/2087247262388900801?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "kxpost 快迅集运",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2026-09-26"
+          },
+          {
+            "title": "中国出口马来西亚需要什么流程?从工厂备货到马来西亚收货的完整流程 - 知乎",
+            "contentType": "Article",
+            "excerpt": "对于商业客户来说，尤其是工厂、批发商、电商卖家，货物什么时候到，比单纯便宜几十块钱更加重要。 八、第八步：马来西亚进口清关 货物抵达马来西亚之后，进入进口清关环节。 马来西亚海关的进口流程包括进口申报、资料审核、必要时的查验，以及相关税费处理。马来西亚海关也提供预到货处理机制，在符合条件的情况下，可以在货物抵达前进行进口申报和相关审核。 如果货物属于需要许可证或者其他政府机构批准的产品，还需要完成对应手续。 因此，清关不是简单地把货物送到马来西亚港口就结束了。 真正完成进口流程以后，货物才能继续进入后面的派送环节。 九、第九步：马来西亚进口税费 很多第一",
+            "url": "https://zhuanlan.zhihu.com/p/2086214617366258456?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "kxpost 快迅集运",
+            "voteUpCount": 2,
+            "authorityLevel": "2",
+            "date": "2026-09-23"
+          },
+          {
+            "title": "EUDR合规压力下,文创礼品行业,有没有木板的替代基材? - 知乎",
+            "contentType": "Article",
+            "excerpt": "最近接触不少做文创、激光雕刻、外贸礼品的工厂和贸易商，大家都在聊同一个难题：木制品的合规门槛越来越高。 很多做了多年木质杯垫、书签、纪念摆件的工厂，订单突然卡在供应链环节。 不是雕刻工艺不行，也不是客户不认可产品，而是EUDR、木材溯源、产地证明、尽职调查这一套流程，把很多中小工厂挡在了门外。一旦资料不全，货物到港就有被扣、退回的风险，一单亏损，可能吃掉好几单的利润。 与此同时，木板本身的加工痛点也一直存在： 不同批次原木色差波动大；精细雕刻容易焦黑、糊边；软木质地偏软，镂空结构容易变形；硬木采购成本高，原材料供货周期不稳定。 减塑、低碳的大趋势下，很多",
+            "url": "https://zhuanlan.zhihu.com/p/2109257693814903828?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "weiMa维麻",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2026-11-26"
+          }
+        ]
+      },
+      "officialTaxRes": {
+        "ok": false,
+        "mode": "skipped",
+        "items": []
+      },
+      "globalEntityRes": {
+        "ok": false,
+        "mode": "skipped",
+        "items": []
+      },
+      "zhihuReputationRes": {
+        "ok": false,
+        "mode": "skipped",
+        "items": []
+      }
+    },
+    "case3_red_flag_cod": {
+      "demoId": "case3_red_flag_cod",
+      "capturedAt": "2026-12-07 00:01",
+      "zhihuPitfallRes": {
+        "ok": true,
+        "mode": "live",
+        "code": "0",
+        "message": "success",
+        "items": [
+          {
+            "title": "跨境找户防骗实录(2026):共享子户踢人、假三不限、黑卡连坐与打款前 5 步验户自查法 - 知乎",
+            "contentType": "Article",
+            "excerpt": "在跨境投流圈里，几乎每个自己起过盘的老板或老投手，都或多或少在「找稀缺户源」这件事上交过惨痛学费。 最扎心的往往不是买到不好用的户，而是骗局设计得专门等你把品跑爆、户里刚充进去几千美金准备周末大拉的时候才收网。今天把 2026 年圈内最高发的 5 种找户资金坑 和 打款前必做的 5 步验户 SOP 摊开写透，建议收藏备用。 一、圈内最高发的 5 种找户骗局与暗坑 坑 1：「共享 BM 踢人杀猪盘」 - 套路：某些个人中介以极低价格给你交付所谓的「顶级海外三不限」，把你拉进一个 BM 给「广告户操作员」权限，你自己往对方指定钱包或账户充钱跑广告。 - 收网",
+            "url": "https://zhuanlan.zhihu.com/p/2111919847240226529?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "营销客",
+            "voteUpCount": 0,
+            "authorityLevel": "3",
+            "date": "2026-12-03"
+          },
+          {
+            "title": "做外贸的老板注意啦,一定要警惕哪些外贸骗局? - 知乎",
+            "contentType": "Answer",
+            "excerpt": "各位外贸老板、商户朋友们注意啦！外汇“到账”也能撤销，这种换汇骗局千万别踩坑。 近期，一类针对外贸企业的新型诈骗多发，骗子利用跨境外汇延迟清算，转账可撤销的规则制造陷阱，不少商家看到账户显示外币入账就急着垫资换汇，结果钱转出去了，外币却被对方撤回，最终血本无归。 下面给大家分享几个真实案例： 案例一： 东阳的商户沈先生（化名）经营家具生意，平时会在微信视频号发布产品宣传内容。前几天，一名陌生用户在沈先生视频的评论区留言，咨询家具采购事宜，随后该用户添加沈先生为好友，自称是商贸公司人员，经过详细沟通规格与报价，双方很快敲定了采购订单。 在洽谈过程中，对方提",
+            "url": "https://www.zhihu.com/question/585278965/answer/2103515134589145848?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "东阳公安",
+            "voteUpCount": 2,
+            "authorityLevel": "4",
+            "date": "2026-11-10"
+          },
+          {
+            "title": "外贸常见骗术大盘点:假水单、邮箱钓鱼、信用证软条款与真实案例 - 知乎",
+            "contentType": "Article",
+            "excerpt": "买方拒收时，卖方可能遇到收货人声明、海关审批、舱单修改、转卖或退运障碍，费用也会持续增加。必须提前向承运人和目的港代理书面核实当前规则，不能宣称“印度一申报所有权就自动归买方”，也不能把历史拍卖条件视为适用于所有国家的统一规则。 高风险应以当前买方资信、付款结构、货物可转售性和目的港处置条件综合判断；未标明统计期间、样本和原始出处的报损增幅，不宜作为今日市场结论。 （三）身份与资质伪造类：识破\"李鬼\"伪装 冒充知名企业采购 注册与知名企业高度相似的域名，伪造官网、公章、担保函，以\"大额集中采购\"为名要求赊销，发货后失联。常见冒充国际知名企业的\"中国子公司",
+            "url": "https://zhuanlan.zhihu.com/p/2104230813244118191?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "阿龙",
+            "voteUpCount": 0,
+            "authorityLevel": "4",
+            "date": "2026-11-12"
+          },
+          {
+            "title": "外贸人注意!新型骗局专挑这些人~ - 知乎",
+            "contentType": "Article",
+            "excerpt": "货款变 “脏钱” 外贸人的“绝境” 2024 年底，布商李先生的遭遇在外贸圈引发热议。他做东南亚面料生意 5 年，由于多方面的原因，李先生不具备收取外汇的资质，一直用个人银行卡收货款。11 月，马来西亚老客户的 30 万货款到账，转天银行卡就被异地公安冻结，账户里 120 万流动资金瞬间 “锁死”。 李先生慌了神：供应商催款、工人工资待发，其他订单交付期临近。银行只说 “资金涉诈”，终于联系上办案民警才知，客户找了当地 “换汇中介” 付款，这笔钱来自3 个电诈受害人账户。 尽管他连夜整理了贸易合同、报关单、物流底单，证明货物确实出口到马来西亚，但异地沟通",
+            "url": "https://zhuanlan.zhihu.com/p/1958910309956838728?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "宽航律师事务所",
+            "voteUpCount": 1,
+            "authorityLevel": "4",
+            "date": "2025-10-07"
+          },
+          {
+            "title": "外贸骗局识别手册:假水单、钓鱼邮件、高仿客户,最常见的 7 种套路 - 知乎",
+            "contentType": "Article",
+            "excerpt": "・看发件人完整邮箱地址，不是只看显示名。显示名可以随便改，域名骗不了人； ・看邮件正文的措辞习惯。冒充者的语气、签名、称呼常和真实客户有细微差别； ・看账户变更要求本身——这是天字号警报。任何变更收款账户的请求，无论来自多熟悉的客户，都必须二次确认； ・二次确认必须用「另一个渠道」：不能用邮件回邮件确认。要打电话、用 WhatsApp、或者用你们之间早就存在的那个可信联系人核实。这是防住 BEC 的唯一有效动作。 应对：把「收款账户变更需电话+邮件双通道核验」写进公司对账流程，让财务和业务都执行。另外建议客户侧也开启邮箱二次验证。 套路 3：高仿买家 —",
+            "url": "https://zhuanlan.zhihu.com/p/2081705829561005586?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "啦啦啦了了",
+            "voteUpCount": 3,
+            "authorityLevel": "3",
+            "date": "2026-09-11"
+          }
+        ]
+      },
+      "officialTaxRes": {
+        "ok": false,
+        "mode": "skipped",
+        "items": []
+      },
+      "globalEntityRes": {
+        "ok": false,
+        "mode": "skipped",
+        "items": []
+      },
+      "zhihuReputationRes": {
+        "ok": false,
+        "mode": "skipped",
+        "items": []
+      }
+    },
+    "case4_de_badge_trap": {
+      "demoId": "case4_de_badge_trap",
+      "capturedAt": "2026-12-07 00:01",
+      "zhihuPitfallRes": {
+        "ok": true,
+        "mode": "live",
+        "code": "0",
+        "message": "success",
+        "items": [
+          {
+            "title": "做欧洲跨境最大的隐形亏损:无数卖家栽在REACH合规上 - 知乎",
+            "contentType": "Article",
+            "excerpt": "平台合规抽检直接判定违规，店铺封禁30天、链接权重清零，叠加断货损失、流量损失，整体亏损超20万美金。 案例4：家纺产品化学超标，整柜货物强制销毁 浙江某外贸家纺企业出口欧盟的窗帘产品，因面料偶氮染料超标，触发REACH合规预警，整柜货物被当地监管部门强制销毁，500万货值直接清零，同时产生高额行政处罚费用。 无数案例印证同一个道理：REACH合规从来不是可选项，而是欧洲出海的底线。 几百元的检测成本不愿投入，最终大概率要承担货损、罚款、封店、追责的巨额损失。 三、高危品类清单：90%的违规都集中在这5类产品 结合欧盟海关与各大跨境平台抽检数据，以下品类",
+            "url": "https://zhuanlan.zhihu.com/p/2072638674014036557?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "暴怒战神",
+            "voteUpCount": 2,
+            "authorityLevel": "3",
+            "date": "2026-08-17"
+          },
+          {
+            "title": "德国站退运返修合规指南:全球立达全流程拆解 - 知乎",
+            "contentType": "Article",
+            "excerpt": "做亚马逊德国站 3 年，处理过 180 + 票退运返修，见过太多卖家踩坑：要么不清楚欧盟 EPR 和 WEEE 指令要求，货物卡在德国海关；要么 VAT 处理不当，被双重征税；要么单证不符，1300 修理物品通道走不通，白白交了 19% 增值税 + 15% 关税。德国站退运返修看似复杂，其实只要掌握合规要点和全流程，就能低成本完成退运再销售。今天就用大白话把每一步讲透，帮你避开 90% 的坑，文末附全球立达实操建议。 一、德国站退运的特殊合规要求：这些红线不能碰 德国站退运和美国站有本质区别，欧盟法规和德国本土法律对退货处理有严格约束： 1.EPR 合规",
+            "url": "https://zhuanlan.zhihu.com/p/2032121751598003019?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "全球立达退运返修",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2026-04-27"
+          },
+          {
+            "title": "一笔跨境退货,VAT、EPR、库存和到账该怎么对? - 知乎",
+            "contentType": "Article",
+            "excerpt": "先还原出库、退件、退款与结算各自发生的时间，再分别计算各张表需要的调整。 假设德国仓向另一欧盟国家的消费者售出带电池的设备，月底客服同意退款，次月仓库才收到设备，平台又在另一批结算中扣款。业务看的是同一笔订单，税务、合规、仓库和财务却各自需要不同的证据。 先保留原交易，再把后续事件连起来 以订单行为起点，记录销售主体、客户类型、发货国、目的国、SKU 与配置版本。出库、签收、退件、退款、结算各有记录单号，并关联到原订单行。一次拆单可能对应多次出库，一次退款也可能只涉及部分订单行。追加关联记录后，月末才能查到每个差异由哪笔事件产生。 产品团队还需维护设备、",
+            "url": "https://zhuanlan.zhihu.com/p/2110077097993561853?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "欧数科技出海指南",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2026-11-28"
+          },
+          {
+            "title": "出口欧盟踩坑 REACH:很多外贸人拿着旧报告,照样被扣货、下架、索赔 - 知乎",
+            "contentType": "Article",
+            "excerpt": "很多人把 REACH = SVHC，其实不完全对，它分为两大块： SVHC 高关注物质清单 含有致癌、致突变、生殖毒性、持久性富集的高危物质，ECHA 会持续更新，目前已经 253 项，每年都会新增物质。 红线：单一均质材料内，任意一项 SVHC≥0.1%，就要履行信息告知义务，年出口＞1 吨还需要 SCIP 通报。 ⚠️重点：是按单一均质材料算，不是整件产品，一颗塑料小零件超标，整件产品就触发义务。 附录 XVII 限制物质 硬性禁令，明确禁止 / 限制某些物质的使用，超标直接属于违规，产品不能在欧盟销售，比如部分偶氮染料、邻苯、PFAS 等。 简单区",
+            "url": "https://zhuanlan.zhihu.com/p/2076672878221829879?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "南风",
+            "voteUpCount": 1,
+            "authorityLevel": "3",
+            "date": "2026-08-28"
+          },
+          {
+            "title": "REACH认证的测试项目是什么? - 知乎",
+            "contentType": "Answer",
+            "excerpt": "2026年8月12日，欧盟新版PPWR包装法规（EU 2025/40）将正式强制执行，彻底替代旧版PPWD包装指令。结合最新REACH SVHC 253项清单要求，欧盟对进口包装的抽检力度全面升级。很多外贸企业误以为做好EPR注册即可通关，实则缺少核心检测报告，极易出现扣货、退运、下架风险。今天一文讲清，2026年出口欧盟包装材料必须做的全套合规测试。 涉及的包装有： 1.纸质包装：彩盒、白盒、牛皮纸箱、卡纸、吊牌、说明书、瓦楞箱、淋膜纸、食品包装纸、礼盒； 2.塑料包装：PE 袋、PP 袋、PET 吸塑、PVC 套管、气泡袋、收缩膜、快递袋、塑料内托、",
+            "url": "https://www.zhihu.com/question/620857010/answer/2063318614132908456?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "倍特升检测",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2026-07-22"
+          }
+        ]
+      },
+      "officialTaxRes": {
+        "ok": true,
+        "mode": "live",
+        "code": "0",
+        "message": "success",
+        "items": [
+          {
+            "title": "EPR(生产者责任延伸)注册:德国、法国等国对电子产品包装、电池、废弃物的合规要求_回收",
+            "contentType": "",
+            "excerpt": "将产品出口到德国、法国等欧洲国家,除了产品本身的安全认证外,**生产者责任延伸(EPR)**是另一项至关重要的合规要求。它要求生产者对其投放市场的产品在整个生命周期结束后,承担回收和处理的责任。 对于跨境电商卖家和出口商而言,理解并履行EPR义务是产品顺利清关和在平台销售的“通行证”。 🎯 核心概念:什么是EPR? EPR(Extended Producer Responsibility)即“生产者责任延伸”。简单来说,它要求生产者(包括制造商、进口商和远程卖家)不仅要负责产品的生产和销售,还要为产品废弃后的回收、处理和再利用付费并承担责任。 欧洲各国",
+            "url": "https://www.sohu.com/a/1004183584_121907956",
+            "author": "华宇南方小杨",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2026-04-01"
+          },
+          {
+            "title": "趣税科技EPR产品合规深度解读:德国法国多国注册与用量申报的底层逻辑_Triman_回收",
+            "contentType": "",
+            "excerpt": "跨境卖家常说的\"EPR\",本质是欧盟及英国推动的\"生产者责任延伸\"制度:谁把商品投放到市场,谁就要对商品生命周期末端的回收、处理负责。对做德国、法国市场的卖家而言,EPR已从\"合规加分项\"变成\"平台准入门槛\"。本文从制度底层逻辑出发,拆解注册、申报与本土团队的价值。 一、EPR到底是什么:责任从\"卖完\"延伸到\"回收\" 传统贸易里,卖家把货卖出即结束;EPR把责任往后拉——包装、电子电气、电池等商品进入市场后,其回收与环保处理成本由生产者(含跨境卖家)承担。 - 包装法:覆盖商品运输与销售包装,德国由 LUCID(ZSVR)管理; - WEEE:电子电气设",
+            "url": "https://www.sohu.com/a/1076669215_121969559",
+            "author": "广东省",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2026-09-16"
+          },
+          {
+            "title": "2026年德国EPR注册:流程、费用及申报截止日期",
+            "contentType": "",
+            "excerpt": "该国拥有欧盟内部最完善且执行最严格的德国生产者责任延伸 (EPR) 框架之一。在 德国 ,任何销售电池、电气设备或包装商品的业务必须向正确的国家机构注册,向双向回收系统或经批准的回收计划支付费用,并提交年度数量报告。不合规将面临严重后果,且该程序是强制性的。本文概述了生产者必须完成的具体任务、相关成本以及重要截止日期。 “ 德国 EPR ”一词涉及并行运行的三大法律体系:包装法 (VerpackG) 涵盖包装,电气与电子设备法 (ElektroG) 涵盖电子产品,电池法 (BattG) 涵盖电池。如果一家公司销售带有品牌包装的电池供电厨房电器,则必须同时",
+            "url": "https://vatcompliance.co/zh/blog/2026%E5%B9%B4%E5%BE%B7%E5%9B%BDepr%E6%B3%A8%E5%86%8C%EF%BC%9A%E6%B5%81%E7%A8%8B%E3%80%81%E8%B4%B9%E7%94%A8%E5%8F%8A%E7%94%B3%E6%8A%A5%E6%88%AA%E6%AD%A2%E6%97%A5%E6%9C%9F",
+            "author": "Elizabeth CraigElizabeth Craig",
+            "voteUpCount": 0,
+            "authorityLevel": "3",
+            "date": "2026-03-09"
+          },
+          {
+            "title": "德国法国EPR合规深度解析:包装法、WEEE与电池法如何落地_申报_带电_注册",
+            "contentType": "",
+            "excerpt": "一句话结论:德国与法国的EPR(生产者责任延伸)并非单一法规,而是由包装法、WEEE(电子电器)、电池法等多类目组成的合规体系;卖家按所售商品类别分别注册、申报用量并缴纳回收费,是进入德法市场的硬性前置条件。 EPR 到底是什么 EPR(Extended Producer Responsibility,生产者责任延伸)要求商品的生产者/销售者对其投放市场的产品,从生产到废弃回收的全生命周期负责。在跨境语境下,它落地为各国针对具体品类的注册与申报义务。 对跨境卖家而言,EPR 不是\"可选项\",而是平台合规的门槛:亚马逊、速卖通等会对未提供有效 EPR 注册",
+            "url": "https://www.sohu.com/a/1080255228_121969559",
+            "author": "广东省",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2026-09-28"
+          },
+          {
+            "title": "2026年欧盟合规完整指南:CE、EPR、WEEE,一文看懂 - 知乎",
+            "contentType": "Article",
+            "excerpt": "如果你正在做或者准备做欧洲市场，2026年的合规门槛比以前高了一个台阶。 本文系统整理EU合规体系，从CE到EPR到VAT，帮你理清思路，避免踩雷。 一、为什么现在合规比以前更紧迫？ 2023年起，欧盟《通用产品安全条例》（GPSR）正式生效，配合亚马逊、OTTO等平台加强合规审查，出现了大规模下架潮。主要原因： • 平台开始要求上传合规证书和授权代表信息 • 海关随机抽查非合规产品频率上升 • 各国环保注册执法力度明显加强 二、CE认证：你的产品需要哪些指令？ CE不是一个单一认证，而是一套指令体系。常见电商品类对应指令： 产品类型 必须符合的主要指令",
+            "url": "https://zhuanlan.zhihu.com/p/2019877290490773543?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "onecargokit物流",
+            "voteUpCount": 0,
+            "authorityLevel": "4",
+            "date": "2026-03-24"
+          }
+        ]
+      },
+      "globalEntityRes": {
+        "ok": true,
+        "mode": "live",
+        "code": "0",
+        "message": "success",
+        "items": [
+          {
+            "title": "列支敦士登Leuchtturm品牌无酸纸、记事本怎么样-列支敦士登Leuchtturm品牌介绍、联系方式-品牌网",
+            "contentType": "",
+            "excerpt": "列支敦士登Leuchtturm LEUCHTTURM1917 官方网站纠错 https://www.leuchtturm1917.com/ 查看 > 主营产品: 无酸纸 记事本 列支敦士登成立于1917年,在生产高质量文具方面有90多年的经验。该公司于1948年在汉堡重新成立。从20世纪60年代起,列支敦士登的国际扩张继续迅速,最终成为世界领先的邮票和硬币专辑供应商; 上世纪90年代末,Axel和Max St_rken接管了管理层,成为传统汉萨家族企业的第四代领导者。经验和一致性是质量的重要要求。质量为他们的发展提供了坚实的基础。我们深信细微的细节会产生",
+            "url": "https://www.chinapp.com/pinpai/331546.html",
+            "author": "本品牌介绍页由 PPW108616 整理汇编上传",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2024-07-21"
+          },
+          {
+            "title": "Leuchtturm1917灯塔官网,Leuchtturm1917官网",
+            "contentType": "",
+            "excerpt": "介绍: Leuchtturm1917官网 网址 : : https://www.leuchtturm1917.com LEUCHTTURM1917(灯塔笔记本)是和Moleskine并称为全球两大笔记本的品牌,也被笔记本爱好者称为“适合钢笔书写的笔记本”。 德国LEUCHTTURM1917成立于1917年,是一个具有悠久历史的品牌。公司专门设计生产能够给消费者提供更加满意度的产品。 环球品汇是LEUCHTTURM1917(灯塔笔记本)中国地区的总代理。 Leuchtturm1917成立于1917年,具有悠久历史的记事本品牌,以精湛纸品制作工艺享誉业界,国",
+            "url": "http://www.shouye-wang.com/html/Le360152.html",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "3",
+            "date": ""
+          },
+          {
+            "title": "国外笔记本纸质排名第一(国外品牌笔记本)",
+            "contentType": "",
+            "excerpt": "惠普(HP)战66 六代2023酷睿15.6英寸 联想笔记本电脑小新Pro16轻薄本 Redmi Book Pro15 锐龙版 惠普(HP)战66 六代2023酷睿15.6英寸 联想笔记本电脑小新Pro16轻薄本 Redmi Book Pro15 锐龙版 今天给各位分享国外笔记本纸质排名第一的知识,其中也会对国外品牌笔记本进行解释,如果能碰巧解决你现在面临的问题,别忘了关注本站,现在开始吧!纸质笔记本什么牌子好用 Moleskine(意大利)特点:经典硬皮封面,纸张顺滑,适合钢笔书写。标志性设计包含弹性绑带和背面收纳袋。适用场景:日记、速写、旅行笔记。与",
+            "url": "https://www.hwhidc.cn/bijiben/41063.html",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2025-12-12"
+          },
+          {
+            "title": "family-run company - German translation – Linguee",
+            "contentType": "",
+            "excerpt": "family - run company noun — Familienunternehmen nt (often used) less common: familiengeführtes Unternehmen nt Familienunternehmen nt (often used) less common: familiengeführtes Unternehmen nt run a company v — ein Unternehmen führen v · ein Unternehmen leiten v · eine Firma leite",
+            "url": "https://www.linguee.com/english-german/translation/family-run+company.html",
+            "author": "© Linguee Dictionary, 2026",
+            "voteUpCount": 0,
+            "authorityLevel": "3",
+            "date": ""
+          },
+          {
+            "title": "LEUCHTTURM1917企业信息-电话-公司地址-品牌网",
+            "contentType": "",
+            "excerpt": "| 企业名称 | LEUCHTTURM1917 | 统一社会信用代码 | - | | --- | --- | --- | --- | | 法人代表 | - | 成立日期 | - | | 公司类型 | | 所在地区 | | | 联系方式 | - | 企业官网 | https://www.leuchtturm1917.com/ | | 企业名称 | LEUCHTTURM1917 | 统一社会信用代码 | - | | --- | --- | --- | --- | | 法人代表 | - | 成立日期 | - | | 公司类型 | | 所在地区 | | | 联系",
+            "url": "https://www.chinapp.com/company/83444",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": ""
+          },
+          {
+            "title": "LEUCHTTURM1917 灯塔记事本怎么样/什么档次_LEUCHTTURM1917 灯塔记事本品牌介绍_产品推荐_官网旗舰店-品牌100网",
+            "contentType": "",
+            "excerpt": "LEUCHTTURM1917 灯塔 品牌起源: 德国 所在榜单: 记事本品牌排行榜 >> LEUCHTTURM1917是无酸纸绑带记事本的开创者,被誉为全球最好的记事本品牌之一,所制作的记事本被欧美笔记本爱好者称为“最适合钢笔书写的笔记本”。LEUCHTTURM1917还为香奈儿、宝马、保时捷等品牌,戛纳国际创意节等活动,定制过笔记本。 LEUCHTTURM1917国内习惯称其为“灯塔”,简洁的设计和200多页的厚度显然更适合商务人士使用,与midori的文艺感相比更具有时尚感,虽然仅有一款记事本,但足够经典,导致后来许多精装记事本设计都以它为蓝本。 灯",
+            "url": "https://www.cnpp100.com/pinpai/32307.html",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2026-03-02"
+          },
+          {
+            "title": "aufsteigend zum - Englisch-Übersetzung – Linguee Wörterbuch",
+            "contentType": "",
+            "excerpt": "aufsteigend adj ascending adj upward adj rising adj soaring adj upwelling adj welling adj assurgent adj surging up p-I anodic adj aufsteigen v rise v rise up v move up v ascend v climb v arise v advance v soar v fume v be promoted v go up v graduate v tower v well up v surge up v",
+            "url": "https://www.linguee.de/deutsch-englisch/uebersetzung/aufsteigend+zum.html",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "3",
+            "date": ""
+          },
+          {
+            "title": "灯塔(办公文具)",
+            "contentType": "",
+            "excerpt": "这里的资料来源于哪里?来源于Leuchtturm1917灯塔记事本官网/官方旗舰店、工商/商标局等公开渠道,提供该品牌简介、品牌档案、联系方式等详细信息。有没有什么优惠活动?这个品牌是哪家公司的?Leuchtturm1917灯塔记事本品牌背后的运营单位为LEUCHTTURM ALBENVERLAG GMBH & CO.KG,始于1917年,品牌归类于 【办公文具】,所在地区为 【海外-德国】,单位类型为 【其他】,单位具体地址:Am Spakenberg 45 21502 Geesthacht。Leuchtturm1917灯塔记事本品牌简介Leuchtt",
+            "url": "http://www.vcom.cc/v-leuchtturm",
+            "author": "Leuchtturm1917灯塔记事本品牌背后的运营单位为LEUCHTTURM ALBENVERLAG GMBH & CO.KG,始于1917年,品牌归类于 【办公文具】,所在地区为 【海外-德国】,",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2025-11-24"
+          }
+        ]
+      },
+      "zhihuReputationRes": {
+        "ok": false,
+        "mode": "skipped",
+        "items": []
+      }
+    }
+  },
+  "companies": {
+    "Moleskine S.r.l.": {
+      "companyName": "Moleskine S.r.l.",
+      "website": "https://www.moleskine.com",
+      "queryUsed": "Moleskine S.r.l. moleskine.com official website company registry news",
+      "capturedAt": "2026-12-07 00:01",
+      "globalEntityRes": {
+        "ok": true,
+        "mode": "live",
+        "code": "0",
+        "message": "success",
+        "items": [
+          {
+            "title": "MOLESKINE携手纽约现代艺术博物馆,首度推出梵高《星夜》系列_笔记本_Gogh_Vincent",
+            "contentType": "",
+            "excerpt": "2026年8月25日,全球发布 —— Moleskine荣幸宣布与纽约现代艺术博物馆(MoMA)达成全新合作。MoMA 拥有全球最为全面且视野宏阔的现代艺术收藏之一。基于双方对将艺术与创造力带给大众的共同热忱,本次合作由 IMG 授权机构促成,旨在向 MoMA 馆藏中的艺术经典致敬。 Moleskine 联合首席执行官 Laure Brown 与 Thomas Boucar 表示:“我们深感荣幸能与 MoMA 展开这场创意对话。自1929年创立以来,MoMA 始终以推动创造力、革新精神与突破性艺术表达为己任,深刻形塑了全球文化议程。这些理念与 Moles",
+            "url": "https://www.sohu.com/a/1067774224_121744449",
+            "author": "广东省",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2026-08-26"
+          },
+          {
+            "title": "Store.moleskine.com website. Moleskine® Official Website - Notebooks, Planners and More | Moleskine.",
+            "contentType": "",
+            "excerpt": "Google PR 4 Avg. Daily Visitors N/A Avg. Daily Pageviews N/A Trustworthiness Excellent Child Safety Excellent Privacy Excellent Moleskine® Official Website - Notebooks, Planners and More | Moleskine Store.moleskine.com has yet to be estimated by Alexa in terms of traffic and rank",
+            "url": "http://websites.milonic.com/store.moleskine.com",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "4",
+            "date": ""
+          },
+          {
+            "title": "Moleskine",
+            "contentType": "",
+            "excerpt": "“Moleskine” (Italian pronunciation “Molescine” , [1] Russian “Moleskine” ) is a trademark of Italian office supplies, mainly notepads , founded in 1997. Content History In the mid-nineties of the twentieth century, despite the current congestion in the paper products market, Mari",
+            "url": "https://clever-geek.imtqy.com/articles/568623/index.html",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": ""
+          },
+          {
+            "title": "moleskine.com Website Traffic, Ranking, Analytics [April 2026]",
+            "contentType": "",
+            "excerpt": "moleskine.com 342.71K 54 Unlock Unlock Reveal More Competitor Secrets for Free Which keywords they target Their most important pages Where their traffic comes from Where they get backlinks from How they monetize their site Which keywords they target Their most important pages Whe",
+            "url": "https://www.semrush.com/website/moleskine.com/overview",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2026-05-12"
+          },
+          {
+            "title": "魔力斯奇那品牌怎么样-是什么档次-Moleskine/魔力斯奇那品牌介绍-牌子100网",
+            "contentType": "",
+            "excerpt": "MOLESKINE是魔力斯奇那办公用品(上海)有限公司旗下的品牌。Moleskine 是一个来自意大利的快速成长的全球知名国际品牌,是二十世... 公司名称: 魔力斯奇那办公用品(上海)有限公司 品牌年份: 29年 品牌归属: 中国上海市 销量级别: 万件以上 品牌知名度: 高 MOLESKINE品牌所象征的,是一个源远流长的笔记本、日志和城市指南的世家。这个灵活而简单的卓越沟通工具,可供日常或特别场合使用,渐渐融合为使用者独特个性的重要一环。在1997年,MOLESKINE品牌正式成立,令这本曾于过去两个世纪深受文森特.梵高、巴布罗.毕加索、欧尼斯特.",
+            "url": "https://www.paizi100.com/pinpai/molisiqina.html",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2026-06-13"
+          },
+          {
+            "title": "Moleskine双重新品点亮节日礼赠季 以礼为引,倾诉心意,将冬日美好尽数书写 | 《TATLER尚流》中文官方网站 | 奢华生活方式体验指南",
+            "contentType": "",
+            "excerpt": "Moleskine双重新品点亮节日礼赠季 以礼为引,倾诉心意,将冬日美好尽数书写 By 尚流TATLER on Dec 16, 2024 意大利传奇生活方式品牌 Moleskine在年末节日礼赠季惊喜呈现圣诞限定笔记本系列和2025年生肖系列——蛇年本,以“书写和创意”的力量,为您带来别具一格的年末礼赠灵感。无论是自己留用记录美好,还是亲朋好友礼赠祝福,新品都会为节日季增添一份温暖的仪式感,让每一份心意都值得珍藏。以礼为引,倾诉心意,将冬日美好尽数书写。 三款圣诞限定,开启创作之旅 全新发布的三款圣诞限量笔记本均沿用Moleskine经典的大型尺寸,搭配",
+            "url": "http://www.shangliutatler.com:8080/life/moleskine1216",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": ""
+          },
+          {
+            "title": "‎Moleskine规划工具 App - App Store",
+            "contentType": "",
+            "excerpt": "安排您的时间和任务 免费 · App 内购买 销售商 Moleskine S.r.l. 大小 136.3 MB 类别 效率 兼容性 设备需装有 iOS 16.0 或更高版本。 iPhone设备需装有 iOS 16.0 或更高版本。 iPad设备需装有 iPadOS 16.0 或更高版本。 Mac设备需装有 macOS 13.0 或更高版本。 Apple Vision设备需装有 visionOS 1.0 或更高版本。 语言 俄文和另外10种 俄文、德文、意大利文、日文、法语、简体中文、繁体中文、英语、葡萄牙文、西班牙文、韩文 年龄分级 4+ 4+ 了解更多",
+            "url": "https://apps.apple.com/us/app/moleskine%E8%A7%84%E5%88%92%E5%B7%A5%E5%85%B7/id1598562306?l=zh-Hans-CN",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "3",
+            "date": "2025-12-18"
+          },
+          {
+            "title": "‎App Store 上的《Moleskine日誌》",
+            "contentType": "",
+            "excerpt": "Journey becomes Journal!What's New:- Hotfix to resolve an issue with the new multiple diaries: in some cases it was difficult to access the personal diary list and create new entries.- Improvements to activities and event integration.Let us know what you think! 開發者表明Moleskine Srl",
+            "url": "https://apps.apple.com/mo/app/moleskine%E6%97%A5%E8%AA%8C/id1489704689?platform=mac",
+            "author": "Moleskine Srl",
+            "voteUpCount": 0,
+            "authorityLevel": "4",
+            "date": "2025-08-19"
+          }
+        ]
+      },
+      "zhihuReputationRes": {
+        "ok": true,
+        "mode": "live",
+        "code": "0",
+        "message": "success",
+        "items": [
+          {
+            "title": "品牌究竟是啥,一文搞懂六大流派 - 知乎",
+            "contentType": "Article",
+            "excerpt": "品牌是在消费者心智中占据有利位置，使品牌成为某个类别或者某种特性的代表（此条没查到英文原文）。 谷仓团队的反思： 对于这个定义，我们的疑问是：某个类别和某种特性，不是在说产品吗？怎么能把产品和品牌混为一谈呢？除了类别和特性，难道品牌没有别的内容吗？ 定位理论虽然在中国很流行，但当我们认真考察了美国的消费品市场之后，我们发现该理论并不能解释很多行之有效的品牌做法，有过度简化品牌和营销之嫌。 疫情之前我们专门去美国看了不少消费品，其中有这么一个名为“rituals”的新锐品牌，非常火，我们去逛其位于纽约专卖店的时候，也是人满为患。 它的品类从护手霜、沐浴露一",
+            "url": "https://zhuanlan.zhihu.com/p/536221485?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "谷仓创业观察",
+            "voteUpCount": 0,
+            "authorityLevel": "4",
+            "date": "2022-07-01"
+          },
+          {
+            "title": "全球与中国智能电子记事本市场现状及未来发展趋势 - 知乎",
+            "contentType": "Article",
+            "excerpt": "智能电子记事本市场的竞争格局呈现出多元化的特征，消费电子品牌、电子墨水技术专业厂商以及教育科技企业均积极参与其中。 中国制造商在成本效益型生产方面占据优势，而日本及美国企业则在高端生态系统整合与软件优化方面处于领先地位。 品牌差异化竞争力的构建，如今更多地取决于用户体验、生态系统的兼容性以及人工智能功能的丰富度，而不再仅仅依赖于基础的硬件规格参数。 从长远来看，那些能够构建集硬件、软件与服务于一体的综合性生态系统，并与教育或企业领域建立稳固合作伙伴关系的企业，将在激烈的市场竞争中占据更有利的地位。 本报告研究全球与中国市场智能电子记事本的产能、产量、销量",
+            "url": "https://zhuanlan.zhihu.com/p/2037862404919441230?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "QYR嫚嫚",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2026-05-13"
+          },
+          {
+            "title": "有没有什么笔记本或者手账本是适合做bujo的? - 知乎",
+            "contentType": "Answer",
+            "excerpt": "作为一个有段时间疯狂沉迷计划本的人，来推几本 先讲品牌再讲详情 ·midori ·罗迪亚 ·灯塔 ·moleskine ·国誉drawing 首先MD和灯塔的本子应该不用多说，身边也有朋友在用 罗迪亚的本子我本人在用，去日本买的，纸质非常OK，可惜淘宝上常见款都不是很好看 国誉drawing是方格内页，黑色的颜值非常高，但是是否能用水彩未知。。 moleskine是意大利牌子，是朋友在用，感觉挺不错的",
+            "url": "https://www.zhihu.com/question/322361540/answer/671121386?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "鹅追",
+            "voteUpCount": 5,
+            "authorityLevel": "2",
+            "date": "2021-10-24"
+          },
+          {
+            "title": "有什么推荐的本子做笔记? - 知乎",
+            "contentType": "Answer",
+            "excerpt": "这个是京东店家图，还可以接受定制。 你们看看这个图，这个封皮，虽然题主不是颜狗，但美丽越多越好嘛~毕竟灯塔的内页是绝对有保障的。 总之，书写体验很不错，缺点是比较贵，270软妹币一本（定制的没试过，虽然很想买）。喜欢的小伙伴，可以点我文章链接，里面有购物链接（主要希望大家给我点个爱心❤️~~） 我咋这么恬不知耻呢，嘿嘿 2.MOLESKINE 应该是欧洲品牌，情怀营销的很到位，号称梵高和海鸣威曾经用过。 这家其实和灯塔很相似，价格一样的高，只不过灯塔更多依靠ink proof，这家更多依靠梵高。 我没有用过这家本子，网上有说内页不错的，也有吐槽性价比低的",
+            "url": "https://www.zhihu.com/question/368372592/answer/1703304781?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "author": "东霓",
+            "voteUpCount": 131,
+            "authorityLevel": "4",
+            "date": "2021-01-29"
+          }
+        ]
+      }
+    },
+    "Leuchtturm Gruppe GmbH & Co. KG": {
+      "companyName": "Leuchtturm Gruppe GmbH & Co. KG",
+      "website": "https://www.leuchtturm1917.com",
+      "queryUsed": "Leuchtturm Gruppe GmbH & Co. KG leuchtturm1917.com official website company registry news",
+      "capturedAt": "2026-12-07 00:01",
+      "globalEntityRes": {
+        "ok": true,
+        "mode": "live",
+        "code": "0",
+        "message": "success",
+        "items": [
+          {
+            "title": "列支敦士登Leuchtturm品牌无酸纸、记事本怎么样-列支敦士登Leuchtturm品牌介绍、联系方式-品牌网",
+            "contentType": "",
+            "excerpt": "列支敦士登Leuchtturm LEUCHTTURM1917 官方网站纠错 https://www.leuchtturm1917.com/ 查看 > 主营产品: 无酸纸 记事本 列支敦士登成立于1917年,在生产高质量文具方面有90多年的经验。该公司于1948年在汉堡重新成立。从20世纪60年代起,列支敦士登的国际扩张继续迅速,最终成为世界领先的邮票和硬币专辑供应商; 上世纪90年代末,Axel和Max St_rken接管了管理层,成为传统汉萨家族企业的第四代领导者。经验和一致性是质量的重要要求。质量为他们的发展提供了坚实的基础。我们深信细微的细节会产生",
+            "url": "https://www.chinapp.com/pinpai/331546.html",
+            "author": "本品牌介绍页由 PPW108616 整理汇编上传",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2024-07-21"
+          },
+          {
+            "title": "Leuchtturm1917灯塔官网,Leuchtturm1917官网",
+            "contentType": "",
+            "excerpt": "介绍: Leuchtturm1917官网 网址 : : https://www.leuchtturm1917.com LEUCHTTURM1917(灯塔笔记本)是和Moleskine并称为全球两大笔记本的品牌,也被笔记本爱好者称为“适合钢笔书写的笔记本”。 德国LEUCHTTURM1917成立于1917年,是一个具有悠久历史的品牌。公司专门设计生产能够给消费者提供更加满意度的产品。 环球品汇是LEUCHTTURM1917(灯塔笔记本)中国地区的总代理。 Leuchtturm1917成立于1917年,具有悠久历史的记事本品牌,以精湛纸品制作工艺享誉业界,国",
+            "url": "http://www.shouye-wang.com/html/Le360152.html",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "3",
+            "date": ""
+          },
+          {
+            "title": "国外笔记本纸质排名第一(国外品牌笔记本)",
+            "contentType": "",
+            "excerpt": "惠普(HP)战66 六代2023酷睿15.6英寸 联想笔记本电脑小新Pro16轻薄本 Redmi Book Pro15 锐龙版 惠普(HP)战66 六代2023酷睿15.6英寸 联想笔记本电脑小新Pro16轻薄本 Redmi Book Pro15 锐龙版 今天给各位分享国外笔记本纸质排名第一的知识,其中也会对国外品牌笔记本进行解释,如果能碰巧解决你现在面临的问题,别忘了关注本站,现在开始吧!纸质笔记本什么牌子好用 Moleskine(意大利)特点:经典硬皮封面,纸张顺滑,适合钢笔书写。标志性设计包含弹性绑带和背面收纳袋。适用场景:日记、速写、旅行笔记。与",
+            "url": "https://www.hwhidc.cn/bijiben/41063.html",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2025-12-12"
+          },
+          {
+            "title": "family-run company - German translation – Linguee",
+            "contentType": "",
+            "excerpt": "family - run company noun — Familienunternehmen nt (often used) less common: familiengeführtes Unternehmen nt Familienunternehmen nt (often used) less common: familiengeführtes Unternehmen nt run a company v — ein Unternehmen führen v · ein Unternehmen leiten v · eine Firma leite",
+            "url": "https://www.linguee.com/english-german/translation/family-run+company.html",
+            "author": "© Linguee Dictionary, 2026",
+            "voteUpCount": 0,
+            "authorityLevel": "3",
+            "date": ""
+          },
+          {
+            "title": "LEUCHTTURM1917企业信息-电话-公司地址-品牌网",
+            "contentType": "",
+            "excerpt": "| 企业名称 | LEUCHTTURM1917 | 统一社会信用代码 | - | | --- | --- | --- | --- | | 法人代表 | - | 成立日期 | - | | 公司类型 | | 所在地区 | | | 联系方式 | - | 企业官网 | https://www.leuchtturm1917.com/ | | 企业名称 | LEUCHTTURM1917 | 统一社会信用代码 | - | | --- | --- | --- | --- | | 法人代表 | - | 成立日期 | - | | 公司类型 | | 所在地区 | | | 联系",
+            "url": "https://www.chinapp.com/company/83444",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": ""
+          },
+          {
+            "title": "LEUCHTTURM1917 灯塔记事本怎么样/什么档次_LEUCHTTURM1917 灯塔记事本品牌介绍_产品推荐_官网旗舰店-品牌100网",
+            "contentType": "",
+            "excerpt": "LEUCHTTURM1917 灯塔 品牌起源: 德国 所在榜单: 记事本品牌排行榜 >> LEUCHTTURM1917是无酸纸绑带记事本的开创者,被誉为全球最好的记事本品牌之一,所制作的记事本被欧美笔记本爱好者称为“最适合钢笔书写的笔记本”。LEUCHTTURM1917还为香奈儿、宝马、保时捷等品牌,戛纳国际创意节等活动,定制过笔记本。 LEUCHTTURM1917国内习惯称其为“灯塔”,简洁的设计和200多页的厚度显然更适合商务人士使用,与midori的文艺感相比更具有时尚感,虽然仅有一款记事本,但足够经典,导致后来许多精装记事本设计都以它为蓝本。 灯",
+            "url": "https://www.cnpp100.com/pinpai/32307.html",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2026-03-02"
+          },
+          {
+            "title": "aufsteigend zum - Englisch-Übersetzung – Linguee Wörterbuch",
+            "contentType": "",
+            "excerpt": "aufsteigend adj ascending adj upward adj rising adj soaring adj upwelling adj welling adj assurgent adj surging up p-I anodic adj aufsteigen v rise v rise up v move up v ascend v climb v arise v advance v soar v fume v be promoted v go up v graduate v tower v well up v surge up v",
+            "url": "https://www.linguee.de/deutsch-englisch/uebersetzung/aufsteigend+zum.html",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "3",
+            "date": ""
+          },
+          {
+            "title": "灯塔(办公文具)",
+            "contentType": "",
+            "excerpt": "这里的资料来源于哪里?来源于Leuchtturm1917灯塔记事本官网/官方旗舰店、工商/商标局等公开渠道,提供该品牌简介、品牌档案、联系方式等详细信息。有没有什么优惠活动?这个品牌是哪家公司的?Leuchtturm1917灯塔记事本品牌背后的运营单位为LEUCHTTURM ALBENVERLAG GMBH & CO.KG,始于1917年,品牌归类于 【办公文具】,所在地区为 【海外-德国】,单位类型为 【其他】,单位具体地址:Am Spakenberg 45 21502 Geesthacht。Leuchtturm1917灯塔记事本品牌简介Leuchtt",
+            "url": "http://www.vcom.cc/v-leuchtturm",
+            "author": "Leuchtturm1917灯塔记事本品牌背后的运营单位为LEUCHTTURM ALBENVERLAG GMBH & CO.KG,始于1917年,品牌归类于 【办公文具】,所在地区为 【海外-德国】,",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2025-11-24"
+          }
+        ]
+      },
+      "zhihuReputationRes": {
+        "ok": false,
+        "mode": "skipped",
+        "items": []
+      }
+    },
+    "Pilot Corporation of Europe": {
+      "companyName": "Pilot Corporation of Europe",
+      "website": "https://www.pilotpen.eu",
+      "queryUsed": "Pilot Corporation of Europe pilotpen.eu official website company registry news",
+      "capturedAt": "2026-12-07 00:01",
+      "globalEntityRes": {
+        "ok": true,
+        "mode": "live",
+        "code": "0",
+        "message": "success",
+        "items": [
+          {
+            "title": "Pilot (pen company)",
+            "contentType": "",
+            "excerpt": "nihongo| Pilot Corporation |株式会社パイロットコーポレーション|Kabushiki Kaisha Pairotto Kōporēshon|4= tyo|7846 is a pen manufacturer based in Tokyo , Japan . It produces writing instruments, stationery , and jewelry but is most well known for pens . It is the third largest pen manufacturer in th",
+            "url": "https://en-academic.com/dic.nsf/enwiki/2623736",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "3",
+            "date": ""
+          },
+          {
+            "title": "“百乐PILOT”的意思、由来-中文百科全书",
+            "contentType": "",
+            "excerpt": "百乐PILOT 百乐株式会社(日本东京中央区)成立於1918年,注册资本12.6亿日元,至今已有90年的发展历史。至今已成为日本及全球最具规模之书写工具制造厂,并于2002年1月成立了百乐点胶设备公司,生产点胶设备包括:蠕动式点胶机、气压式点胶机、螺杆式点胶机、高粘度用涂布装置、机械臂、自动喷胶装置、点胶配件。 PILOT(百乐)已在美国、德国、法国、英国、意大利、新加坡、马来西亚、印尼等地设立了分公司。为了将高科技的百乐产品推广和传递到全世界消费者手中,PILOT百乐建立了强大的营销网络,已畅销世界100多个国家和地区。 1918年 第一次世界大战结束",
+            "url": "http://cnenc.net/b218493.html",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "3",
+            "date": "2026-10-26"
+          },
+          {
+            "title": "PILOT PEN'S G2 OVERACHIEVERS GRANT WINNER, NISHAWNDA WILES, ANNOUNCED ON \"THE KELLY CLARKSON SHOW\"",
+            "contentType": "",
+            "excerpt": "Air Force Veteran and Founder of the RKFD Lightning, Women's Semi-Pro Basketball Team, Recognized with $100,000 Grant JACKSONVILLE, Fla. , May 14, 2024 /PRNewswire/ -- Pilot Corporation of America (Pilot Pen) is thrilled to announce this year's winner of its annual G2 Overachieve",
+            "url": "https://www.prnewswire.com/news-releases/pilot-pens-g2-overachievers-grant-winner-nishawnda-wiles-announced-on-the-kelly-clarkson-show-302144448.html",
+            "author": "Pilot Pen",
+            "voteUpCount": 0,
+            "authorityLevel": "3",
+            "date": "2024-05-13"
+          },
+          {
+            "title": "百乐钢笔官网,www.pilotpen.com",
+            "contentType": "",
+            "excerpt": "介绍: 百乐钢笔官网 http://www.pilotpen.com 主要负责香港及澳门地区的百乐品牌產品的推广和销售工作。百乐金笔(香港)有限公司成立於1984年。 PILOT百乐建立了强大的营销网络,為了将高科技的优质书写工具推广和传递到全世界消费者手中,已畅销世界100多个国家和地区。 百乐钢笔 PILOT(百乐)已在中国大陆、香港、美国、德国、法国、英国、意大利、新加坡、马来西亚、印尼等地设立了分公司。 钢笔十大品牌,百乐株式会社,世界知名且资深的文具品牌,百乐钢笔官网(www.pilotpen.com)日本及全球最具规模之书写工具製造商之一,传",
+            "url": "http://www.shouye-wang.com/html/bailebi8040009.html",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": ""
+          },
+          {
+            "title": "2025年文具市场研究报告-规模、进出口形势、重点企业排名_分析_行业_销售",
+            "contentType": "",
+            "excerpt": "文具市场调研报告从过去五年的市场发展态势进行总结分析,合理的预估了文具市场规模增长趋势,2024年全球文具市场规模达 亿元(人民币),中国文具市场规模达 亿元。报告预测到2030年全球文具市场规模将达 亿元,2024至2030期间年均复合增长率为 %。报告依次分析了True Color, Shanghai M&G Stationery, Wenzhou Aihao Pen, Newell Brands, Beifa Group, Kokuyo Co., Ltd, Hallmark, Avery, Pilot Corporation, Sunwood, E",
+            "url": "https://www.sohu.com/a/911289678_122447821",
+            "author": "喇叭花阿贾",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2025-07-06"
+          },
+          {
+            "title": "走近名企 | Pilot Corporation从铅笔“替芯”到超细管、棒陶瓷的故事_粉体资讯_粉体圈",
+            "contentType": "",
+            "excerpt": "‌1927年,笔业巨头百乐(Pilot Corporation)开始自动铅笔替芯制造业务,并于上世纪70年代末(1978年)将超细笔芯制造技术进行嫁接切入到陶瓷生产,逐步形成和完善其 超细管状陶瓷 的独特能力,支持了半导体和电子部件、医疗保健、汽车和配件等行业的发展进步。 百乐自动铅笔 经历从“削笔刀+铅笔”组合过渡到“自动铅笔+替芯”组合的一代人,深深体会并懂得这场文具革命的意义——不仅避免频繁削笔,笔尖变粗问题,可以进行更高效、整洁的书写,也不再有笔屑和铅笔头的污染和浪费。而制造替芯则需要高精密微型挤压模具,可优化浆料流变性的配方设计,以及高度均匀的",
+            "url": "https://www.360powder.com/info_details/index/13860.html",
+            "author": "启东",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2026-05-18"
+          },
+          {
+            "title": "Pilotcorporationofeurope出口数据及联系方式-外贸邦",
+            "contentType": "",
+            "excerpt": "活跃值62 other供应商,最后一笔交易日期是 2021-10-18 贸易趋势分析 月度 | 年度 交易次数 交易量 重量 交易次数 交易量 重量 上图展示了pilotcorporationofeurope2020-2021年的市场趋势分析图。从交易数量、交易重量、平均价格以及交易次数等不同维度,可以直观了解公司在采供周期、业务规模与稳定性方面的表现。 数据显示,2021年截至目前已完成交易45次,交易数量为27394.96,交易重量为865.22。 年份 交易数 交易量 重量 提关单数据 < 1/15 > 交易日期 2021/10/18 提单编号 —",
+            "url": "https://www.52wmb.com/supplier/83339364",
+            "author": "",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": ""
+          },
+          {
+            "title": "2026年圆珠笔墨水市场专精特新“小巨人”报告:规模达2628百万美元-格隆汇",
+            "contentType": "",
+            "excerpt": "根据QYResearch报告出版商调研统计,2025年全球圆珠笔墨水市场销售额达到了179亿元,预计2032年将达到248.7亿元,年复合增长率(CAGR)为4.9%(2026-2032)。 2024年,全球圆珠笔墨水产量约为2.5亿支, 根据QYResearch报告出版商调研统计,2025年全球圆珠笔墨水市场销售额达到了179亿元,预计2032年将达到248.7亿元,年复合增长率(CAGR)为4.9%(2026-2032)。 2024年,全球圆珠笔墨水产量约为2.5亿支,全球平均市场价格约为每支10美元(10毫升替换装)。每条生产线月产能为20万支。毛",
+            "url": "https://www.gelonghui.com/p/6387332",
+            "author": "QYResearch信息咨询",
+            "voteUpCount": 0,
+            "authorityLevel": "2",
+            "date": "2026-08-28"
+          }
+        ]
+      },
+      "zhihuReputationRes": {
+        "ok": false,
+        "mode": "skipped",
+        "items": []
+      }
+    }
+  },
+  "quotaLedger": {
+    "global_search": 5,
+    "zhihu_search": 5,
+    "hot_list": 0,
+    "zhida": 0,
+    "cacheHits": 0
+  },
+  "captureSummary": {
+    "totalElapsedMs": 22848,
+    "companies": [
+      {
+        "companyName": "Moleskine S.r.l.",
+        "globalMode": "live",
+        "globalItems": 8,
+        "zhihuItems": 4,
+        "elapsedMs": 3333
+      },
+      {
+        "companyName": "Leuchtturm Gruppe GmbH & Co. KG",
+        "globalMode": "live",
+        "globalItems": 8,
+        "zhihuItems": 0,
+        "elapsedMs": 2469
+      },
+      {
+        "companyName": "Pilot Corporation of Europe",
+        "globalMode": "live",
+        "globalItems": 8,
+        "zhihuItems": 0,
+        "elapsedMs": 2455
+      }
+    ],
+    "note": "表1实时命中与耗时来自本次抓拍的真实满载调用；eval 只读快照回归，零额外搜索消耗。"
+  }
+}
