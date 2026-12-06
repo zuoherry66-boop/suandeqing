@@ -902,12 +902,20 @@ async function recalculateProfit(fromUserAdjustment = false) {
     body: JSON.stringify({
       params,
       categoryKey: state.result.extracted?.categoryKey || 'general_creative',
+      extracted: state.result.extracted || null,
+      dueDiligence: state.result.dueDiligence || null,
     }),
   }).then((r) => r.json());
 
   if (res.ok) {
     state.result.profitResult = res.profitResult;
     state.result.hsCandidates = res.hsCandidates;
+    if (res.quoteAndDfm) {
+      state.result.quoteAndDfm = res.quoteAndDfm;
+      el('quoteCnPreview').textContent = res.quoteAndDfm.cnSummary || '';
+      el('quoteEnPreview').textContent = res.quoteAndDfm.enEmailDraft || '';
+      el('quoteStaleNotice').classList.add('hidden');
+    }
     renderProfitResult(res.profitResult, fromUserAdjustment);
   }
 }
@@ -1408,12 +1416,20 @@ el('inquiryInput').addEventListener('input', () => {
         body: JSON.stringify({
           params: { countryCode: code, quantity: Number(el('paramQty').value) || 1 },
           categoryKey: state.result.extracted?.categoryKey || 'general_creative',
+      extracted: state.result.extracted || null,
+      dueDiligence: state.result.dueDiligence || null,
         }),
       })
         .then((r) => r.json())
         .then((res) => {
           if (res.ok) {
             state.result.hsCandidates = res.hsCandidates;
+    if (res.quoteAndDfm) {
+      state.result.quoteAndDfm = res.quoteAndDfm;
+      el('quoteCnPreview').textContent = res.quoteAndDfm.cnSummary || '';
+      el('quoteEnPreview').textContent = res.quoteAndDfm.enEmailDraft || '';
+      el('quoteStaleNotice').classList.add('hidden');
+    }
             state.selectedHsCode = res.hsCandidates?.[0]?.hsCode || null;
             if (res.hsCandidates?.[0]) {
               el('paramDutyPct').value = (res.hsCandidates[0].dutyRate * 100).toFixed(1);

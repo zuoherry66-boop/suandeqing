@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { getRuntimeCapabilities, loadDotEnv } from './lib/env.mjs';
 import { createOAuthStub } from './lib/oauth.mjs';
 import { calculateProfit, getCountryProfile, getHsCandidates } from './lib/profit-engine.mjs';
-import { DEMO_CASES, runBuyerDueDiligence, runInquiryPipeline } from './lib/pipeline.mjs';
+import { DEMO_CASES, buildQuoteAndDfm, runBuyerDueDiligence, runInquiryPipeline } from './lib/pipeline.mjs';
 import { getSnapshotsMeta } from './lib/snapshots.mjs';
 import { enforceHonestyPolicy } from './lib/verifier.mjs';
 
@@ -168,7 +168,8 @@ export const server = http.createServer(async (request, response) => {
       const profitResult = calculateProfit(body.params || {});
       const profile = getCountryProfile(body.params?.countryCode);
       const hsCandidates = getHsCandidates(body.categoryKey, profile.code);
-      return sendJson(response, 200, { ok: true, profitResult, profile, hsCandidates });
+      const quoteAndDfm = body.extracted ? buildQuoteAndDfm(body.extracted, profitResult, body.dueDiligence || null) : null;
+      return sendJson(response, 200, { ok: true, profitResult, profile, hsCandidates, quoteAndDfm });
     }
 
     if (request.method !== 'GET') {
