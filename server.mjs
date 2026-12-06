@@ -5,8 +5,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getRuntimeCapabilities, loadDotEnv } from './lib/env.mjs';
 import { createOAuthStub } from './lib/oauth.mjs';
-import { calculateProfit, getCountryProfile, getHsCandidates } from './lib/profit-engine.mjs';
+import { DEFAULT_FX_RATES, calculateProfit, getCountryProfile, getHsCandidates } from './lib/profit-engine.mjs';
 import { DEMO_CASES, buildQuoteAndDfm, runBuyerDueDiligence, runInquiryPipeline } from './lib/pipeline.mjs';
+import { answerReadOnlyAssistant } from './lib/llm.mjs';
 import { getSnapshotsMeta } from './lib/snapshots.mjs';
 import { enforceHonestyPolicy } from './lib/verifier.mjs';
 
@@ -62,6 +63,86 @@ function writeSseEvent(response, eventName, data) {
   response.write(`data: ${JSON.stringify(data)}\n\n`);
 }
 
+const FX_CACHE_TTL_MS = 30 * 60 * 1000;
+let fxRatesCache = null;
+
+export async function fetchLiveFxRates({ fetchImpl = fetch, bypassCache = false } = {}) {
+  const now = Date.now();
+  if (!bypassCache && fxRatesCache && now - fxRatesCache.cachedAt < FX_CACHE_TTL_MS) {
+    return { ...fxRatesCache.payload, cached: true };
+  }
+
+  // Primary: Frankfurter (European Central Bank public rates, no key required)
+  try {
+    const res = await fetchImpl('https://api.frankfurter.app/latest?from=USD&to=CNY,EUR', {
+      signal: AbortSignal.timeout(4000),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const usdCny = Number(data?.rates?.CNY);
+      const usdEur = Number(data?.rates?.EUR);
+      if (Number.isFinite(usdCny) && usdCny > 0 && Number.isFinite(usdEur) && usdEur > 0) {
+        const eurCny = Number((usdCny / usdEur).toFixed(4));
+        const payload = {
+          ok: true,
+          rates: {
+            USD: Number(usdCny.toFixed(4)),
+            EUR: eurCny,
+          },
+          source: '欧洲央行公开汇率 (Frankfurter/ECB)',
+          date: data.date || new Date().toISOString().slice(0, 10),
+          cached: false,
+        };
+        fxRatesCache = { cachedAt: now, payload };
+        return payload;
+      }
+    }
+  } catch {
+    // fall through to secondary source
+  }
+
+  // Secondary: open.er-api.com (no key required)
+  try {
+    const res = await fetchImpl('https://open.er-api.com/v6/latest/USD', {
+      signal: AbortSignal.timeout(4000),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const usdCny = Number(data?.rates?.CNY);
+      const usdEur = Number(data?.rates?.EUR);
+      if (Number.isFinite(usdCny) && usdCny > 0 && Number.isFinite(usdEur) && usdEur > 0) {
+        const eurCny = Number((usdCny / usdEur).toFixed(4));
+        const rawDate = data?.time_last_update_utc ? new Date(data.time_last_update_utc) : new Date();
+        const dateStr = Number.isNaN(rawDate.getTime())
+          ? new Date().toISOString().slice(0, 10)
+          : rawDate.toISOString().slice(0, 10);
+        const payload = {
+          ok: true,
+          rates: {
+            USD: Number(usdCny.toFixed(4)),
+            EUR: eurCny,
+          },
+          source: '公开汇率源 (ExchangeRate-API)',
+          date: dateStr,
+          cached: false,
+        };
+        fxRatesCache = { cachedAt: now, payload };
+        return payload;
+      }
+    }
+  } catch {
+    // fall through to honest degradation
+  }
+
+  return {
+    ok: false,
+    fallbackRates: { ...DEFAULT_FX_RATES },
+    source: '内置参考假设汇率（非实时）',
+    date: null,
+    message: '实时汇率源暂不可达，当前使用参考假设汇率，请按银行牌价手动填写',
+  };
+}
+
 export const server = http.createServer(async (request, response) => {
   const url = new URL(request.url, `http://${runtimeHost}:${runtimePort}`);
 
@@ -81,6 +162,24 @@ export const server = http.createServer(async (request, response) => {
 
     if (request.method === 'GET' && url.pathname === '/api/oauth/status') {
       return sendJson(response, 200, { ok: true, ...oauth.status() });
+    }
+
+    if (request.method === 'GET' && url.pathname === '/api/fx-rates') {
+      const fxData = await fetchLiveFxRates({ bypassCache: url.searchParams.get('fresh') === '1' });
+      return sendJson(response, 200, fxData);
+    }
+
+    if (request.method === 'POST' && url.pathname === '/api/assistant') {
+      const body = await readJsonBody(request);
+      const question = String(body.question || '').trim();
+      if (!question) {
+        return sendJson(response, 400, { ok: false, error: '请输入要咨询的问题' });
+      }
+      const reply = await answerReadOnlyAssistant(question, body.context || {});
+      return sendJson(response, 200, {
+        ...reply,
+        disclaimer: '只读解释助手：仅基于当前页面测算与背调数据作答，不编造新汇率、税率或企业背调事实。',
+      });
     }
 
     if (request.method === 'POST' && url.pathname === '/api/analyze') {

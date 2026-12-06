@@ -33,6 +33,10 @@ const state = {
   modifiedParams: new Set(),
   snapshotsMeta: null,
   fxRates: loadSavedFxRates(),
+  fxMeta: { source: '内置参考假设', date: null },
+  followUpDrafts: { cn: null, en: null },
+  quoteUserEdited: false,
+  latestSystemQuote: null,
   lastAnim: {
     profit: 0,
     margin: 0,
@@ -46,6 +50,8 @@ const GITHUB_ISSUES_URL = 'https://github.com/zuoherry66-boop/suandeqing/issues/
 const DONUT_CIRCUMFERENCE = 2 * Math.PI * 46; // r = 46 -> ~289.03
 const animFrames = new WeakMap();
 let activeStreamController = null;
+let activeRecalcController = null;
+let recalcDebounceTimer = null;
 let recalcSeq = 0;
 
 const el = (id) => document.getElementById(id);
@@ -223,18 +229,11 @@ function setStage(stageName) {
   el('loadingStage').classList.toggle('hidden', stageName !== 'loading');
   el('resultsRoot').classList.toggle('hidden', stageName !== 'results');
 
-  const hasResult = Boolean(state.result);
-  const nav = el('sidebarNav');
-  nav.classList.toggle('is-locked', !hasResult);
-  nav.querySelectorAll('.nav-item').forEach((btn) => {
-    btn.disabled = !hasResult;
-  });
-
-  el('mobileBottomNav').classList.toggle('hidden', stageName !== 'results');
-  el('editInquiryTopBtn').classList.toggle('hidden', stageName !== 'results');
+  el('floatingDock')?.classList.toggle('hidden', stageName !== 'results');
+  el('editInquiryTopBtn')?.classList.toggle('hidden', stageName !== 'results');
 
   if (stageName === 'composer') {
-    el('topbarTitle').textContent = '新建外贸询盘分析';
+    el('topbarTitle').textContent = '新建买家需求分析';
     el('topbarElapsedBadge').classList.add('hidden');
     el('topbarSnapshotPill').classList.add('hidden');
     el('forceLiveTopBtn').classList.add('hidden');
@@ -246,7 +245,7 @@ function switchView(viewKey) {
   state.activeView = viewKey;
   if (state.stage !== 'results') setStage('results');
 
-  document.querySelectorAll('.nav-item, .mb-nav-item').forEach((btn) => {
+  document.querySelectorAll('.dock-item').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.view === viewKey);
   });
   document.querySelectorAll('.view-panel').forEach((panel) => {
@@ -298,11 +297,22 @@ function resetStaleAnalysisState() {
     activeStreamController.abort();
     activeStreamController = null;
   }
+  if (activeRecalcController) {
+    activeRecalcController.abort();
+    activeRecalcController = null;
+  }
+  if (recalcDebounceTimer) {
+    clearTimeout(recalcDebounceTimer);
+    recalcDebounceTimer = null;
+  }
   recalcSeq += 1;
   state.result = null;
   state.selectedHsCode = null;
   state.paramsModified = false;
   state.modifiedParams.clear();
+  state.followUpDrafts = { cn: null, en: null };
+  state.quoteUserEdited = false;
+  state.latestSystemQuote = null;
   state.lastAnim = { profit: 0, margin: 0, breakEven: 0 };
 
   const ddBadge = el('badgeNavDd');
@@ -322,14 +332,7 @@ function resetStaleAnalysisState() {
   el('forceLiveTopBtn')?.classList.add('hidden');
   el('editInquiryTopBtn')?.classList.add('hidden');
   el('forceLiveBtn')?.classList.add('hidden');
-
-  const nav = el('sidebarNav');
-  if (nav) {
-    nav.classList.add('is-locked');
-    nav.querySelectorAll('.nav-item').forEach((btn) => {
-      btn.disabled = true;
-    });
-  }
+  el('floatingDock')?.classList.add('hidden');
 }
 
 function selectDemo(demoId, { autoRun = false } = {}) {
@@ -410,16 +413,14 @@ async function loadHealthAndDemos() {
     state.snapshotsMeta = healthRes.snapshots || null;
     const llmOk = Boolean(healthRes.llmConfigured);
     const zhihuOk = Boolean(healthRes.zhihuConfigured);
-    const modelShort = (healthRes.llmPrimaryName || '模型').replace(/\s*\(.*?\)\s*/g, '').trim() || '模型';
 
     const statusEl = el('sidebarHealthStatus');
     if (llmOk && zhihuOk) {
-      statusEl.innerHTML = `<span class="status-dot dot-live"></span><span class="tray-status-text">${escapeHtml(modelShort)}在线 · 知乎就绪</span>`;
+      statusEl.innerHTML = '<span class="status-dot dot-live"></span><span class="tray-status-text">引擎在线 · 检索就绪</span>';
     } else if (llmOk || zhihuOk) {
-      const text = llmOk ? `${modelShort}在线 · 检索降级` : '规则解析 · 检索就绪';
-      statusEl.innerHTML = `<span class="status-dot dot-warn"></span><span class="tray-status-text">${escapeHtml(text)}</span>`;
+      statusEl.innerHTML = '<span class="status-dot dot-warn"></span><span class="tray-status-text">基础计算就绪 · 检索额度受限</span>';
     } else {
-      statusEl.innerHTML = '<span class="status-dot dot-warn"></span><span class="tray-status-text">降级运行（公式照常）</span>';
+      statusEl.innerHTML = '<span class="status-dot dot-warn"></span><span class="tray-status-text">基础计算就绪 · 离线规则模式</span>';
     }
 
     const snapInfo = el('sidebarSnapshotInfo');
@@ -512,7 +513,7 @@ function updateDonutChart(profitResult) {
   pctEl.textContent = `${profitResult.summary.marginPct}%`;
 }
 
-function renderProfitHero(profitResult, animateFlash = false) {
+function renderProfitHero(profitResult, animateFlash = false, { isSliderDrag = false } = {}) {
   const card = el('profitVerdictCard');
   const badge = el('profitVerdictBadge');
   const mainRow = el('heroProfitMain');
@@ -550,11 +551,12 @@ function renderProfitHero(profitResult, animateFlash = false) {
   mainRow.classList.remove('hidden');
   submetricsEl.classList.remove('hidden');
 
+  const animDuration = isSliderDrag ? 110 : 240;
   profitEl.classList.toggle('is-loss', isLoss);
-  animateNumber(profitEl, state.lastAnim.profit, Number(summary.profitRmb), formatRmb, 280);
+  animateNumber(profitEl, state.lastAnim.profit, Number(summary.profitRmb), formatRmb, animDuration);
   state.lastAnim.profit = Number(summary.profitRmb);
 
-  if (animateFlash) {
+  if (animateFlash && !isSliderDrag) {
     profitEl.classList.remove('flash-glow');
     void profitEl.offsetWidth;
     profitEl.classList.add('flash-glow');
@@ -566,7 +568,7 @@ function renderProfitHero(profitResult, animateFlash = false) {
     state.lastAnim.margin,
     Number(summary.marginPct),
     (v) => `净利率 ${v.toFixed(1)}%`,
-    280,
+    animDuration,
   );
   state.lastAnim.margin = Number(summary.marginPct);
 
@@ -576,7 +578,7 @@ function renderProfitHero(profitResult, animateFlash = false) {
     state.lastAnim.breakEven,
     Number(summary.breakEvenUnitPriceRmb),
     (v) => `¥${v.toFixed(2)}/件`,
-    280,
+    animDuration,
   );
   state.lastAnim.breakEven = Number(summary.breakEvenUnitPriceRmb);
 
@@ -591,16 +593,27 @@ function renderProfitHero(profitResult, animateFlash = false) {
   const span = Math.max(1, maxP - minP);
   const pct = Math.max(6, Math.min(94, ((baseP - minP) / span) * 100));
 
-  rangeVizEl.innerHTML = `
-    <div class="range-ends tabular-nums">
-      <span>保守 ${formatRmb(minP)}</span>
-      <span>基准 ${formatRmb(baseP)}</span>
-      <span>乐观 ${formatRmb(maxP)}</span>
-    </div>
-    <div class="range-bar-rail" role="img" aria-label="保守至乐观利润区间 ${formatRmb(minP)} 到 ${formatRmb(maxP)}">
-      <div class="range-bar-knob" style="left:${pct.toFixed(1)}%"></div>
-    </div>
-  `;
+  const existingKnob = rangeVizEl.querySelector('.range-bar-knob');
+  if (existingKnob) {
+    const ends = rangeVizEl.querySelectorAll('.range-ends span');
+    if (ends.length === 3) {
+      ends[0].textContent = `保守 ${formatRmb(minP)}`;
+      ends[1].textContent = `基准 ${formatRmb(baseP)}`;
+      ends[2].textContent = `乐观 ${formatRmb(maxP)}`;
+    }
+    existingKnob.style.left = `${pct.toFixed(1)}%`;
+  } else {
+    rangeVizEl.innerHTML = `
+      <div class="range-ends tabular-nums">
+        <span>保守 ${formatRmb(minP)}</span>
+        <span>基准 ${formatRmb(baseP)}</span>
+        <span>乐观 ${formatRmb(maxP)}</span>
+      </div>
+      <div class="range-bar-rail" role="img" aria-label="保守至乐观利润区间 ${formatRmb(minP)} 到 ${formatRmb(maxP)}">
+        <div class="range-bar-knob" style="left:${pct.toFixed(1)}%"></div>
+      </div>
+    `;
+  }
 }
 
 /* ================= Due Diligence Rendering ================= */
@@ -650,9 +663,9 @@ function renderDueDiligence(dd) {
             ? ICONS.alert
             : ICONS.dash;
       return `
-        <button type="button" class="dd-dim-card ${stCls}" data-dd-key="${escapeHtml(item.key)}" title="${escapeHtml(item.statusLabel || '')}">
+        <button type="button" class="dd-dim-card ${stCls}" data-dd-key="${escapeHtml(item.key)}" data-dd-dim="${escapeHtml(item.key)}" title="${escapeHtml(item.statusLabel || '')}">
           <span class="dd-dim-status">${stIcon}</span>
-          <span class="dd-dim-icon">${meta.icon}</span>
+          <span class="dd-dim-icon-box">${meta.icon}</span>
           <span class="dd-dim-label">${escapeHtml(meta.short)}</span>
         </button>
       `;
@@ -742,9 +755,9 @@ function renderDueDiligence(dd) {
       }
 
       return `
-        <div class="dd-ev-card" data-dd-card="${escapeHtml(item.key)}">
+        <div class="dd-ev-card ${item.status === 'abnormal_found' ? 'is-abnormal' : ''}" data-dd-card="${escapeHtml(item.key)}" data-dd-dim="${escapeHtml(item.key)}">
           <div class="dd-ev-head">
-            <span class="dd-ev-title">${meta.icon}<span>${escapeHtml(item.label)}</span></span>
+            <span class="dd-ev-title"><span class="dd-ev-icon-box">${meta.icon}</span><span>${escapeHtml(item.label)}</span></span>
             <span class="status-pill ${pillCls}">${escapeHtml(badgeText)}</span>
           </div>
           <div class="dd-ev-body">${escapeHtml(bodyText)}</div>
@@ -859,13 +872,12 @@ function renderHsCandidates(candidates, selectedCode) {
     .map((c) => {
       const isSelected = c.hsCode === selectedCode;
       return `
-        <div class="hs-card ${isSelected ? 'selected' : ''}" role="button" tabindex="0" data-hs="${escapeHtml(c.hsCode)}" data-duty="${(c.dutyRate * 100).toFixed(1)}">
+        <div class="hs-card ${isSelected ? 'selected' : ''}" role="button" tabindex="0" data-hs="${escapeHtml(c.hsCode)}" data-duty="${(c.dutyRate * 100).toFixed(1)}" title="${escapeHtml(c.note || c.title)}">
           <div class="hs-card-head tabular-nums">
             <span>HS ${escapeHtml(c.hsCode)} · ${(c.dutyRate * 100).toFixed(1)}%</span>
             ${isSelected ? `<span class="hs-check">${ICONS.check}</span>` : ''}
           </div>
           <div class="hs-card-title">${escapeHtml(c.title)}</div>
-          <div class="hs-card-note">${escapeHtml(c.note)}</div>
         </div>
       `;
     })
@@ -889,8 +901,8 @@ function renderHsCandidates(candidates, selectedCode) {
   });
 }
 
-function renderProfitResult(profitResult, animateFlash = false) {
-  renderProfitHero(profitResult, animateFlash);
+function renderProfitResult(profitResult, animateFlash = false, { isSliderDrag = false } = {}) {
+  renderProfitHero(profitResult, animateFlash, { isSliderDrag });
 
   const insufficientBox = el('profitInsufficientBox');
   const kpiGrid = el('kpiGrid');
@@ -901,8 +913,10 @@ function renderProfitResult(profitResult, animateFlash = false) {
     insufficientBox.classList.add('hidden');
     insufficientBox.textContent = '';
     kpiGrid.innerHTML = '';
+    kpiGrid.dataset.rendered = '';
     vatNote.classList.add('hidden');
     tableWrap.innerHTML = '';
+    tableWrap.dataset.rendered = '';
     return;
   }
 
@@ -910,69 +924,101 @@ function renderProfitResult(profitResult, animateFlash = false) {
   vatNote.classList.remove('hidden');
   const { breakdown, summary, scenarios } = profitResult;
 
-  kpiGrid.innerHTML = `
-    <div class="mini-kpi">
-      <div class="mini-kpi-label">CIF 完税基数</div>
-      <div class="mini-kpi-val tabular-nums">${formatRmb(summary.cifRmb)}</div>
-      <div class="mini-kpi-sub tabular-nums">货值 ${formatRmb(breakdown.goodsValueRmb)} + 运保</div>
-    </div>
-    <div class="mini-kpi">
-      <div class="mini-kpi-label">进口关税</div>
-      <div class="mini-kpi-val tabular-nums">${formatRmb(summary.dutyRmb)}</div>
-      <div class="mini-kpi-sub tabular-nums">CIF × ${(profitResult.inputs.dutyRate * 100).toFixed(1)}%</div>
-    </div>
-    <div class="mini-kpi">
-      <div class="mini-kpi-label">基准总成本</div>
-      <div class="mini-kpi-val tabular-nums">${formatRmb(summary.totalCostRmb)}</div>
-      <div class="mini-kpi-sub">含合规认证与隐性损耗</div>
-    </div>
-    <div class="mini-kpi">
-      <div class="mini-kpi-label">${escapeHtml(breakdown.vatLabel)}</div>
-      <div class="mini-kpi-val tabular-nums">${formatRmb(summary.importVatCashflowRmb)}</div>
-      <div class="mini-kpi-sub">${breakdown.vatIncludedInCost ? '已并入成本' : '单列现金流 · 不计入成本'}</div>
-    </div>
-  `;
+  if (kpiGrid.dataset.rendered === '1') {
+    el('kpiCifVal').textContent = formatRmb(summary.cifRmb);
+    el('kpiCifSub').textContent = `货值 ${formatRmb(breakdown.goodsValueRmb)} + 运保`;
+    el('kpiDutyVal').textContent = formatRmb(summary.dutyRmb);
+    el('kpiDutySub').textContent = `CIF × ${(profitResult.inputs.dutyRate * 100).toFixed(1)}%`;
+    el('kpiTotalVal').textContent = formatRmb(summary.totalCostRmb);
+    el('kpiVatLabel').textContent = breakdown.vatLabel;
+    el('kpiVatVal').textContent = formatRmb(summary.importVatCashflowRmb);
+    el('kpiVatSub').textContent = breakdown.vatIncludedInCost ? '已并入成本' : '单列现金流 · 不计入成本';
+  } else {
+    kpiGrid.innerHTML = `
+      <div class="mini-kpi">
+        <div class="mini-kpi-label">CIF 完税基数</div>
+        <div class="mini-kpi-val tabular-nums" id="kpiCifVal">${formatRmb(summary.cifRmb)}</div>
+        <div class="mini-kpi-sub tabular-nums" id="kpiCifSub">货值 ${formatRmb(breakdown.goodsValueRmb)} + 运保</div>
+      </div>
+      <div class="mini-kpi">
+        <div class="mini-kpi-label">进口关税</div>
+        <div class="mini-kpi-val tabular-nums" id="kpiDutyVal">${formatRmb(summary.dutyRmb)}</div>
+        <div class="mini-kpi-sub tabular-nums" id="kpiDutySub">CIF × ${(profitResult.inputs.dutyRate * 100).toFixed(1)}%</div>
+      </div>
+      <div class="mini-kpi">
+        <div class="mini-kpi-label">基准总成本</div>
+        <div class="mini-kpi-val tabular-nums" id="kpiTotalVal">${formatRmb(summary.totalCostRmb)}</div>
+        <div class="mini-kpi-sub">含合规认证与隐性损耗</div>
+      </div>
+      <div class="mini-kpi">
+        <div class="mini-kpi-label" id="kpiVatLabel">${escapeHtml(breakdown.vatLabel)}</div>
+        <div class="mini-kpi-val tabular-nums" id="kpiVatVal">${formatRmb(summary.importVatCashflowRmb)}</div>
+        <div class="mini-kpi-sub" id="kpiVatSub">${breakdown.vatIncludedInCost ? '已并入成本' : '单列现金流 · 不计入成本'}</div>
+      </div>
+    `;
+    kpiGrid.dataset.rendered = '1';
+  }
 
   vatNote.textContent = `税制口径说明（${profitResult.countryName}）：${breakdown.vatNote}`;
 
   const rows = [scenarios.conservative, scenarios.base, scenarios.optimistic];
-  tableWrap.innerHTML = `
-    <table class="finance-table tabular-nums">
-      <thead>
-        <tr>
-          <th>档位</th>
-          <th>退货损耗</th>
-          <th>汇损</th>
-          <th>查验杂费</th>
-          <th>显性成本</th>
-          <th>隐性成本</th>
-          <th>总成本</th>
-          <th>净利润</th>
-          <th>净利率</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${rows
-          .map((r, i) => {
-            const pCls = r.profitRmb < 0 ? 'val-loss' : 'val-profit';
-            return `
-              <tr class="${i === 1 ? 'row-base' : ''}">
-                <td><strong>${escapeHtml(r.label)}</strong></td>
-                <td>${(r.returnRate * 100).toFixed(1)}%<span class="cell-sub">${formatRmb(r.returnLossRmb)}</span></td>
-                <td>${(r.fxLossRate * 100).toFixed(1)}%<span class="cell-sub">${formatRmb(r.fxLossRmb)}</span></td>
-                <td>${formatRmb(r.customsMiscRmb)}</td>
-                <td>${formatRmb(r.explicitCostRmb)}</td>
-                <td>${formatRmb(r.hiddenCostRmb)}</td>
-                <td>${formatRmb(r.totalCostRmb)}</td>
-                <td class="${pCls}">${formatRmb(r.profitRmb)}</td>
-                <td class="${pCls}">${r.marginPct}%</td>
-              </tr>
-            `;
-          })
-          .join('')}
-      </tbody>
-    </table>
-  `;
+  if (tableWrap.dataset.rendered === '1') {
+    rows.forEach((r, i) => {
+      const tr = tableWrap.querySelector(`tr[data-sc-idx="${i}"]`);
+      if (!tr) return;
+      const tds = tr.querySelectorAll('td');
+      const pCls = r.profitRmb < 0 ? 'val-loss' : 'val-profit';
+      tds[1].innerHTML = `${(r.returnRate * 100).toFixed(1)}%<span class="cell-sub">${formatRmb(r.returnLossRmb)}</span>`;
+      tds[2].innerHTML = `${(r.fxLossRate * 100).toFixed(1)}%<span class="cell-sub">${formatRmb(r.fxLossRmb)}</span>`;
+      tds[3].textContent = formatRmb(r.customsMiscRmb);
+      tds[4].textContent = formatRmb(r.explicitCostRmb);
+      tds[5].textContent = formatRmb(r.hiddenCostRmb);
+      tds[6].textContent = formatRmb(r.totalCostRmb);
+      tds[7].className = pCls;
+      tds[7].textContent = formatRmb(r.profitRmb);
+      tds[8].className = pCls;
+      tds[8].textContent = `${r.marginPct}%`;
+    });
+  } else {
+    tableWrap.innerHTML = `
+      <table class="finance-table tabular-nums">
+        <thead>
+          <tr>
+            <th>档位</th>
+            <th>退货损耗</th>
+            <th>汇损</th>
+            <th>查验杂费</th>
+            <th>显性成本</th>
+            <th>隐性成本</th>
+            <th>总成本</th>
+            <th>净利润</th>
+            <th>净利率</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows
+            .map((r, i) => {
+              const pCls = r.profitRmb < 0 ? 'val-loss' : 'val-profit';
+              return `
+                <tr class="${i === 1 ? 'row-base' : ''}" data-sc-idx="${i}">
+                  <td><strong>${escapeHtml(r.label)}</strong></td>
+                  <td>${(r.returnRate * 100).toFixed(1)}%<span class="cell-sub">${formatRmb(r.returnLossRmb)}</span></td>
+                  <td>${(r.fxLossRate * 100).toFixed(1)}%<span class="cell-sub">${formatRmb(r.fxLossRmb)}</span></td>
+                  <td>${formatRmb(r.customsMiscRmb)}</td>
+                  <td>${formatRmb(r.explicitCostRmb)}</td>
+                  <td>${formatRmb(r.hiddenCostRmb)}</td>
+                  <td>${formatRmb(r.totalCostRmb)}</td>
+                  <td class="${pCls}">${formatRmb(r.profitRmb)}</td>
+                  <td class="${pCls}">${r.marginPct}%</td>
+                </tr>
+              `;
+            })
+            .join('')}
+        </tbody>
+      </table>
+    `;
+    tableWrap.dataset.rendered = '1';
+  }
 }
 
 function updateModifiedCounter() {
@@ -1038,12 +1084,28 @@ function populateParameterInputs(params) {
   updateModifiedCounter();
 }
 
-async function recalculateProfit(fromUserAdjustment = false, { useForeignTargetPrice = false } = {}) {
+function scheduleRecalculate(fromUserAdjustment = true, delayMs = 120) {
+  if (recalcDebounceTimer) clearTimeout(recalcDebounceTimer);
+  recalcDebounceTimer = setTimeout(() => {
+    recalcDebounceTimer = null;
+    recalculateProfit(fromUserAdjustment, { isSliderDrag: true });
+  }, delayMs);
+}
+
+async function recalculateProfit(
+  fromUserAdjustment = false,
+  { useForeignTargetPrice = false, isSliderDrag = false } = {},
+) {
   if (!state.result) return;
   const seq = ++recalcSeq;
+  if (activeRecalcController) {
+    activeRecalcController.abort();
+  }
+  const controller = new AbortController();
+  activeRecalcController = controller;
+
   if (fromUserAdjustment) {
     state.paramsModified = true;
-    el('quoteStaleNotice').classList.remove('hidden');
   }
 
   const qtyRaw = el('paramQty').value.trim();
@@ -1064,36 +1126,51 @@ async function recalculateProfit(fromUserAdjustment = false, { useForeignTargetP
     fxRates: state.fxRates,
   };
 
-  const res = await fetch('/api/recalculate', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      params,
-      fxRates: state.fxRates,
-      foreignTargetPrice,
-      useForeignTargetPrice,
-      categoryKey: state.result.extracted?.categoryKey || 'general_creative',
-      extracted: state.result.extracted || null,
-      dueDiligence: state.result.dueDiligence || null,
-    }),
-  }).then((r) => r.json());
+  try {
+    const res = await fetch('/api/recalculate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        params,
+        fxRates: state.fxRates,
+        foreignTargetPrice,
+        useForeignTargetPrice,
+        categoryKey: state.result.extracted?.categoryKey || 'general_creative',
+        extracted: state.result.extracted || null,
+        dueDiligence: state.result.dueDiligence || null,
+      }),
+    }).then((r) => r.json());
 
-  if (seq !== recalcSeq || !state.result) return;
+    if (seq !== recalcSeq || !state.result || controller.signal.aborted) return;
 
-  if (res.ok) {
-    state.result.profitResult = res.profitResult;
-    state.result.hsCandidates = res.hsCandidates;
-    if (useForeignTargetPrice && res.profitResult?.inputs?.targetUnitPriceRmb) {
-      el('paramTargetPrice').value = res.profitResult.inputs.targetUnitPriceRmb;
+    if (res.ok) {
+      state.result.profitResult = res.profitResult;
+      state.result.hsCandidates = res.hsCandidates;
+      if (useForeignTargetPrice && res.profitResult?.inputs?.targetUnitPriceRmb) {
+        el('paramTargetPrice').value = res.profitResult.inputs.targetUnitPriceRmb;
+      }
+      if (res.quoteAndDfm) {
+        state.latestSystemQuote = res.quoteAndDfm;
+        if (state.quoteUserEdited) {
+          el('quoteStaleNotice').classList.remove('hidden');
+        } else {
+          state.result.quoteAndDfm = res.quoteAndDfm;
+          el('quoteCnPreview').value = res.quoteAndDfm.cnSummary || '';
+          el('quoteEnPreview').value = res.quoteAndDfm.enEmailDraft || '';
+          el('quoteStaleNotice').classList.add('hidden');
+        }
+      }
+      renderFxInlineBanner();
+      renderProfitResult(res.profitResult, fromUserAdjustment, { isSliderDrag });
+      renderHiddenCostProvenance(state.result.hiddenCostProvenance, res.profitResult);
     }
-    if (res.quoteAndDfm) {
-      state.result.quoteAndDfm = res.quoteAndDfm;
-      el('quoteCnPreview').textContent = res.quoteAndDfm.cnSummary || '';
-      el('quoteEnPreview').textContent = res.quoteAndDfm.enEmailDraft || '';
-      el('quoteStaleNotice').classList.add('hidden');
+  } catch (err) {
+    if (err?.name === 'AbortError') return;
+  } finally {
+    if (activeRecalcController === controller) {
+      activeRecalcController = null;
     }
-    renderFxInlineBanner();
-    renderProfitResult(res.profitResult, fromUserAdjustment);
   }
 }
 
@@ -1159,33 +1236,42 @@ function renderContextNotice(data) {
 /* ================= Render Complete Result ================= */
 function renderFollowUpBox() {
   if (!state.result?.followUp) return;
-  el('followUpPreview').textContent =
-    state.activeFollowUpTab === 'followup-en'
-      ? state.result.followUp.enText
-      : state.result.followUp.cnText;
+  const isEn = state.activeFollowUpTab === 'followup-en';
+  const custom = isEn ? state.followUpDrafts.en : state.followUpDrafts.cn;
+  el('followUpPreview').value =
+    custom !== null ? custom : isEn ? state.result.followUp.enText || '' : state.result.followUp.cnText || '';
 }
 
-function renderHiddenCostProvenance(items) {
+function renderHiddenCostProvenance(items, profitResult = null) {
   const wrap = el('hiddenCostProvenanceWrap');
   if (!items || items.length === 0) {
     wrap.innerHTML = `<div class="empty-state-box">${ICONS.emptyDoc}<span>暂无隐性成本溯源记录。</span></div>`;
     return;
   }
+  const base = profitResult?.status === 'calculated' ? profitResult.scenarios?.base : null;
+  const amountByKey = {
+    return_loss: base ? formatRmb(base.returnLossRmb) : '3%–6%',
+    fx_loss: base ? formatRmb(base.fxLossRmb) : '1.5%–2%',
+    customs_misc: base ? formatRmb(base.customsMiscRmb) : '¥2,500 起',
+  };
   wrap.innerHTML = `
-    <div class="prov-list">
+    <div class="prov-compact-list">
       ${items
         .map(
           (item) => `
-        <div class="prov-item">
-          <div><strong>${escapeHtml(item.label)}</strong></div>
-          <div class="subtle-meta" style="margin-top:2px;">${escapeHtml(item.basis)}</div>
-          ${
-            item.source_url
-              ? `<div style="margin-top:4px;"><a href="${escapeHtml(item.source_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
-                  item.source_title,
-                )}</a>（${escapeHtml(item.source_year || item.source_date)}）</div>`
-              : ''
-          }
+        <div class="prov-compact-row">
+          <div class="prov-compact-left">
+            <strong>${escapeHtml(item.label)}</strong>
+            <div class="prov-compact-basis" title="${escapeHtml(item.basis)}">${escapeHtml(item.basis)}</div>
+          </div>
+          <div class="prov-compact-right tabular-nums">
+            <span>${escapeHtml(amountByKey[item.key] || '区间参考')}</span>
+            ${
+              item.source_url
+                ? `<a href="${escapeHtml(item.source_url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(item.source_title)}">来源↗</a>`
+                : ''
+            }
+          </div>
         </div>
       `,
         )
@@ -1198,12 +1284,18 @@ function renderResult(data) {
   state.result = data;
   state.selectedHsCode = data.selectedHsCode;
   state.paramsModified = false;
+  state.followUpDrafts = { cn: null, en: null };
+  state.quoteUserEdited = false;
+  state.latestSystemQuote = data.quoteAndDfm || null;
   state.lastAnim = { profit: 0, margin: 0, breakEven: 0 };
 
-  if (data.demoMeta?.id) { state.selectedDemoId = data.demoMeta.id; renderDemos(); }
+  // Reset in-place render flags on fresh result
+  if (el('kpiGrid')) el('kpiGrid').dataset.rendered = '';
+  if (el('scenariosTableWrap')) el('scenariosTableWrap').dataset.rendered = '';
+
   // Update topbar context
   const meta = data.demoMeta?.id ? DEMO_META[data.demoMeta.id] : null;
-  el('topbarTitle').textContent = meta ? meta.shortTitle : data.extracted?.productName || '自定义询盘分析';
+  el('topbarTitle').textContent = meta ? meta.shortTitle : data.extracted?.productName || '买家需求分析';
   const elapsedSec = (Math.max(100, Number(data.elapsedMs || 0)) / 1000).toFixed(1);
   const elapsedBadge = el('topbarElapsedBadge');
   elapsedBadge.textContent = `✓ ${elapsedSec}s`;
@@ -1285,9 +1377,18 @@ function renderResult(data) {
   populateParameterInputs(data.defaultParams);
   renderFxInlineBanner();
   renderProfitResult(data.profitResult, false);
-  renderHiddenCostProvenance(data.hiddenCostProvenance);
+  renderHiddenCostProvenance(data.hiddenCostProvenance, data.profitResult);
 
-  // Zhihu evidence feed
+  // Dynamic Zhihu scene heading & compact evidence feed
+  const countryShort = (data.profitResult?.countryName || data.marketBackground?.countryName || '目的国')
+    .replace(/（.*?）/g, '')
+    .trim();
+  const productShort = data.extracted?.productName || '当前品类';
+  const zhihuHeadingEl = el('zhihuDynamicTitle');
+  if (zhihuHeadingEl) {
+    zhihuHeadingEl.textContent = `针对「${countryShort} · ${productShort}」的社区避坑提示`;
+  }
+
   const zhihuPill = el('zhihuModePill');
   zhihuPill.className = `status-pill ${zMode === 'live' || zMode === 'snapshot' ? 'sp-ok' : 'sp-warn'}`;
   zhihuPill.textContent =
@@ -1337,10 +1438,16 @@ function renderResult(data) {
     zhidaBox.innerHTML = '';
   }
 
-  // View 4: Quote & DFM
+  // View 4: Quote & DFM (editable textareas + dynamic DFM badge)
   el('quoteReadOnlyNotice').textContent = data.quoteAndDfm?.readOnlyNotice || '';
-  el('quoteCnPreview').textContent = data.quoteAndDfm?.cnSummary || '';
-  el('quoteEnPreview').textContent = data.quoteAndDfm?.enEmailDraft || '';
+  el('quoteCnPreview').value = data.quoteAndDfm?.cnSummary || '';
+  el('quoteEnPreview').value = data.quoteAndDfm?.enEmailDraft || '';
+  const dfmPill = el('dfmSourcePill');
+  if (dfmPill) {
+    const isDynamic = data.quoteAndDfm?.dfmSource === 'dynamic';
+    dfmPill.className = `status-pill ${isDynamic ? 'sp-ok' : 'sp-muted'}`;
+    dfmPill.textContent = isDynamic ? '按当前商品动态生成' : '品类默认参考';
+  }
   el('dfmTipsList').innerHTML = (data.quoteAndDfm?.dfmTips || [])
     .map(
       (tip, i) => `
@@ -1543,7 +1650,7 @@ el('noticeToggleBtn').addEventListener('click', () => {
   el('noticeToggleBtn').setAttribute('aria-expanded', expanded ? 'true' : 'false');
 });
 
-document.querySelectorAll('.nav-item, .mb-nav-item').forEach((btn) => {
+document.querySelectorAll('.dock-item').forEach((btn) => {
   btn.addEventListener('click', () => switchView(btn.dataset.view));
 });
 
@@ -1564,17 +1671,61 @@ window.addEventListener('resize', () => {
   if (state.activeView === 'extract') updateSegmentIndicator();
 });
 
-el('copyFollowUpCn').addEventListener('click', (e) =>
-  copyText(state.result?.followUp?.cnText, e.currentTarget, '已复制中文追问清单'),
-);
-el('copyFollowUpEn').addEventListener('click', (e) =>
-  copyText(state.result?.followUp?.enText, e.currentTarget, '已复制英文追问邮件'),
-);
+el('followUpPreview')?.addEventListener('input', () => {
+  if (state.activeFollowUpTab === 'followup-en') {
+    state.followUpDrafts.en = el('followUpPreview').value;
+  } else {
+    state.followUpDrafts.cn = el('followUpPreview').value;
+  }
+});
+
+el('resetFollowUpBtn')?.addEventListener('click', () => {
+  state.followUpDrafts = { cn: null, en: null };
+  renderFollowUpBox();
+  showToast('已恢复系统生成的追问内容');
+});
+
+el('copyFollowUpCn').addEventListener('click', (e) => {
+  const txt = state.followUpDrafts.cn !== null ? state.followUpDrafts.cn : state.result?.followUp?.cnText;
+  copyText(txt, e.currentTarget, '已复制中文追问清单');
+});
+el('copyFollowUpEn').addEventListener('click', (e) => {
+  const txt = state.followUpDrafts.en !== null ? state.followUpDrafts.en : state.result?.followUp?.enText;
+  copyText(txt, e.currentTarget, '已复制英文追问邮件');
+});
+
+['quoteCnPreview', 'quoteEnPreview'].forEach((id) => {
+  el(id)?.addEventListener('input', () => {
+    state.quoteUserEdited = true;
+  });
+});
+
+el('resetQuoteBtn')?.addEventListener('click', () => {
+  const src = state.latestSystemQuote || state.result?.quoteAndDfm;
+  if (!src) return;
+  state.quoteUserEdited = false;
+  el('quoteCnPreview').value = src.cnSummary || '';
+  el('quoteEnPreview').value = src.enEmailDraft || '';
+  el('quoteStaleNotice').classList.add('hidden');
+  showToast('已恢复系统生成的报价草稿');
+});
+
+el('applyLatestQuoteBtn')?.addEventListener('click', () => {
+  const src = state.latestSystemQuote || state.result?.quoteAndDfm;
+  if (!src) return;
+  state.quoteUserEdited = false;
+  state.result.quoteAndDfm = src;
+  el('quoteCnPreview').value = src.cnSummary || '';
+  el('quoteEnPreview').value = src.enEmailDraft || '';
+  el('quoteStaleNotice').classList.add('hidden');
+  showToast('已用最新测算更新报价草稿');
+});
+
 el('copyQuoteCn').addEventListener('click', (e) =>
-  copyText(state.result?.quoteAndDfm?.cnSummary, e.currentTarget, '已复制中文报价说明'),
+  copyText(el('quoteCnPreview').value, e.currentTarget, '已复制中文报价说明'),
 );
 el('copyQuoteEn').addEventListener('click', (e) =>
-  copyText(state.result?.quoteAndDfm?.enEmailDraft, e.currentTarget, '已复制英文报价草稿'),
+  copyText(el('quoteEnPreview').value, e.currentTarget, '已复制英文报价草稿'),
 );
 
 el('inquiryInput').addEventListener('input', () => {
@@ -1624,12 +1775,17 @@ el('inquiryInput').addEventListener('input', () => {
         .then((res) => {
           if (res.ok) {
             state.result.hsCandidates = res.hsCandidates;
-    if (res.quoteAndDfm) {
-      state.result.quoteAndDfm = res.quoteAndDfm;
-      el('quoteCnPreview').textContent = res.quoteAndDfm.cnSummary || '';
-      el('quoteEnPreview').textContent = res.quoteAndDfm.enEmailDraft || '';
-      el('quoteStaleNotice').classList.add('hidden');
-    }
+            if (res.quoteAndDfm) {
+              state.latestSystemQuote = res.quoteAndDfm;
+              if (state.quoteUserEdited) {
+                el('quoteStaleNotice').classList.remove('hidden');
+              } else {
+                state.result.quoteAndDfm = res.quoteAndDfm;
+                el('quoteCnPreview').value = res.quoteAndDfm.cnSummary || '';
+                el('quoteEnPreview').value = res.quoteAndDfm.enEmailDraft || '';
+                el('quoteStaleNotice').classList.add('hidden');
+              }
+            }
             state.selectedHsCode = res.hsCandidates?.[0]?.hsCode || null;
             if (res.hsCandidates?.[0]) {
               el('paramDutyPct').value = (res.hsCandidates[0].dutyRate * 100).toFixed(1);
@@ -1648,7 +1804,7 @@ el('paramReturnSlider').addEventListener('input', () => {
   el('returnRateVal').textContent = `${Number(el('paramReturnSlider').value).toFixed(1)}%`;
   updateSliderFill();
   markParamModified('paramReturnSlider');
-  recalculateProfit(true);
+  scheduleRecalculate(true, 120);
 });
 
 // Accessible native <dialog> bindings (Esc, backdrop click, close button)
@@ -1713,6 +1869,134 @@ el('saveFxRatesBtn')?.addEventListener('click', async () => {
     const hasForeign = Boolean(state.result.extracted?.foreignTargetPrice);
     await recalculateProfit(true, { useForeignTargetPrice: hasForeign });
   }
+});
+
+el('fetchLiveFxBtn')?.addEventListener('click', async () => {
+  const btn = el('fetchLiveFxBtn');
+  const metaEl = el('fxLiveMeta');
+  const srcEl = el('fxSourceLabel');
+  btn.disabled = true;
+  const orig = btn.textContent;
+  btn.textContent = '获取中…';
+  try {
+    const data = await fetch('/api/fx-rates?fresh=1').then((r) => r.json());
+    if (data.ok && data.rates) {
+      el('fxUsdInput').value = Number(data.rates.USD).toFixed(4);
+      el('fxEurInput').value = Number(data.rates.EUR).toFixed(4);
+      state.fxRates = {
+        USD: Number(data.rates.USD),
+        EUR: Number(data.rates.EUR),
+      };
+      state.fxMeta = { source: data.source, date: data.date };
+      try {
+        localStorage.setItem(STORAGE_KEYS.fxRates, JSON.stringify(state.fxRates));
+      } catch {
+        // ignore
+      }
+      if (srcEl) srcEl.textContent = `来源：${data.source} · 日期 ${data.date}`;
+      if (metaEl) {
+        metaEl.textContent = `已更新公开参考汇率（1 USD = ¥${state.fxRates.USD.toFixed(4)}，1 EUR = ¥${state.fxRates.EUR.toFixed(4)}；来源：${data.source}，日期：${data.date}）。`;
+      }
+      showToast(`已拉取实时汇率（${data.date}）`);
+      if (state.result) {
+        const hasForeign = Boolean(state.result.extracted?.foreignTargetPrice);
+        await recalculateProfit(true, { useForeignTargetPrice: hasForeign });
+      }
+    } else {
+      if (srcEl) srcEl.textContent = '当前来源：内置参考假设（实时源暂不可达）';
+      if (metaEl) {
+        metaEl.textContent = data.message || '实时汇率源暂不可达，当前使用参考假设汇率，请按银行牌价手动填写';
+      }
+      showToast('实时汇率源暂不可达，已保留参考假设汇率');
+    }
+  } catch {
+    if (metaEl) {
+      metaEl.textContent = '实时汇率源暂不可达，当前使用参考假设汇率，请按银行牌价手动填写';
+    }
+    showToast('实时汇率获取失败，请手动输入银行牌价');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = orig;
+  }
+});
+
+// Floating Read-Only AI Assistant
+function buildAssistantContext() {
+  if (!state.result) return {};
+  return {
+    extracted: state.result.extracted || null,
+    dueDiligence: state.result.dueDiligence || null,
+    profit: state.result.profitResult || null,
+    zhihuEvidence: (state.result.zhihuEvidenceCards || []).slice(0, 3),
+    quote: {
+      cnSummary: el('quoteCnPreview')?.value || state.result.quoteAndDfm?.cnSummary || '',
+    },
+  };
+}
+
+function appendAssistantMessage(text, role = 'bot') {
+  const list = el('assistantMessages');
+  if (!list) return null;
+  const div = document.createElement('div');
+  div.className = `a-msg ${role === 'user' ? 'a-msg-user' : 'a-msg-bot'}`;
+  div.textContent = text;
+  list.appendChild(div);
+  list.scrollTop = list.scrollHeight;
+  return div;
+}
+
+async function askAssistantQuestion(question) {
+  const q = String(question || '').trim();
+  if (!q) return;
+  appendAssistantMessage(q, 'user');
+  const pendingNode = appendAssistantMessage('正在结合当前页面数据核对…', 'bot');
+  const sendBtn = el('assistantSendBtn');
+  if (sendBtn) sendBtn.disabled = true;
+
+  try {
+    const res = await fetch('/api/assistant', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: q, context: buildAssistantContext() }),
+    }).then((r) => r.json());
+    if (pendingNode) {
+      pendingNode.textContent = res.ok && res.answer ? res.answer : res.error || '暂时无法回答，请稍后再试。';
+    }
+  } catch {
+    if (pendingNode) pendingNode.textContent = '网络请求失败，请检查服务连接后重试。';
+  } finally {
+    if (sendBtn) sendBtn.disabled = false;
+    const list = el('assistantMessages');
+    if (list) list.scrollTop = list.scrollHeight;
+  }
+}
+
+el('assistantFab')?.addEventListener('click', () => {
+  const panel = el('assistantPanel');
+  if (!panel) return;
+  const isNowOpen = !panel.classList.toggle('hidden');
+  if (isNowOpen) el('assistantInput')?.focus();
+});
+
+el('closeAssistantBtn')?.addEventListener('click', () => {
+  el('assistantPanel')?.classList.add('hidden');
+});
+
+el('assistantForm')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = el('assistantInput');
+  if (!input) return;
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  askAssistantQuestion(q);
+});
+
+document.querySelectorAll('#assistantQuickChips .a-chip').forEach((chip) => {
+  chip.addEventListener('click', () => {
+    const q = chip.dataset.q || chip.textContent;
+    askAssistantQuestion(q);
+  });
 });
 
 el('resetFxRatesBtn')?.addEventListener('click', async () => {

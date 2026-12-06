@@ -3,15 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>算得清｜外贸询盘背调与真实利润测算 Agent</title>
+    <title>算得清｜外贸买家背调与真实利润测算</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <!-- 极淡环境弥散光层（为毛玻璃提供空间纵深） -->
-    <div class="ambient-glow" aria-hidden="true">
-      <div class="glow-orb glow-orb-blue"></div>
-      <div class="glow-orb glow-orb-emerald"></div>
-    </div>
+    <!-- 极淡静态环境渐变底（零 blur 重绘） -->
+    <div class="ambient-glow" aria-hidden="true"></div>
 
     <!-- 移动端抽屉遮罩 -->
     <div id="drawerBackdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
@@ -44,53 +41,8 @@
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
               <path d="M10 4.5v11M4.5 10h11" />
             </svg>
-            <span>新建 / 编辑询盘</span>
+            <span>新建买家需求</span>
           </button>
-
-          <!-- 4 视图导航（未分析时置灰锁定） -->
-          <div class="sidebar-group">
-            <div class="sidebar-group-title">工作台视图</div>
-            <nav class="sidebar-nav is-locked" id="sidebarNav" aria-label="结果视图切换">
-              <button type="button" class="nav-item active" data-view="profit" disabled>
-                <span class="nav-icon" aria-hidden="true">
-                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="14" height="14" rx="3" />
-                    <path d="M6.5 7h7M6.5 10.5h3M6.5 13.5h3M12.5 10.5v3" />
-                  </svg>
-                </span>
-                <span class="nav-label">双源利润算账台</span>
-              </button>
-              <button type="button" class="nav-item" data-view="dd" disabled>
-                <span class="nav-icon" aria-hidden="true">
-                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M10 2.5l6 2.5v4.5c0 3.9-2.5 7-6 8.5-3.5-1.5-6-4.6-6-8.5V5l6-2.5z" />
-                    <path d="M7.5 10.2l1.8 1.8 3.4-3.6" />
-                  </svg>
-                </span>
-                <span class="nav-label">买家轻量背调</span>
-                <span class="nav-badge" id="badgeNavDd"></span>
-              </button>
-              <button type="button" class="nav-item" data-view="extract" disabled>
-                <span class="nav-icon" aria-hidden="true">
-                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4.5 5.5h11M4.5 10h8M4.5 14.5h6" />
-                    <circle cx="15" cy="14" r="2.2" />
-                  </svg>
-                </span>
-                <span class="nav-label">字段提取与追问</span>
-                <span class="nav-badge" id="badgeNavExtract"></span>
-              </button>
-              <button type="button" class="nav-item" data-view="quote" disabled>
-                <span class="nav-icon" aria-hidden="true">
-                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M5.5 3h6.5l3.5 3.5V16a1.5 1.5 0 0 1-1.5 1.5h-8.5A1.5 1.5 0 0 1 4 16V4.5A1.5 1.5 0 0 1 5.5 3z" />
-                    <path d="M12 3v3.5h3.5M7.5 10h5M7.5 13h3.5" />
-                  </svg>
-                </span>
-                <span class="nav-label">双语报价与降本</span>
-              </button>
-            </nav>
-          </div>
 
           <!-- 快捷演示案例区（支持折叠与偏好记忆，默认展开） -->
           <div class="sidebar-group">
@@ -140,7 +92,7 @@
               </svg>
             </button>
             <div class="topbar-crumb">
-              <span class="crumb-title" id="topbarTitle">新建外贸询盘分析</span>
+              <span class="crumb-title" id="topbarTitle">新建买家需求分析</span>
               <span class="crumb-stat tabular-nums hidden" id="topbarElapsedBadge"></span>
             </div>
           </div>
@@ -170,7 +122,7 @@
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M13.5 4.5l2 2-8.5 8.5H5v-2l8.5-8.5z" />
               </svg>
-              <span>编辑询盘</span>
+              <span>修改需求</span>
             </button>
           </div>
         </header>
@@ -188,7 +140,7 @@
                     <path d="M6 7h6M6 10h4" />
                   </svg>
                 </span>
-                <span>① 粘贴买家询盘</span>
+                <span>① 输入买家相关信息</span>
               </div>
               <span class="ob-arrow" aria-hidden="true">→</span>
               <div class="ob-step">
@@ -198,7 +150,7 @@
                     <path d="M6.8 9.2l1.6 1.6 3-3.2" />
                   </svg>
                 </span>
-                <span>② 先验主体，再算真实利润</span>
+                <span>② 先进行背调，再核算利润</span>
               </div>
               <span class="ob-arrow" aria-hidden="true">→</span>
               <div class="ob-step">
@@ -209,14 +161,14 @@
                     <circle cx="11.5" cy="12" r="1.8" fill="#ffffff" />
                   </svg>
                 </span>
-                <span>③ 拖滑块校准，复制双语报价</span>
+                <span>③ 滑动完成校准后，再复制双语报价</span>
               </div>
             </div>
 
             <div class="composer-hero">
               <h1 class="composer-title">先验买家底细，再算真实利润</h1>
               <p class="composer-sub">
-                粘贴买家询盘，先核验买家主体，再算真实利润
+                输入买家需求信息，先进行背调核验，再核算真实利润
               </p>
             </div>
 
@@ -225,7 +177,7 @@
               <textarea
                 id="inquiryInput"
                 rows="5"
-                placeholder="粘贴买家英文/中文询盘、微信聊天记录或产品需求描述…（本站不保存询盘原文）"
+                placeholder="粘贴买家发来的需求、询盘邮件或聊天记录…（本站不保存原文）"
               ></textarea>
 
               <div class="composer-toolbar">
@@ -242,14 +194,14 @@
                   <button
                     type="button"
                     id="forceLiveBtn"
-                    class="btn-glass hidden"
+                    class="btn-glass btn-sm hidden"
                     title="跳过内置快照，立即重新调用知乎与全网搜索（消耗今日实时额度）"
                   >
                     重新实时检索
                   </button>
                   <button type="button" id="analyzeBtn" class="btn-hero-cta">
-                    <span>开始双源分析</span>
-                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <span>开始背调与算账</span>
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M4.5 10h11M11 5.5L15.5 10 11 14.5" />
                     </svg>
                   </button>
@@ -450,11 +402,11 @@
               <div class="profit-bento-grid">
                 <!-- 左栏：互动算账工作区 -->
                 <div class="profit-left-col">
-                  <!-- HS 编码与目的国 -->
-                  <article class="bento-card">
-                    <div class="bento-card-head">
+                  <!-- HS 编码与目的国（紧凑横向条） -->
+                  <article class="bento-card bento-card-compact">
+                    <div class="bento-card-head" style="margin-bottom: 8px;">
                       <div class="title-with-help">
-                        <h2>HS 编码候选与目的国税制</h2>
+                        <h2>HS 编码与目的国税制</h2>
                         <div class="help-popover-wrap">
                           <button
                             type="button"
@@ -482,14 +434,13 @@
                         <option value="MY">马来西亚（降级备选｜SST 10%）</option>
                       </select>
                     </div>
-                    <p class="bento-sub">点击不同 HS 编码候选，立即切换对应关税率并实时重算利润：</p>
-                    <div id="hsCandidatesGrid" class="hs-grid"></div>
+                    <div id="hsCandidatesGrid" class="hs-strip"></div>
                   </article>
 
-                  <!-- 核心调参驾驶舱 -->
+                  <!-- 核心试算面板（按业务 3 组分层） -->
                   <article class="bento-card">
                     <div class="bento-card-head">
-                      <h2>实时调参工作台</h2>
+                      <h2>成本与利润试算</h2>
                       <div class="param-head-tools">
                         <span class="subtle-meta" id="modifiedCounter">调整任意参数即刻纯函数重算</span>
                         <button type="button" id="openFxParamBtn" class="inline-link-btn">汇率与税率口径</button>
@@ -500,89 +451,103 @@
                     <div id="profitInsufficientBox" class="inline-warn-card hidden"></div>
 
                     <div id="profitDashboard">
-                      <!-- 视觉主角：退货率核心调参台 -->
-                      <div class="slider-studio">
-                        <div class="slider-studio-head">
-                          <div>
-                            <label for="paramReturnSlider" class="slider-studio-title">
-                              退货与售后损耗率
-                              <span class="param-origin" id="tagReturn" title="来源：外贸文创行业经验区间（3%–6%）">行业经验区间</span>
-                            </label>
-                            <div class="slider-studio-hint">结合右侧知乎避坑贴拖动校准，实时观察利润与环形图变化</div>
+                      <!-- 组 C：售价与风险（含退货率核心滑块） -->
+                      <div class="param-group pg-risk">
+                        <div class="param-group-head">
+                          <span class="pg-dot pg-dot-risk"></span>
+                          <span>售价与风险</span>
+                        </div>
+                        <div class="slider-studio">
+                          <div class="slider-studio-head">
+                            <div>
+                              <label for="paramReturnSlider" class="slider-studio-title">
+                                退货与售后损耗率
+                                <span class="param-origin" id="tagReturn" title="来源：外贸文创行业经验区间（3%–6%）">行业经验区间</span>
+                              </label>
+                              <div class="slider-studio-hint">结合右侧社区避坑提示拖动校准，实时观察利润与环形图变化</div>
+                            </div>
+                            <div class="slider-studio-val tabular-nums" id="returnRateVal">3.0%</div>
                           </div>
-                          <div class="slider-studio-val tabular-nums" id="returnRateVal">3.0%</div>
+                          <input
+                            type="range"
+                            id="paramReturnSlider"
+                            class="pro-slider"
+                            min="0"
+                            max="20"
+                            step="0.5"
+                            value="3"
+                          />
+                          <div class="slider-ticks tabular-nums">
+                            <span>0%</span>
+                            <span>5%</span>
+                            <span>10%</span>
+                            <span>15%</span>
+                            <span>20%</span>
+                          </div>
                         </div>
-                        <input
-                          type="range"
-                          id="paramReturnSlider"
-                          class="pro-slider"
-                          min="0"
-                          max="20"
-                          step="0.5"
-                          value="3"
-                        />
-                        <div class="slider-ticks tabular-nums">
-                          <span>0%</span>
-                          <span>5%</span>
-                          <span>10%</span>
-                          <span>15%</span>
-                          <span>20%</span>
+                        <div class="params-row-3">
+                          <label class="param-box">
+                            <span class="param-box-head">
+                              <span>目标单价（¥）</span>
+                              <em class="param-origin" id="tagTargetPrice">行业经验区间</em>
+                            </span>
+                            <input type="number" id="paramTargetPrice" class="tabular-nums" min="0" step="0.1" />
+                          </label>
+                          <label class="param-box">
+                            <span class="param-box-head">
+                              <span>汇损率（%）</span>
+                              <em class="param-origin" id="tagFxLossPct">行业经验区间</em>
+                            </span>
+                            <input type="number" id="paramFxLossPct" class="tabular-nums" min="0" max="20" step="0.1" />
+                          </label>
+                          <label class="param-box">
+                            <span class="param-box-head">
+                              <span>查验/杂费（¥）</span>
+                              <em class="param-origin" id="tagCustomsMisc">行业经验区间</em>
+                            </span>
+                            <input type="number" id="paramCustomsMisc" class="tabular-nums" min="0" step="100" />
+                          </label>
                         </div>
                       </div>
 
-                      <!-- 4 项高频参数（2×2 极简步进输入卡） -->
-                      <div class="params-core-grid">
-                        <label class="param-box">
-                          <span class="param-box-head">
-                            <span>数量（MOQ）</span>
-                            <em class="param-origin" id="tagQty">假设</em>
-                          </span>
-                          <input type="number" id="paramQty" class="tabular-nums" min="1" step="1" />
-                        </label>
-                        <label class="param-box">
-                          <span class="param-box-head">
-                            <span>出厂单价（¥）</span>
-                            <em class="param-origin" id="tagFactoryCost">行业经验区间</em>
-                          </span>
-                          <input type="number" id="paramFactoryCost" class="tabular-nums" min="0" step="0.1" />
-                        </label>
-                        <label class="param-box">
-                          <span class="param-box-head">
-                            <span>头程运费（¥）</span>
-                            <em class="param-origin" id="tagFreight">行业经验区间</em>
-                          </span>
-                          <input type="number" id="paramFreight" class="tabular-nums" min="0" step="100" />
-                        </label>
-                        <label class="param-box">
-                          <span class="param-box-head">
-                            <span>目标单价（¥）</span>
-                            <em class="param-origin" id="tagTargetPrice">行业经验区间</em>
-                          </span>
-                          <input type="number" id="paramTargetPrice" class="tabular-nums" min="0" step="0.1" />
-                        </label>
+                      <!-- 组 A：采购与订单 -->
+                      <div class="param-group pg-order">
+                        <div class="param-group-head">
+                          <span class="pg-dot pg-dot-order"></span>
+                          <span>采购与订单</span>
+                        </div>
+                        <div class="params-core-grid" style="margin-bottom: 0;">
+                          <label class="param-box">
+                            <span class="param-box-head">
+                              <span>数量（MOQ）</span>
+                              <em class="param-origin" id="tagQty">假设</em>
+                            </span>
+                            <input type="number" id="paramQty" class="tabular-nums" min="1" step="1" />
+                          </label>
+                          <label class="param-box">
+                            <span class="param-box-head">
+                              <span>出厂单价（¥）</span>
+                              <em class="param-origin" id="tagFactoryCost">行业经验区间</em>
+                            </span>
+                            <input type="number" id="paramFactoryCost" class="tabular-nums" min="0" step="0.1" />
+                          </label>
+                        </div>
                       </div>
 
-                      <!-- iOS Toggle：VAT 并入成本开关 -->
-                      <div class="vat-switch-card">
-                        <label class="ios-toggle" for="paramVatAsCost">
-                          <input type="checkbox" id="paramVatAsCost" />
-                          <span class="ios-toggle-track" aria-hidden="true"></span>
-                          <span class="ios-toggle-label">
-                            <strong>将进口 VAT 并入成本</strong>
-                            <small>默认按 B2B 合规抵扣口径单列现金流；无抵扣的双清包税 DDP 模式请开启此项</small>
-                          </span>
-                        </label>
-                      </div>
-
-                      <!-- 更多 5 项精细成本参数折叠区 -->
-                      <details class="more-params-details">
-                        <summary>
-                          <span>更多 5 项精细成本参数（保费 / 关税 / 认证 / 查验 / 汇损）</span>
-                          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M4 6l4 4 4-4" />
-                          </svg>
-                        </summary>
-                        <div class="params-adv-grid">
+                      <!-- 组 B：物流与税费 -->
+                      <div class="param-group pg-logistics">
+                        <div class="param-group-head">
+                          <span class="pg-dot pg-dot-logistics"></span>
+                          <span>物流与税费</span>
+                        </div>
+                        <div class="params-core-grid">
+                          <label class="param-box">
+                            <span class="param-box-head">
+                              <span>头程运费（¥）</span>
+                              <em class="param-origin" id="tagFreight">行业经验区间</em>
+                            </span>
+                            <input type="number" id="paramFreight" class="tabular-nums" min="0" step="100" />
+                          </label>
                           <label class="param-box">
                             <span class="param-box-head">
                               <span>保费（¥）</span>
@@ -604,22 +569,20 @@
                             </span>
                             <input type="number" id="paramCompliance" class="tabular-nums" min="0" step="100" />
                           </label>
-                          <label class="param-box">
-                            <span class="param-box-head">
-                              <span>查验/杂费（¥）</span>
-                              <em class="param-origin" id="tagCustomsMisc">行业经验区间</em>
+                        </div>
+
+                        <!-- iOS Toggle：VAT 并入成本开关 -->
+                        <div class="vat-switch-card" style="margin-bottom: 0;">
+                          <label class="ios-toggle" for="paramVatAsCost">
+                            <input type="checkbox" id="paramVatAsCost" />
+                            <span class="ios-toggle-track" aria-hidden="true"></span>
+                            <span class="ios-toggle-label">
+                              <strong>将进口 VAT 并入成本</strong>
+                              <small>默认按 B2B 合规抵扣口径单列现金流；无抵扣的双清包税 DDP 模式请开启此项</small>
                             </span>
-                            <input type="number" id="paramCustomsMisc" class="tabular-nums" min="0" step="100" />
-                          </label>
-                          <label class="param-box">
-                            <span class="param-box-head">
-                              <span>汇损率（%）</span>
-                              <em class="param-origin" id="tagFxLossPct">行业经验区间</em>
-                            </span>
-                            <input type="number" id="paramFxLossPct" class="tabular-nums" min="0" max="20" step="0.1" />
                           </label>
                         </div>
-                      </details>
+                      </div>
 
                       <!-- 4 项精简成本 KPI -->
                       <div id="kpiGrid" class="mini-kpi-grid"></div>
@@ -640,22 +603,22 @@
                   </article>
                 </div>
 
-                <!-- 右栏（桌面 sticky 伴随）：知乎双源证据流 -->
-                <aside class="evidence-right-col" aria-label="知乎双源证据流">
-                  <article class="bento-card">
-                    <div class="bento-card-head">
+                <!-- 右栏（桌面 sticky 伴随）：场景动态社区避坑与溯源 -->
+                <aside class="evidence-right-col" aria-label="场景社区避坑与溯源">
+                  <article class="bento-card bento-card-compact">
+                    <div class="bento-card-head" style="margin-bottom: 8px;">
                       <div class="zhihu-title-group">
                         <span class="zhihu-mark" aria-hidden="true">知</span>
-                        <h2>知乎社区避坑实录</h2>
+                        <h2 id="zhihuDynamicTitle">社区避坑提示</h2>
                       </div>
                       <span class="status-pill" id="zhihuModePill"></span>
                     </div>
-                    <p class="bento-sub" id="zhihuNotice"></p>
+                    <p class="bento-sub" id="zhihuNotice" style="margin-bottom: 8px;"></p>
                     <div id="zhihuCardsGrid" class="zhihu-feed"></div>
                   </article>
 
-                  <article class="bento-card">
-                    <div class="bento-card-head">
+                  <article class="bento-card bento-card-compact">
+                    <div class="bento-card-head" style="margin-bottom: 8px;">
                       <h2>隐性成本 3 项溯源</h2>
                     </div>
                     <div id="hiddenCostProvenanceWrap"></div>
@@ -716,15 +679,16 @@
               <div class="view-stack">
                 <article class="bento-card">
                   <div class="bento-card-head">
-                    <h2>缺失项诊断与中英双语追问</h2>
+                    <h2>缺失项诊断与中英双语追问（可自由编辑）</h2>
                     <div class="btn-row">
+                      <button id="resetFollowUpBtn" class="btn-glass btn-sm" type="button">恢复系统生成</button>
                       <button id="copyFollowUpCn" class="btn-glass btn-sm" type="button">复制中文追问</button>
                       <button id="copyFollowUpEn" class="btn-glass btn-sm" type="button">Copy EN</button>
                     </div>
                   </div>
                   <div id="missingList" class="missing-stack"></div>
 
-                  <!-- 带弹性滑动指示器的分段控制器 -->
+                  <!-- 分段控制器 -->
                   <div class="segment-control" id="followUpSegment" role="tablist" aria-label="追问语言切换">
                     <div class="segment-indicator" id="followUpIndicator" aria-hidden="true"></div>
                     <button type="button" class="segment-btn active" data-tab="followup-cn" role="tab" aria-selected="true">
@@ -735,17 +699,17 @@
                     </button>
                   </div>
 
-                  <pre id="followUpPreview" class="doc-paper"></pre>
+                  <textarea id="followUpPreview" class="doc-paper doc-editable" rows="8" aria-label="可编辑追问内容"></textarea>
                 </article>
 
                 <article class="bento-card">
                   <div class="bento-card-head">
-                    <h2>询盘结构化提取结果</h2>
+                    <h2>买家需求结构化提取结果</h2>
                     <span class="status-pill" id="llmModePill"></span>
                   </div>
                   <p class="bento-sub">
                     以下为只读提取快照；如需调整数量、单价或目的国税制，请前往
-                    <button type="button" class="inline-link-btn" id="jumpToProfitBtn">「双源利润算账台」</button>。
+                    <button type="button" class="inline-link-btn" id="jumpToProfitBtn">「核算利润」</button>。
                   </p>
                   <div id="extractedGrid" class="kv-bento-grid"></div>
                 </article>
@@ -757,25 +721,27 @@
               <div class="view-stack">
                 <article class="bento-card">
                   <div class="bento-card-head">
-                    <h2>双语报价草稿（只读 · 人工复核后复制）</h2>
+                    <h2>双语报价草稿（可自由编辑 · 人工复核后复制）</h2>
                     <div class="btn-row">
+                      <button id="resetQuoteBtn" class="btn-glass btn-sm" type="button">恢复系统生成</button>
                       <button id="copyQuoteCn" class="btn-glass btn-sm" type="button">复制中文说明</button>
                       <button id="copyQuoteEn" class="btn-glass btn-sm" type="button">Copy EN Quote</button>
                     </div>
                   </div>
                   <p id="quoteReadOnlyNotice" class="doc-notice-warn"></p>
-                  <p id="quoteStaleNotice" class="doc-notice-info hidden">
-                    提示：你已调整测算参数，下方为初始报价草稿，发送前请按顶部最新盈利与盈亏平衡价复核数字。
-                  </p>
+                  <div id="quoteStaleNotice" class="doc-notice-info quote-stale-bar hidden">
+                    <span>提示：你已手动修改草稿，且算账台参数已更新。</span>
+                    <button type="button" id="applyLatestQuoteBtn" class="btn-glass btn-sm">用最新测算覆盖草稿</button>
+                  </div>
 
                   <div class="quote-doc-grid">
                     <div class="quote-doc-col">
                       <h4>中文报价核算说明</h4>
-                      <pre id="quoteCnPreview" class="doc-paper"></pre>
+                      <textarea id="quoteCnPreview" class="doc-paper doc-editable" rows="9" aria-label="中文报价核算说明"></textarea>
                     </div>
                     <div class="quote-doc-col">
                       <h4>英文报价邮件草稿</h4>
-                      <pre id="quoteEnPreview" class="doc-paper"></pre>
+                      <textarea id="quoteEnPreview" class="doc-paper doc-editable" rows="9" aria-label="英文报价邮件草稿"></textarea>
                     </div>
                   </div>
                 </article>
@@ -783,6 +749,7 @@
                 <article class="bento-card">
                   <div class="bento-card-head">
                     <h2>可制造性与降本建议（DFM）</h2>
+                    <span class="status-pill sp-muted" id="dfmSourcePill">品类建议</span>
                   </div>
                   <div id="dfmTipsList" class="dfm-cards-grid"></div>
                 </article>
@@ -793,37 +760,69 @@
       </div>
     </div>
 
-    <!-- 移动端底部悬浮毛玻璃导航栏（结果态显现） -->
-    <nav class="mobile-bottom-nav hidden" id="mobileBottomNav" aria-label="移动端视图导航">
-      <button type="button" class="mb-nav-item active" data-view="profit">
+    <!-- 全局底部居中悬浮玻璃胶囊 Dock（桌面与移动端统一，结果态显现） -->
+    <nav class="floating-dock hidden" id="floatingDock" aria-label="工作台视图切换">
+      <button type="button" class="dock-item active" data-view="profit">
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="3" width="14" height="14" rx="3" />
           <path d="M6.5 7h7M6.5 10.5h3M6.5 13.5h3M12.5 10.5v3" />
         </svg>
-        <span>算账</span>
+        <span class="dock-label">核算利润</span>
       </button>
-      <button type="button" class="mb-nav-item" data-view="dd">
+      <button type="button" class="dock-item" data-view="dd">
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M10 2.5l6 2.5v4.5c0 3.9-2.5 7-6 8.5-3.5-1.5-6-4.6-6-8.5V5l6-2.5z" />
           <path d="M7.5 10.2l1.8 1.8 3.4-3.6" />
         </svg>
-        <span>背调</span>
+        <span class="dock-label">背调</span>
+        <span class="nav-badge" id="badgeNavDd"></span>
       </button>
-      <button type="button" class="mb-nav-item" data-view="extract">
+      <button type="button" class="dock-item" data-view="extract">
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4.5 5.5h11M4.5 10h8M4.5 14.5h6" />
           <circle cx="15" cy="14" r="2.2" />
         </svg>
-        <span>追问</span>
+        <span class="dock-label">字段提取和追问</span>
+        <span class="nav-badge" id="badgeNavExtract"></span>
       </button>
-      <button type="button" class="mb-nav-item" data-view="quote">
+      <button type="button" class="dock-item" data-view="quote">
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5.5 3h6.5l3.5 3.5V16a1.5 1.5 0 0 1-1.5 1.5h-8.5A1.5 1.5 0 0 1 4 16V4.5A1.5 1.5 0 0 1 5.5 3z" />
           <path d="M12 3v3.5h3.5M7.5 10h5M7.5 13h3.5" />
         </svg>
-        <span>报价</span>
+        <span class="dock-label">报价</span>
       </button>
     </nav>
+
+    <!-- 右下角悬浮 AI 问答助手（严格只读解释器，避开底部居中 Dock） -->
+    <button type="button" id="assistantFab" class="assistant-fab" aria-label="打开 AI 问答助手" title="AI 问答助手（仅解释当前测算数据）">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+        <path d="M9 11h.01M12 11h.01M15 11h.01" stroke-width="2" />
+      </svg>
+    </button>
+
+    <aside id="assistantPanel" class="assistant-panel hidden" aria-label="AI 问答助手">
+      <div class="assistant-head">
+        <div>
+          <div class="assistant-title">算账与背调解释助手</div>
+          <div class="assistant-sub">只读解释当前数据 · 不编造新汇率与背调事实</div>
+        </div>
+        <button type="button" id="closeAssistantBtn" class="icon-btn" aria-label="关闭助手">×</button>
+      </div>
+      <div class="assistant-chips" id="assistantQuickChips">
+        <button type="button" class="a-chip" data-q="这单最吃利润的是哪一项？">这单最吃利润的是哪一项？</button>
+        <button type="button" class="a-chip" data-q="进口 VAT 为什么单列不进成本？">进口 VAT 为什么单列不进成本？</button>
+        <button type="button" class="a-chip" data-q="买家背调结果怎么看？">买家背调结果怎么看？</button>
+      </div>
+      <div class="assistant-messages" id="assistantMessages">
+        <div class="a-msg a-msg-bot">你好！我可以基于当前页面的测算结果与背调状态，帮你解释利润构成、隐性成本或外贸术语。点击上方快捷问题或直接提问即可。</div>
+      </div>
+      <form class="assistant-form" id="assistantForm">
+        <input type="text" id="assistantInput" placeholder="询问某项费用、VAT 或背调状态…" autocomplete="off" />
+        <button type="submit" id="assistantSendBtn" class="btn-ink btn-sm">发送</button>
+      </form>
+    </aside>
 
     <!-- 深色毛玻璃 Toast 浮层容器 -->
     <div id="toastStack" class="toast-stack" aria-live="polite"></div>
@@ -929,14 +928,18 @@
       </div>
     </dialog>
 
-    <!-- 汇率与税率口径弹窗（无假按钮，支持自定义 USD/EUR 同步重算） -->
+    <!-- 汇率与税率口径弹窗（接入真实公开汇率接口，支持自定义 USD/EUR 同步重算） -->
     <dialog id="fxTaxDialog" class="glass-dialog" aria-labelledby="fxTaxTitle">
       <div class="dialog-head">
         <h2 id="fxTaxTitle">汇率与税率口径</h2>
         <button type="button" class="icon-btn" data-close-dialog aria-label="关闭">×</button>
       </div>
-      <div class="fx-disclaimer-box">
-        假设参考汇率（非实时，请按银行牌价手动修改）。修改保存后将同步重算外币询盘利润及报价草稿外币折算参考。
+      <div class="fx-disclaimer-box" id="fxLiveMeta">
+        假设参考汇率（非实时，请按银行牌价手动修改）。也可点击下方「获取实时汇率」从公开央行数据源拉取。
+      </div>
+      <div class="fx-fetch-row">
+        <button type="button" class="btn-glass btn-sm" id="fetchLiveFxBtn">获取实时汇率</button>
+        <span class="subtle-meta" id="fxSourceLabel">当前来源：内置参考假设</span>
       </div>
       <div class="fx-inputs-grid">
         <label class="param-box">
@@ -955,7 +958,7 @@
         </label>
       </div>
       <div class="fx-tax-table-wrap">
-        <div class="fx-table-title">目的国税率口径表（2026-12 版）</div>
+        <div class="fx-table-title">目的国税率参考表（2026-12 版 · 仅作参考，无需填写）</div>
         <table class="fx-tax-table tabular-nums">
           <thead>
             <tr>
