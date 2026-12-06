@@ -4028,3 +4028,13 @@ table.finance-table tbody tr.row-base {
 .s-demo-delete{margin-left:auto}
 .demo-restore{grid-column:1/-1;padding:8px;border:1px dashed var(--border,#cbd5e1);border-radius:10px;background:transparent;color:var(--muted,#64748b);font-size:13px;cursor:pointer}
 .demo-restore:hover{color:inherit;border-color:currentColor}
+
+/* BYOK 自带模型设置 */
+.byok-form { display: flex; flex-direction: column; gap: 12px; }
+.byok-field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); }
+.byok-field input {
+  padding: 9px 11px; border: 1px solid var(--card-border-strong); border-radius: 10px;
+  background: rgba(248, 250, 252, 0.9); color: var(--ink); font-size: 13px; font-weight: 400; outline: none;
+}
+.byok-field input:focus { border-color: var(--accent); }
+.byok-status { margin: 0; font-size: 12.5px; color: var(--text-secondary); min-height: 16px; }

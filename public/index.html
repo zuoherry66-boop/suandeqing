@@ -77,6 +77,8 @@
             <button type="button" class="tray-link" id="openPrivacyBtn">隐私说明</button>
             <span aria-hidden="true">·</span>
             <button type="button" class="tray-link" id="openChangelogBtn">更新日志</button>
+            <span aria-hidden="true">·</span>
+            <button type="button" class="tray-link" id="openByokBtn">自带模型</button>
           </div>
         </div>
       </aside>
@@ -860,8 +862,36 @@
         <li>本站不保存询盘原文：无数据库、无日志落盘；仅在内存中缓存检索结果 30 分钟用于去重，重启即清除。</li>
         <li>本站不使用 Cookie、不做用户追踪与埋点，不收集账号信息。</li>
         <li>请勿输入身份证号、银行卡号、密码等敏感个人信息；涉及真实客户信息时建议先脱敏再分析。</li>
+        <li>若使用「自带模型」（BYOK），你填写的模型 Key 仅保存在本浏览器本地（localStorage），分析时经本站服务器转发至你所填的模型服务商，本站不保存、不记录日志。</li>
       </ul>
       <button type="button" class="btn-ink dialog-confirm" data-close-dialog>知道了</button>
+    </dialog>
+
+    <dialog id="byokDialog" class="glass-dialog" aria-labelledby="byokTitle">
+      <div class="dialog-head">
+        <h2 id="byokTitle">自带模型（BYOK）</h2>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="关闭">×</button>
+      </div>
+      <p class="dialog-sub">填入你自己的 OpenAI 兼容模型配置，询盘提取将改用你的模型与额度。Key 仅保存在本浏览器本地，分析时经服务器转发至所填服务商，本站不保存、不记录日志。留空则使用本站默认模型。</p>
+      <div class="byok-form">
+        <label class="byok-field">
+          <span>接口地址 Base URL</span>
+          <input type="url" id="byokBaseUrlInput" placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1" autocomplete="off" spellcheck="false" />
+        </label>
+        <label class="byok-field">
+          <span>API Key</span>
+          <input type="password" id="byokApiKeyInput" placeholder="sk-…" autocomplete="off" spellcheck="false" />
+        </label>
+        <label class="byok-field">
+          <span>模型名 Model</span>
+          <input type="text" id="byokModelInput" placeholder="qwen-flash" autocomplete="off" spellcheck="false" />
+        </label>
+        <p class="byok-status" id="byokStatus" aria-live="polite"></p>
+        <div class="dialog-footer-row">
+          <button type="button" class="btn-glass btn-sm" id="clearByokBtn">清除已保存</button>
+          <button type="button" class="btn-ink btn-sm" id="saveByokBtn">保存</button>
+        </div>
+      </div>
     </dialog>
 
     <dialog id="changelogDialog" class="glass-dialog" aria-labelledby="changelogTitle">

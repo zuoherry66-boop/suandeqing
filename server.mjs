@@ -10,6 +10,7 @@ import { DEMO_CASES, buildQuoteAndDfm, runBuyerDueDiligence, runInquiryPipeline 
 import { answerReadOnlyAssistant } from './lib/llm.mjs';
 import { getSnapshotsMeta } from './lib/snapshots.mjs';
 import { enforceHonestyPolicy } from './lib/verifier.mjs';
+import { handleMcpMessage, mcpInfoPayload } from './lib/mcp.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 loadDotEnv(root);
@@ -175,7 +176,7 @@ export const server = http.createServer(async (request, response) => {
       if (!question) {
         return sendJson(response, 400, { ok: false, error: '请输入要咨询的问题' });
       }
-      const reply = await answerReadOnlyAssistant(question, body.context || {});
+      const reply = await answerReadOnlyAssistant(question, body.context || {}, { byok: body.byok || null });
       return sendJson(response, 200, {
         ...reply,
         disclaimer: '只读解释助手：仅基于当前页面测算与背调数据作答，不编造新汇率、税率或企业背调事实。',
@@ -194,6 +195,7 @@ export const server = http.createServer(async (request, response) => {
         demoId: body.demoId || null,
         overrides: body.overrides || {},
         fxRates: body.fxRates || null,
+        byok: body.byok || null,
       });
       return sendJson(response, 200, result);
     }
@@ -230,6 +232,7 @@ export const server = http.createServer(async (request, response) => {
           demoId: body.demoId || null,
           overrides: body.overrides || {},
           fxRates: body.fxRates || null,
+          byok: body.byok || null,
           onStage(stageEvent) {
             if (response.writableEnded) return;
             if (stageEvent.step === 'done') {
@@ -280,6 +283,35 @@ export const server = http.createServer(async (request, response) => {
         ? buildQuoteAndDfm(body.extracted, profitResult, body.dueDiligence || null, { fxRates })
         : null;
       return sendJson(response, 200, { ok: true, profitResult, profile, hsCandidates, quoteAndDfm });
+    }
+
+    if (url.pathname === '/mcp') {
+      if (request.method === 'GET') {
+        const origin = `http://${request.headers.host || `${runtimeHost}:${runtimePort}`}`;
+        return sendJson(response, 200, mcpInfoPayload(origin));
+      }
+      if (request.method === 'POST') {
+        const body = await readJsonBody(request);
+        if (Array.isArray(body)) {
+          const responses = [];
+          for (const message of body) {
+            const res = await handleMcpMessage(message);
+            if (res) responses.push(res);
+          }
+          if (!responses.length) {
+            response.writeHead(202, securityHeaders());
+            return response.end();
+          }
+          return sendJson(response, 200, responses);
+        }
+        const res = await handleMcpMessage(body);
+        if (!res) {
+          response.writeHead(202, securityHeaders());
+          return response.end();
+        }
+        return sendJson(response, 200, res);
+      }
+      return sendJson(response, 405, { ok: false, error: 'METHOD_NOT_ALLOWED' });
     }
 
     if (request.method !== 'GET') {

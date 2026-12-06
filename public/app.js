@@ -21,6 +21,21 @@ function loadSavedFxRates() {
   }
 }
 
+const BYOK_STORAGE_KEY = 'suandeqing_byok';
+
+function loadByok() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(BYOK_STORAGE_KEY) || 'null');
+    if (!parsed) return null;
+    const baseUrl = String(parsed.baseUrl || '').trim();
+    const apiKey = String(parsed.apiKey || '').trim();
+    const model = String(parsed.model || '').trim();
+    return baseUrl && apiKey && model ? { baseUrl, apiKey, model } : null;
+  } catch {
+    return null;
+  }
+}
+
 const state = {
   demos: [],
   selectedDemoId: null,
@@ -1597,6 +1612,7 @@ async function runAnalysisStream({ forceLive = false } = {}) {
         fastMode: el('fastModeToggle').checked,
         forceLive,
         fxRates: state.fxRates,
+        byok: loadByok(),
       }),
     });
 
@@ -1908,6 +1924,46 @@ bindDialog('openTermsBtn', 'termsDialog');
 bindDialog('openPrivacyBtn', 'privacyDialog');
 bindDialog('openChangelogBtn', 'changelogDialog');
 bindDialog('openFeedbackBtn', 'feedbackDialog');
+bindDialog('openByokBtn', 'byokDialog');
+
+function refreshByokDialog() {
+  const saved = loadByok();
+  if (el('byokBaseUrlInput')) el('byokBaseUrlInput').value = saved?.baseUrl || '';
+  if (el('byokApiKeyInput')) el('byokApiKeyInput').value = saved?.apiKey || '';
+  if (el('byokModelInput')) el('byokModelInput').value = saved?.model || '';
+  if (el('byokStatus')) {
+    el('byokStatus').textContent = saved
+      ? `已启用自带模型：${saved.model}（Key 仅存本浏览器）`
+      : '当前使用本站默认模型。';
+  }
+}
+
+el('openByokBtn')?.addEventListener('click', refreshByokDialog);
+
+el('saveByokBtn')?.addEventListener('click', () => {
+  const baseUrl = el('byokBaseUrlInput')?.value.trim() || '';
+  const apiKey = el('byokApiKeyInput')?.value.trim() || '';
+  const model = el('byokModelInput')?.value.trim() || '';
+  if (!baseUrl || !apiKey || !model) {
+    if (el('byokStatus')) el('byokStatus').textContent = '三项都要填：接口地址、API Key、模型名。';
+    return;
+  }
+  try {
+    localStorage.setItem(BYOK_STORAGE_KEY, JSON.stringify({ baseUrl, apiKey, model }));
+  } catch {
+    if (el('byokStatus')) el('byokStatus').textContent = '浏览器本地存储不可用，未能保存。';
+    return;
+  }
+  refreshByokDialog();
+  showToast(`已启用自带模型：${model}`);
+  el('byokDialog')?.close();
+});
+
+el('clearByokBtn')?.addEventListener('click', () => {
+  try { localStorage.removeItem(BYOK_STORAGE_KEY); } catch {}
+  refreshByokDialog();
+  showToast('已清除自带模型，恢复本站默认模型');
+});
 
 el('startFromTutorialBtn')?.addEventListener('click', () => {
   el('tutorialDialog')?.close();
@@ -2035,7 +2091,7 @@ async function askAssistantQuestion(question) {
     const res = await fetch('/api/assistant', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question: q, context: buildAssistantContext() }),
+      body: JSON.stringify({ question: q, context: buildAssistantContext(), byok: loadByok() }),
     }).then((r) => r.json());
     if (pendingNode) {
       pendingNode.textContent = res.ok && res.answer ? res.answer : res.error || '暂时无法回答，请稍后再试。';
