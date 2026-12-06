@@ -94,6 +94,7 @@ export const server = http.createServer(async (request, response) => {
         forceLive: Boolean(body.forceLive),
         demoId: body.demoId || null,
         overrides: body.overrides || {},
+        fxRates: body.fxRates || null,
       });
       return sendJson(response, 200, result);
     }
@@ -129,6 +130,7 @@ export const server = http.createServer(async (request, response) => {
           forceLive: Boolean(body.forceLive),
           demoId: body.demoId || null,
           overrides: body.overrides || {},
+          fxRates: body.fxRates || null,
           onStage(stageEvent) {
             if (response.writableEnded) return;
             if (stageEvent.step === 'done') {
@@ -165,10 +167,19 @@ export const server = http.createServer(async (request, response) => {
 
     if (request.method === 'POST' && url.pathname === '/api/recalculate') {
       const body = await readJsonBody(request);
-      const profitResult = calculateProfit(body.params || {});
+      const fxRates = body.fxRates || body.params?.fxRates || null;
+      const foreignTargetPrice = body.foreignTargetPrice || body.extracted?.foreignTargetPrice || null;
+      const profitResult = calculateProfit({
+        ...(body.params || {}),
+        fxRates,
+        foreignTargetPrice,
+        useForeignTargetPrice: Boolean(body.useForeignTargetPrice),
+      });
       const profile = getCountryProfile(body.params?.countryCode);
       const hsCandidates = getHsCandidates(body.categoryKey, profile.code);
-      const quoteAndDfm = body.extracted ? buildQuoteAndDfm(body.extracted, profitResult, body.dueDiligence || null) : null;
+      const quoteAndDfm = body.extracted
+        ? buildQuoteAndDfm(body.extracted, profitResult, body.dueDiligence || null, { fxRates })
+        : null;
       return sendJson(response, 200, { ok: true, profitResult, profile, hsCandidates, quoteAndDfm });
     }
 

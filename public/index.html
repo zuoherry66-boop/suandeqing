@@ -92,9 +92,20 @@
             </nav>
           </div>
 
-          <!-- 快捷演示案例区 -->
+          <!-- 快捷演示案例区（支持折叠与偏好记忆，默认展开） -->
           <div class="sidebar-group">
-            <div class="sidebar-group-title">典型场景快切</div>
+            <button
+              type="button"
+              class="collapsible-head sidebar-group-toggle"
+              id="sidebarDemosToggle"
+              aria-expanded="true"
+              aria-controls="sidebarDemoList"
+            >
+              <span class="sidebar-group-title">典型场景快切</span>
+              <svg class="collapse-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" />
+              </svg>
+            </button>
             <div class="sidebar-demos" id="sidebarDemoList" role="group" aria-label="快捷演示案例"></div>
           </div>
         </div>
@@ -107,11 +118,13 @@
           </div>
           <div class="tray-snapshot hidden" id="sidebarSnapshotInfo"></div>
           <div class="tray-links">
+            <button type="button" class="tray-link" id="openTutorialBtn">使用教程</button>
+            <span aria-hidden="true">·</span>
             <button type="button" class="tray-link" id="openTermsBtn">使用须知</button>
             <span aria-hidden="true">·</span>
             <button type="button" class="tray-link" id="openPrivacyBtn">隐私说明</button>
             <span aria-hidden="true">·</span>
-            <button type="button" class="tray-link" id="openChangelogBtn">税率 2026-12</button>
+            <button type="button" class="tray-link" id="openChangelogBtn">更新日志</button>
           </div>
         </div>
       </aside>
@@ -134,12 +147,24 @@
 
           <div class="topbar-right">
             <span class="topbar-pill hidden" id="topbarSnapshotPill"></span>
-            <button type="button" id="forceLiveTopBtn" class="btn-glass btn-sm hidden">
+            <button type="button" id="openFxTopBtn" class="btn-glass btn-sm" title="查看并编辑 USD/EUR 参考汇率与目的国税率口径">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="10" cy="10" r="7" />
+                <path d="M7.5 10h5M10 7.5v5" />
+              </svg>
+              <span class="hide-xs">汇率与税率口径</span>
+            </button>
+            <button
+              type="button"
+              id="forceLiveTopBtn"
+              class="btn-glass btn-sm hidden"
+              title="跳过内置快照，立即重新调用知乎与全网搜索（消耗今日实时额度）"
+            >
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6L16.5 7" />
                 <path d="M16.5 3.5V7H13" />
               </svg>
-              <span class="hide-xs">强制实时重抓</span>
+              <span class="hide-xs">重新实时检索</span>
             </button>
             <button type="button" id="editInquiryTopBtn" class="btn-glass btn-sm hidden">
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -154,14 +179,44 @@
         <main class="canvas" id="mainCanvas">
           <!-- ========== 视图 A：沉浸式询盘输入工作台 ========== -->
           <section class="composer-stage" id="composerStage">
-            <div class="composer-hero">
-              <div class="hero-eyebrow-pill">
-                <span class="eyebrow-dot"></span>
-                <span>知乎黑客松 S3 · 官方刚性底表 × 知乎实战避坑</span>
+            <!-- 轻量化 3 步引导条（非阻塞，行内展示核心路径） -->
+            <div class="onboarding-strip" aria-label="三步使用流程">
+              <div class="ob-step">
+                <span class="ob-icon" aria-hidden="true">
+                  <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="12" height="12" rx="2.5" />
+                    <path d="M6 7h6M6 10h4" />
+                  </svg>
+                </span>
+                <span>① 粘贴买家询盘</span>
               </div>
+              <span class="ob-arrow" aria-hidden="true">→</span>
+              <div class="ob-step">
+                <span class="ob-icon" aria-hidden="true">
+                  <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 2.5l5.5 2.2v4c0 3.5-2.2 6.2-5.5 7.5-3.3-1.3-5.5-4-5.5-7.5v-4L9 2.5z" />
+                    <path d="M6.8 9.2l1.6 1.6 3-3.2" />
+                  </svg>
+                </span>
+                <span>② 先验主体，再算真实利润</span>
+              </div>
+              <span class="ob-arrow" aria-hidden="true">→</span>
+              <div class="ob-step">
+                <span class="ob-icon" aria-hidden="true">
+                  <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h12M3 12h12" />
+                    <circle cx="7" cy="6" r="1.8" fill="#ffffff" />
+                    <circle cx="11.5" cy="12" r="1.8" fill="#ffffff" />
+                  </svg>
+                </span>
+                <span>③ 拖滑块校准，复制双语报价</span>
+              </div>
+            </div>
+
+            <div class="composer-hero">
               <h1 class="composer-title">先验买家底细，再算真实利润</h1>
               <p class="composer-sub">
-                粘贴买家询盘，自动核验主体公开记录、拆解显性与隐性暗坑成本，输出可调参利润区间与只读双语报价。
+                粘贴买家询盘，先核验买家主体，再算真实利润
               </p>
             </div>
 
@@ -177,11 +232,21 @@
                 <label class="ios-toggle" for="fastModeToggle">
                   <input type="checkbox" id="fastModeToggle" />
                   <span class="ios-toggle-track" aria-hidden="true"></span>
-                  <span class="ios-toggle-label">极速背调模式（仅核验主体与经营状态）</span>
+                  <span class="ios-toggle-label">
+                    <strong>极速背调模式</strong>
+                    <small>仅核验主体存在与经营状态，跳过官网与舆情深查</small>
+                  </span>
                 </label>
 
                 <div class="composer-actions">
-                  <button type="button" id="forceLiveBtn" class="btn-glass hidden">强制实时重抓</button>
+                  <button
+                    type="button"
+                    id="forceLiveBtn"
+                    class="btn-glass hidden"
+                    title="跳过内置快照，立即重新调用知乎与全网搜索（消耗今日实时额度）"
+                  >
+                    重新实时检索
+                  </button>
                   <button type="button" id="analyzeBtn" class="btn-hero-cta">
                     <span>开始双源分析</span>
                     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -194,9 +259,20 @@
 
             <div id="friendlyErrorBox" class="friendly-error hidden" role="alert"></div>
 
-            <!-- 2×2 场景灵感卡片 -->
+            <!-- 2×2 场景灵感卡片（默认展开，支持折叠与偏好记忆） -->
             <div class="inspiration-section">
-              <div class="inspiration-label">或点选典型外贸场景直接体验</div>
+              <button
+                type="button"
+                class="collapsible-head inspiration-toggle"
+                id="composerDemosToggle"
+                aria-expanded="true"
+                aria-controls="demoBar"
+              >
+                <span class="inspiration-label">或点选典型外贸场景直接体验</span>
+                <svg class="collapse-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 6l4 4 4-4" />
+                </svg>
+              </button>
               <div class="demo-grid" id="demoBar" role="group" aria-label="典型场景案例"></div>
             </div>
 
@@ -377,7 +453,28 @@
                   <!-- HS 编码与目的国 -->
                   <article class="bento-card">
                     <div class="bento-card-head">
-                      <h2>HS 编码候选与目的国税制</h2>
+                      <div class="title-with-help">
+                        <h2>HS 编码候选与目的国税制</h2>
+                        <div class="help-popover-wrap">
+                          <button
+                            type="button"
+                            id="hsHelpBtn"
+                            class="help-chip-btn"
+                            aria-expanded="false"
+                            aria-controls="hsHelpPopover"
+                          >
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <circle cx="8" cy="8" r="6.2" />
+                              <path d="M8 7.5v3.2" />
+                              <circle cx="8" cy="5.2" r="0.6" fill="currentColor" stroke="none" />
+                            </svg>
+                            <span>这是什么？</span>
+                          </button>
+                          <div id="hsHelpPopover" class="help-popover hidden" role="tooltip">
+                            HS 编码是海关商品归类代码，决定进口关税税率。系统按品类给出候选归类与对应税率供测算，正式报关以海关核定为准。
+                          </div>
+                        </div>
+                      </div>
                       <select id="countrySelect" class="glass-select" aria-label="目的国税制">
                         <option value="DE">德国（默认｜VAT 19%）</option>
                         <option value="NL">荷兰（欧盟｜VAT 21%）</option>
@@ -393,9 +490,13 @@
                   <article class="bento-card">
                     <div class="bento-card-head">
                       <h2>实时调参工作台</h2>
-                      <span class="subtle-meta" id="modifiedCounter">调整任意参数即刻纯函数重算</span>
+                      <div class="param-head-tools">
+                        <span class="subtle-meta" id="modifiedCounter">调整任意参数即刻纯函数重算</span>
+                        <button type="button" id="openFxParamBtn" class="inline-link-btn">汇率与税率口径</button>
+                      </div>
                     </div>
 
+                    <div id="fxRateBanner" class="fx-inline-banner hidden"></div>
                     <div id="profitInsufficientBox" class="inline-warn-card hidden"></div>
 
                     <div id="profitDashboard">
@@ -523,6 +624,9 @@
                       <!-- 4 项精简成本 KPI -->
                       <div id="kpiGrid" class="mini-kpi-grid"></div>
                       <div id="vatCashflowNote" class="tax-note-bar"></div>
+                      <div class="param-edition-foot subtle-meta" id="paramTaxEditionNote">
+                        内置税率口径：2026-12 · 假设参考汇率（非实时）可在「汇率与税率口径」中手动调整
+                      </div>
 
                       <!-- 大厂财务三档情景对比表 -->
                       <div class="finance-table-block">
@@ -578,7 +682,22 @@
 
                 <div id="redFlagsBox" class="redflag-alert hidden"></div>
                 <p id="ddSummary" class="bento-sub"></p>
+
+                <!-- 无主体 / 无法确认时醒目展示：目的国与品类市场背景摘要卡 -->
+                <div id="marketBgPrimaryWrap" class="market-bg-card hidden"></div>
+
                 <div id="ddItemsGrid" class="dd-evidence-grid"></div>
+
+                <!-- 已有明确主体时：市场背景摘要卡自动折叠退居次要位置 -->
+                <details id="marketBgSecondaryWrap" class="more-params-details market-bg-secondary hidden">
+                  <summary>
+                    <span>查看目的国与品类市场背景摘要（非针对该买家主体）</span>
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M4 6l4 4 4-4" />
+                    </svg>
+                  </summary>
+                  <div id="marketBgSecondaryContent" style="margin-top: 10px;"></div>
+                </details>
 
                 <!-- 毛玻璃独立复查工具条 -->
                 <div class="dd-recheck-bar">
@@ -720,7 +839,7 @@
         <li>利润测算中关税、认证、退货、汇损等为模型假设与行业经验区间，运费与汇率须按实际核价；报价草稿为只读草稿，须人工复核后发送，系统不会自动对外发信。</li>
         <li>HS 编码仅为候选归类，正式报关请以海关核定为准；税率与合规要求以目的国官方最新规定为准。</li>
         <li>内置 Demo 采用真实企业公开主体信息演示背调，采购品类、数量与价格均为模拟测算数据，与相关企业实际业务无关。</li>
-        <li>知乎搜索有日额度限制：内置 Demo 默认加载真实接口抓取快照（含抓取时间与原文链接），自定义询盘与强制实时重抓走实时接口，额度耗尽时会明确降级提示。</li>
+        <li>知乎搜索有日额度限制：内置 Demo 默认加载真实接口抓取快照（含抓取时间与原文链接），自定义询盘与重新实时检索走实时接口，额度耗尽时会明确降级提示。</li>
       </ul>
       <button type="button" class="btn-ink dialog-confirm" data-close-dialog>知道了</button>
     </dialog>
@@ -771,6 +890,107 @@
         <button type="button" class="btn-glass feedback-type-btn" data-issue-type="背调来源/实体误判">买家背调来源或实体匹配有误</button>
         <button type="button" class="btn-glass feedback-type-btn" data-issue-type="隐性成本区间偏离">退货/查验/汇损默认区间偏离实际</button>
         <button type="button" class="btn-glass feedback-type-btn" data-issue-type="界面或交互异常">页面显示异常或操作报错</button>
+      </div>
+    </dialog>
+
+    <!-- 3 步使用教程弹窗（侧栏「使用教程」按需打开，不阻塞首次访问） -->
+    <dialog id="tutorialDialog" class="glass-dialog" aria-labelledby="tutorialTitle">
+      <div class="dialog-head">
+        <h2 id="tutorialTitle">3 步上手「算得清」</h2>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="关闭">×</button>
+      </div>
+      <p class="dialog-sub">无需繁琐配置，粘贴一封询盘即可同步完成买家初筛与真实利润核算。</p>
+      <div class="tutorial-steps">
+        <div class="tut-card">
+          <div class="tut-badge">01</div>
+          <div class="tut-body">
+            <strong>粘贴买家询盘或点选典型场景</strong>
+            <p>支持中英文邮件、聊天记录，自动提取数量、规格、目的国、目标价与买家主体线索。</p>
+          </div>
+        </div>
+        <div class="tut-card">
+          <div class="tut-badge">02</div>
+          <div class="tut-body">
+            <strong>先验买家主体，再算真实利润</strong>
+            <p>五维背调严守来源可追溯（查不到标「公开渠道无法确认」）；利润引擎纯函数算清关税、VAT 现金流与隐性损耗。</p>
+          </div>
+        </div>
+        <div class="tut-card">
+          <div class="tut-badge">03</div>
+          <div class="tut-body">
+            <strong>拖滑块校准参数，复制双语报价</strong>
+            <p>对照知乎实操避坑贴拖动退货率、调整汇率或 HS 税率，确认无误后一键复制中英追问或报价草稿。</p>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-footer-row">
+        <button type="button" class="btn-glass btn-sm" data-close-dialog>跳过</button>
+        <button type="button" class="btn-ink btn-sm" id="startFromTutorialBtn">开始使用</button>
+      </div>
+    </dialog>
+
+    <!-- 汇率与税率口径弹窗（无假按钮，支持自定义 USD/EUR 同步重算） -->
+    <dialog id="fxTaxDialog" class="glass-dialog" aria-labelledby="fxTaxTitle">
+      <div class="dialog-head">
+        <h2 id="fxTaxTitle">汇率与税率口径</h2>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="关闭">×</button>
+      </div>
+      <div class="fx-disclaimer-box">
+        假设参考汇率（非实时，请按银行牌价手动修改）。修改保存后将同步重算外币询盘利润及报价草稿外币折算参考。
+      </div>
+      <div class="fx-inputs-grid">
+        <label class="param-box">
+          <span class="param-box-head">
+            <span>1 USD = 人民币（¥）</span>
+            <em class="param-origin">默认 7.25</em>
+          </span>
+          <input type="number" id="fxUsdInput" class="tabular-nums" min="0.1" max="50" step="0.01" value="7.25" />
+        </label>
+        <label class="param-box">
+          <span class="param-box-head">
+            <span>1 EUR = 人民币（¥）</span>
+            <em class="param-origin">默认 7.80</em>
+          </span>
+          <input type="number" id="fxEurInput" class="tabular-nums" min="0.1" max="50" step="0.01" value="7.80" />
+        </label>
+      </div>
+      <div class="fx-tax-table-wrap">
+        <div class="fx-table-title">目的国税率口径表（2026-12 版）</div>
+        <table class="fx-tax-table tabular-nums">
+          <thead>
+            <tr>
+              <th>目的国</th>
+              <th>增值税 / 销售税</th>
+              <th>默认口径</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>德国（DE）</td>
+              <td>VAT 19%</td>
+              <td>单列现金流（可切并入成本）</td>
+            </tr>
+            <tr>
+              <td>荷兰（NL）</td>
+              <td>VAT 21%</td>
+              <td>单列现金流（Article 23 递延）</td>
+            </tr>
+            <tr>
+              <td>新加坡（SG）</td>
+              <td>GST 9%</td>
+              <td>单列现金流（多数文创 0 关税）</td>
+            </tr>
+            <tr>
+              <td>马来西亚（MY）</td>
+              <td>SST 10%</td>
+              <td>单列参考（Form E 可享关税优惠）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="dialog-footer-row" style="margin-top: 14px;">
+        <button type="button" class="btn-glass btn-sm" id="resetFxRatesBtn">恢复默认汇率</button>
+        <button type="button" class="btn-ink btn-sm" id="saveFxRatesBtn">保存并同步重算</button>
       </div>
     </dialog>
 

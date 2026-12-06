@@ -1,3 +1,26 @@
+const DEFAULT_FX_RATES = { USD: 7.25, EUR: 7.80 };
+const STORAGE_KEYS = {
+  sidebarDemosCollapsed: 'suandeqing_demos_collapsed_sidebar',
+  composerDemosCollapsed: 'suandeqing_demos_collapsed_composer',
+  fxRates: 'suandeqing_fx_rates',
+};
+
+function loadSavedFxRates() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.fxRates);
+    if (!raw) return { ...DEFAULT_FX_RATES };
+    const parsed = JSON.parse(raw);
+    const usd = Number(parsed?.USD);
+    const eur = Number(parsed?.EUR);
+    return {
+      USD: Number.isFinite(usd) && usd > 0 ? Number(usd.toFixed(4)) : DEFAULT_FX_RATES.USD,
+      EUR: Number.isFinite(eur) && eur > 0 ? Number(eur.toFixed(4)) : DEFAULT_FX_RATES.EUR,
+    };
+  } catch {
+    return { ...DEFAULT_FX_RATES };
+  }
+}
+
 const state = {
   demos: [],
   selectedDemoId: null,
@@ -9,6 +32,7 @@ const state = {
   paramsModified: false,
   modifiedParams: new Set(),
   snapshotsMeta: null,
+  fxRates: loadSavedFxRates(),
   lastAnim: {
     profit: 0,
     margin: 0,
@@ -297,7 +321,7 @@ function resetStaleAnalysisState() {
   el('topbarSnapshotPill')?.classList.add('hidden');
   el('forceLiveTopBtn')?.classList.add('hidden');
   el('editInquiryTopBtn')?.classList.add('hidden');
-  el('forceLiveBtn')?.classList.toggle('hidden', !state.selectedDemoId);
+  el('forceLiveBtn')?.classList.add('hidden');
 
   const nav = el('sidebarNav');
   if (nav) {
@@ -731,6 +755,104 @@ function renderDueDiligence(dd) {
     .join('');
 }
 
+/* ================= Market Background Card (Due Diligence Fallback) ================= */
+function buildMarketBackgroundHtml(mb) {
+  if (!mb) return '';
+  const zhihuHtml = mb.zhihuTip?.available
+    ? `<a href="${escapeHtml(mb.zhihuTip.source_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(mb.zhihuTip.title)} ↗</a><div class="subtle-meta" style="margin-top:3px;">${escapeHtml(mb.zhihuTip.author)} · ${escapeHtml(mb.zhihuTip.source_date)}：${escapeHtml(mb.zhihuTip.excerpt)}</div>`
+    : `<span class="subtle-meta">${escapeHtml(mb.zhihuTip?.reason || '暂无可验证的知乎原帖')}</span>`;
+
+  return `
+    <div class="market-bg-disclaimer">${escapeHtml(mb.disclaimer || '以下为目的国与品类层面的公开背景，不针对该买家主体')}</div>
+    <div class="market-bg-grid">
+      <div class="market-bg-item">
+        <strong>目的国 VAT / 关税口径</strong>
+        <div>${escapeHtml(mb.vatAndDutySummary || '')}</div>
+      </div>
+      <div class="market-bg-item">
+        <strong>品类主力 HS 税率区间</strong>
+        <div>${escapeHtml(mb.hsRateRange || '')}</div>
+      </div>
+      <div class="market-bg-item">
+        <strong>隐性风险与合规认证提示</strong>
+        <div>${escapeHtml(mb.riskAndCompliance || '')}</div>
+      </div>
+      <div class="market-bg-item">
+        <strong>知乎实操避坑参考</strong>
+        <div>${zhihuHtml}</div>
+      </div>
+    </div>
+    <div class="market-bg-foot">
+      <button type="button" class="action-link" data-jump-profit>前往算账台查看完整成本明细 →</button>
+    </div>
+  `;
+}
+
+function renderMarketBackground(mb, dd) {
+  const primaryWrap = el('marketBgPrimaryWrap');
+  const secondaryWrap = el('marketBgSecondaryWrap');
+  const secondaryContent = el('marketBgSecondaryContent');
+  if (!primaryWrap || !secondaryWrap || !secondaryContent) return;
+
+  if (!mb) {
+    primaryWrap.classList.add('hidden');
+    secondaryWrap.classList.add('hidden');
+    return;
+  }
+
+  const verifiedCount = (dd?.items || []).filter((i) => i.status === 'verified').length;
+  const shouldHighlight = dd?.entityState === 'missing_entity' || verifiedCount === 0;
+  const html = buildMarketBackgroundHtml(mb);
+
+  if (shouldHighlight) {
+    primaryWrap.innerHTML = html;
+    primaryWrap.classList.remove('hidden');
+    secondaryWrap.classList.add('hidden');
+    secondaryWrap.open = false;
+  } else {
+    primaryWrap.classList.add('hidden');
+    primaryWrap.innerHTML = '';
+    secondaryContent.innerHTML = `<div class="market-bg-card" style="margin-bottom:0;">${html}</div>`;
+    secondaryWrap.classList.remove('hidden');
+    secondaryWrap.open = false;
+  }
+
+  document.querySelectorAll('[data-jump-profit]').forEach((btn) => {
+    btn.addEventListener('click', () => switchView('profit'));
+  });
+}
+
+/* ================= FX Reference Rate Inline Banner ================= */
+function renderFxInlineBanner() {
+  const banner = el('fxRateBanner');
+  if (!banner) return;
+  const foreign = state.result?.extracted?.foreignTargetPrice;
+  if (!foreign) {
+    banner.classList.add('hidden');
+    banner.innerHTML = '';
+    return;
+  }
+  const rate = state.fxRates[foreign.currency] || DEFAULT_FX_RATES[foreign.currency];
+  const converted = (Number(foreign.amount) * Number(rate)).toFixed(2);
+  banner.classList.remove('hidden');
+  banner.innerHTML = `
+    <span>已识别外币目标价 <strong>${escapeHtml(foreign.currency)} ${escapeHtml(foreign.amount)}</strong> · 当前假设参考汇率 <strong>1 ${escapeHtml(foreign.currency)} = ¥${Number(rate).toFixed(2)}</strong>（折合 ¥${converted}，非实时）</span>
+    <button type="button" class="inline-link-btn" id="inlineEditFxBtn">修改参考汇率</button>
+  `;
+  el('inlineEditFxBtn')?.addEventListener('click', openFxDialog);
+}
+
+function openFxDialog() {
+  el('fxUsdInput').value = Number(state.fxRates.USD).toFixed(2);
+  el('fxEurInput').value = Number(state.fxRates.EUR).toFixed(2);
+  const dialog = el('fxTaxDialog');
+  if (dialog) {
+    setDrawerOpen(false);
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+  }
+}
+
 /* ================= Profit Workbench ================= */
 function renderHsCandidates(candidates, selectedCode) {
   el('hsCandidatesGrid').innerHTML = (candidates || [])
@@ -916,7 +1038,7 @@ function populateParameterInputs(params) {
   updateModifiedCounter();
 }
 
-async function recalculateProfit(fromUserAdjustment = false) {
+async function recalculateProfit(fromUserAdjustment = false, { useForeignTargetPrice = false } = {}) {
   if (!state.result) return;
   const seq = ++recalcSeq;
   if (fromUserAdjustment) {
@@ -925,6 +1047,7 @@ async function recalculateProfit(fromUserAdjustment = false) {
   }
 
   const qtyRaw = el('paramQty').value.trim();
+  const foreignTargetPrice = state.result.extracted?.foreignTargetPrice || null;
   const params = {
     countryCode: el('countrySelect').value,
     quantity: qtyRaw === '' ? null : Number(qtyRaw),
@@ -938,6 +1061,7 @@ async function recalculateProfit(fromUserAdjustment = false) {
     fxLossRate: Number(el('paramFxLossPct').value) / 100,
     returnRate: Number(el('paramReturnSlider').value) / 100,
     vatAsCost: el('paramVatAsCost').checked,
+    fxRates: state.fxRates,
   };
 
   const res = await fetch('/api/recalculate', {
@@ -945,6 +1069,9 @@ async function recalculateProfit(fromUserAdjustment = false) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       params,
+      fxRates: state.fxRates,
+      foreignTargetPrice,
+      useForeignTargetPrice,
       categoryKey: state.result.extracted?.categoryKey || 'general_creative',
       extracted: state.result.extracted || null,
       dueDiligence: state.result.dueDiligence || null,
@@ -956,12 +1083,16 @@ async function recalculateProfit(fromUserAdjustment = false) {
   if (res.ok) {
     state.result.profitResult = res.profitResult;
     state.result.hsCandidates = res.hsCandidates;
+    if (useForeignTargetPrice && res.profitResult?.inputs?.targetUnitPriceRmb) {
+      el('paramTargetPrice').value = res.profitResult.inputs.targetUnitPriceRmb;
+    }
     if (res.quoteAndDfm) {
       state.result.quoteAndDfm = res.quoteAndDfm;
       el('quoteCnPreview').textContent = res.quoteAndDfm.cnSummary || '';
       el('quoteEnPreview').textContent = res.quoteAndDfm.enEmailDraft || '';
       el('quoteStaleNotice').classList.add('hidden');
     }
+    renderFxInlineBanner();
     renderProfitResult(res.profitResult, fromUserAdjustment);
   }
 }
@@ -981,7 +1112,7 @@ function renderContextNotice(data) {
     detailLines.push(
       `<div><strong>快照保护：</strong>内置 Demo 默认加载真实抓取快照（抓取于 ${escapeHtml(
         data.demoMeta.snapshotCapturedAt,
-      )}）以保护每日搜索额度；可点击右上角「强制实时重抓」刷新。</div>`,
+      )}）以保护每日搜索额度；可点击右上角「重新实时检索」刷新。</div>`,
     );
   }
 
@@ -1086,9 +1217,9 @@ function renderResult(data) {
     snapPill.classList.add('hidden');
   }
 
-  const showForce = Boolean(data.demoMeta);
+  const showForce = Boolean(data.demoMeta?.usedSnapshot || data.demoMeta);
   el('forceLiveTopBtn').classList.toggle('hidden', !showForce);
-  el('forceLiveBtn').classList.toggle('hidden', !showForce);
+  el('forceLiveBtn').classList.toggle('hidden', !Boolean(data.demoMeta?.usedSnapshot));
 
   el('quoteStaleNotice').classList.add('hidden');
   renderContextNotice(data);
@@ -1149,8 +1280,10 @@ function renderResult(data) {
 
   renderFollowUpBox();
   renderDueDiligence(data.dueDiligence);
+  renderMarketBackground(data.marketBackground, data.dueDiligence);
   renderHsCandidates(data.hsCandidates, state.selectedHsCode);
   populateParameterInputs(data.defaultParams);
+  renderFxInlineBanner();
   renderProfitResult(data.profitResult, false);
   renderHiddenCostProvenance(data.hiddenCostProvenance);
 
@@ -1271,7 +1404,7 @@ async function runAnalysisStream({ forceLive = false } = {}) {
   const btn = el('analyzeBtn');
   btn.disabled = true;
   setStage('loading');
-  setProgress('extracting', forceLive ? '正在强制实时重抓分析流…' : '正在连接分析流…');
+  setProgress('extracting', forceLive ? '正在重新实时检索并分析…' : '正在连接分析流…');
 
   try {
     const response = await fetch('/api/analyze/stream', {
@@ -1282,6 +1415,7 @@ async function runAnalysisStream({ forceLive = false } = {}) {
         inquiryText,
         fastMode: el('fastModeToggle').checked,
         forceLive,
+        fxRates: state.fxRates,
       }),
     });
 
@@ -1372,6 +1506,7 @@ async function recheckDueDiligence() {
     if (res.ok && res.dueDiligence) {
       if (state.result) state.result.dueDiligence = res.dueDiligence;
       renderDueDiligence(res.dueDiligence);
+      renderMarketBackground(state.result?.marketBackground, res.dueDiligence);
       showToast('买家背调已更新');
     }
   } finally {
@@ -1478,7 +1613,8 @@ el('inquiryInput').addEventListener('input', () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          params: { countryCode: code, quantity: qty },
+          params: { countryCode: code, quantity: qty, fxRates: state.fxRates },
+          fxRates: state.fxRates,
           categoryKey: state.result.extracted?.categoryKey || 'general_creative',
           extracted: state.result.extracted || null,
           dueDiligence: state.result.dueDiligence || null,
@@ -1533,10 +1669,125 @@ function bindDialog(triggerId, dialogId) {
   });
 }
 
+bindDialog('openTutorialBtn', 'tutorialDialog');
 bindDialog('openTermsBtn', 'termsDialog');
 bindDialog('openPrivacyBtn', 'privacyDialog');
 bindDialog('openChangelogBtn', 'changelogDialog');
 bindDialog('openFeedbackBtn', 'feedbackDialog');
+
+el('startFromTutorialBtn')?.addEventListener('click', () => {
+  el('tutorialDialog')?.close();
+  setStage('composer');
+  el('inquiryInput')?.focus();
+});
+
+// FX & Tax Reference Rate Modal
+el('openFxTopBtn')?.addEventListener('click', openFxDialog);
+el('openFxParamBtn')?.addEventListener('click', openFxDialog);
+el('fxTaxDialog')?.addEventListener('click', (e) => {
+  if (e.target === el('fxTaxDialog')) el('fxTaxDialog').close();
+});
+el('fxTaxDialog')?.querySelectorAll('[data-close-dialog]').forEach((btn) => {
+  btn.addEventListener('click', () => el('fxTaxDialog')?.close());
+});
+
+el('saveFxRatesBtn')?.addEventListener('click', async () => {
+  const usd = Number(el('fxUsdInput').value);
+  const eur = Number(el('fxEurInput').value);
+  if (!Number.isFinite(usd) || usd <= 0 || !Number.isFinite(eur) || eur <= 0) {
+    showToast('请输入有效的正数汇率');
+    return;
+  }
+  state.fxRates = {
+    USD: Number(usd.toFixed(4)),
+    EUR: Number(eur.toFixed(4)),
+  };
+  try {
+    localStorage.setItem(STORAGE_KEYS.fxRates, JSON.stringify(state.fxRates));
+  } catch {
+    // ignore storage quota errors
+  }
+  el('fxTaxDialog')?.close();
+  showToast(`参考汇率已更新：USD=${state.fxRates.USD.toFixed(2)} / EUR=${state.fxRates.EUR.toFixed(2)}`);
+  if (state.result) {
+    const hasForeign = Boolean(state.result.extracted?.foreignTargetPrice);
+    await recalculateProfit(true, { useForeignTargetPrice: hasForeign });
+  }
+});
+
+el('resetFxRatesBtn')?.addEventListener('click', async () => {
+  state.fxRates = { ...DEFAULT_FX_RATES };
+  el('fxUsdInput').value = DEFAULT_FX_RATES.USD.toFixed(2);
+  el('fxEurInput').value = DEFAULT_FX_RATES.EUR.toFixed(2);
+  try {
+    localStorage.removeItem(STORAGE_KEYS.fxRates);
+  } catch {
+    // ignore
+  }
+  showToast('已恢复默认参考汇率（USD 7.25 / EUR 7.80）');
+  if (state.result) {
+    const hasForeign = Boolean(state.result.extracted?.foreignTargetPrice);
+    await recalculateProfit(true, { useForeignTargetPrice: hasForeign });
+  }
+});
+
+// Collapsible Demo Sections (default expanded on first visit, persisted in localStorage)
+function bindCollapsibleSection(toggleId, targetId, storageKey) {
+  const toggleBtn = el(toggleId);
+  const targetEl = el(targetId);
+  if (!toggleBtn || !targetEl) return;
+
+  const applyState = (collapsed) => {
+    toggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    targetEl.classList.toggle('hidden', collapsed);
+  };
+
+  let initialCollapsed = false;
+  try {
+    initialCollapsed = localStorage.getItem(storageKey) === 'true';
+  } catch {
+    initialCollapsed = false;
+  }
+  applyState(initialCollapsed);
+
+  toggleBtn.addEventListener('click', () => {
+    const nextCollapsed = toggleBtn.getAttribute('aria-expanded') === 'true';
+    applyState(nextCollapsed);
+    try {
+      localStorage.setItem(storageKey, nextCollapsed ? 'true' : 'false');
+    } catch {
+      // ignore
+    }
+  });
+}
+
+bindCollapsibleSection('sidebarDemosToggle', 'sidebarDemoList', STORAGE_KEYS.sidebarDemosCollapsed);
+bindCollapsibleSection('composerDemosToggle', 'demoBar', STORAGE_KEYS.composerDemosCollapsed);
+
+// HS Code Plain-Language Popover (works on desktop click & mobile tap)
+const hsHelpBtn = el('hsHelpBtn');
+const hsHelpPopover = el('hsHelpPopover');
+if (hsHelpBtn && hsHelpPopover) {
+  const setHsPopover = (open) => {
+    hsHelpBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    hsHelpPopover.classList.toggle('hidden', !open);
+  };
+  hsHelpBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = hsHelpBtn.getAttribute('aria-expanded') === 'true';
+    setHsPopover(!isOpen);
+  });
+  document.addEventListener('click', (e) => {
+    if (!hsHelpPopover.classList.contains('hidden') && !hsHelpPopover.contains(e.target) && e.target !== hsHelpBtn) {
+      setHsPopover(false);
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !hsHelpPopover.classList.contains('hidden')) {
+      setHsPopover(false);
+    }
+  });
+}
 
 document.querySelectorAll('.feedback-type-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
