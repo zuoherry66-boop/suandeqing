@@ -1925,6 +1925,7 @@ bindDialog('openPrivacyBtn', 'privacyDialog');
 bindDialog('openChangelogBtn', 'changelogDialog');
 bindDialog('openFeedbackBtn', 'feedbackDialog');
 bindDialog('openByokBtn', 'byokDialog');
+bindDialog('openMcpBtn', 'mcpDialog');
 
 function refreshByokDialog() {
   const saved = loadByok();
@@ -1939,6 +1940,14 @@ function refreshByokDialog() {
 }
 
 el('openByokBtn')?.addEventListener('click', refreshByokDialog);
+
+el('copyMcpEndpointBtn')?.addEventListener('click', (e) => {
+  copyText(el('mcpEndpoint')?.textContent.trim() || '', e.currentTarget, '已复制 MCP 端点');
+});
+
+el('copyMcpConfigBtn')?.addEventListener('click', (e) => {
+  copyText(el('mcpConfigExample')?.textContent.trim() || '', e.currentTarget, '已复制 MCP 客户端配置');
+});
 
 el('saveByokBtn')?.addEventListener('click', () => {
   const baseUrl = el('byokBaseUrlInput')?.value.trim() || '';

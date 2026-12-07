@@ -79,6 +79,8 @@
             <button type="button" class="tray-link" id="openChangelogBtn">更新日志</button>
             <span aria-hidden="true">·</span>
             <button type="button" class="tray-link" id="openByokBtn">自带模型</button>
+            <span aria-hidden="true">·</span>
+            <button type="button" class="tray-link" id="openMcpBtn">MCP 接入</button>
           </div>
         </div>
       </aside>
@@ -890,6 +892,46 @@
         <div class="dialog-footer-row">
           <button type="button" class="btn-glass btn-sm" id="clearByokBtn">清除已保存</button>
           <button type="button" class="btn-ink btn-sm" id="saveByokBtn">保存</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="mcpDialog" class="glass-dialog" aria-labelledby="mcpTitle">
+      <div class="dialog-head">
+        <h2 id="mcpTitle">MCP 接入</h2>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="关闭">×</button>
+      </div>
+      <p class="dialog-sub">把「算得清」的背调与算账能力接入你自己的 Agent（Claude、Cursor 等支持 MCP 的客户端），无需打开网页即可调用。</p>
+      <div class="mcp-form">
+        <div class="mcp-field">
+          <span>服务端点 Endpoint</span>
+          <div class="mcp-copy-row">
+            <code class="mcp-code" id="mcpEndpoint">https://bwghenijwlbi.cloud.sealos.io/mcp</code>
+            <button type="button" class="btn-glass btn-sm" id="copyMcpEndpointBtn">复制</button>
+          </div>
+        </div>
+        <div class="mcp-field">
+          <span>可用工具</span>
+          <ul class="mcp-tools">
+            <li><code>analyze_inquiry</code>完整分析一条询盘：结构化提取与追问 → 五项买家背调 → 确定性公式利润测算 → 双语报价草稿。</li>
+            <li><code>buyer_due_diligence</code>只做买家背调：主体、经营、官网一致性、负面舆情、口碑五项核验，查不到明写「公开渠道无法确认」。</li>
+            <li><code>calculate_profit</code>只算账：纯确定性公式算收入、总成本、净利润与盈亏平衡单价，零模型参与。</li>
+          </ul>
+        </div>
+        <div class="mcp-field">
+          <span>客户端配置示例</span>
+          <pre class="mcp-config" id="mcpConfigExample">{
+  "mcpServers": {
+    "suandeqing": {
+      "type": "http",
+      "url": "https://bwghenijwlbi.cloud.sealos.io/mcp"
+    }
+  }
+}</pre>
+        </div>
+        <div class="dialog-footer-row">
+          <button type="button" class="btn-glass btn-sm" id="copyMcpConfigBtn">复制配置</button>
+          <button type="button" class="btn-ink btn-sm" data-close-dialog>知道了</button>
         </div>
       </div>
     </dialog>
