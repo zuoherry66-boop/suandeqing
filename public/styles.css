@@ -153,13 +153,14 @@ a:focus-visible {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #0f172a 0%, #2563eb 100%);
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--ink) 0%, var(--ink-2) 100%);
+  color: #6ee7b7;
+  border: 1px solid rgba(110, 231, 183, 0.28);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
 }
 
 .brand-logo svg {
@@ -3588,9 +3589,9 @@ table.finance-table tbody tr.row-base {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: linear-gradient(135deg, #0f172a 0%, #2563eb 100%);
-  color: #ffffff;
+  border: 1px solid rgba(110, 231, 183, 0.32);
+  background: linear-gradient(135deg, var(--ink) 0%, var(--ink-2) 100%);
+  color: #6ee7b7;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3601,7 +3602,7 @@ table.finance-table tbody tr.row-base {
 
 .assistant-fab:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 28px -4px rgba(37, 99, 235, 0.38);
+  box-shadow: 0 14px 28px -4px rgba(15, 23, 42, 0.36), 0 0 0 3px rgba(16, 185, 129, 0.14);
 }
 
 .assistant-fab svg {
